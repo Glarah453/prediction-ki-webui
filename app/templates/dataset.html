@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Subir Dataset (Excel)</h2>
+
+<form action="/dataset/upload_excel" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".xlsx,.xls" required>
+    <br><br>
+    <button type="submit">Subir Excel</button>
+</form>
+
+<p>
+Formato esperado:
+<ul>
+    <li><b>protein</b></li>
+    <li><b>voc</b></li>
+    <li><b>ki_log</b></li>
+</ul>
+</p>
+{% endblock %}
