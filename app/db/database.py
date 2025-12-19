@@ -1,9 +1,11 @@
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+# import os
+from app.core.config import config
 
-DATABASE_URL = ""
-# DATABASE_URL = ""
+# DATABASE_URL = os.environ.get('DATABASE_URL')
+DATABASE_URL = config.DATABASE_URL
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

@@ -48,7 +48,7 @@ uvicorn app.main:app --reload
 ki_platform/
 │
 ├── app/
-│   ├── main.py
+│   │
 │   ├── core/
 │   │   ├── config.py
 │   │   └── templates.py
@@ -57,7 +57,6 @@ ki_platform/
 │   │   ├── database.py
 │   │   ├── models.py
 │   │   └── crud.py
-│   │
 │   │
 │   ├── routers/
 │   │   ├── home.py
@@ -78,11 +77,12 @@ ki_platform/
 │   ├── static/
 │   │   └── style.css
 │   │
-│   └── services/
-│       └── excel_loader.py
+│   ├── services/
+│   │   └── excel_loader.py
+│   │
+│   └── main.py
 │
 ├── uploaded_excels/
-│
 ├── .venv/
 │
 ├── .env
