@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from app.db.models import Protein, VOC, DatasetPair
+from app.db.models import Protein, VOC, TrainingPair
 
 def get_or_create_protein(db: Session, name: str):
     protein = db.query(Protein).filter_by(name=name).first()
