@@ -21,11 +21,17 @@ def get_or_create_voc(db: Session, name: str):
     return voc
 
 
-def insert_pair(db: Session, protein_id: int, voc_id: int, ki_log: float):
-    pair = DatasetPair(
-        protein_id=protein_id,
+def insert_pair(db: Session, protein_id: int, voc_id: int, ki: float):
+    # pair = DatasetPair(
+    #     protein_id=protein_id,
+    #     voc_id=voc_id,
+    #     ki_log=ki_log
+    # )
+    pair = TrainingPair(
         voc_id=voc_id,
-        ki_log=ki_log
+        protein_id=protein_id,
+        affinity=ki
     )
+
     db.add(pair)
     db.commit()
