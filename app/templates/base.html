@@ -17,5 +17,32 @@
     <hr>
     {% block content %}
     {% endblock %}
+    <script>
+      function setupFilter(inputId, selectId) {
+        const input = document.getElementById(inputId);
+        const select = document.getElementById(selectId);
+
+        if (!input || !select) {
+          console.error("Filter setup failed:", inputId, selectId);
+          return;
+        }
+
+        const originalOptions = Array.from(select.options);
+
+        input.addEventListener("input", function () {
+          const filter = input.value.toLowerCase();
+          select.innerHTML = "";
+
+          originalOptions.forEach(opt => {
+            if (opt.text.toLowerCase().includes(filter)) {
+              select.appendChild(opt);
+            }
+          });
+        });
+      }
+
+      setupFilter("vocSearch", "voc_id");
+      setupFilter("proteinSearch", "protein_id");
+    </script>
   </body>
 </html>

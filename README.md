@@ -56,7 +56,45 @@ ki_platform/
 │   ├── db/
 │   │   ├── database.py
 │   │   ├── models.py
+│   │   ├── crud_features.py
 │   │   └── crud.py
+│   │
+│   ├── features/
+│   │   ├── protein_features.py
+│   │   └── voc_features.py
+│   │
+│   ├── ml/
+│   │   ├── datasets/
+│   │   │   └── dataset_builder.py
+│   │   │
+│   │   ├── preprocessing/
+│   │   │   └── preprocess.py
+│   │   │
+│   │   ├── prediction/
+│   │   │   └── predictor.py
+│   │   │
+│   │   ├── models/
+│   │   │   ├── base_model.py
+│   │   │   ├── xgb_model.py
+│   │   │   ├── lgbm_model.py
+│   │   │
+│   │   ├── optimization/
+│   │   │   ├── base_optimizer.py
+│   │   │   ├── xgb_bayes_opt.py
+│   │   │   └── lgbm_bayes_opt.py
+│   │   │
+│   │   ├── registry/
+│   │   │   ├── model_registry.py
+│   │   │   └── model_metadata.json
+│   │   │
+│   │   └── artifacts/
+│   │       └── models/
+│   │           ├── xgb_v0/
+│   │           │    ├── model.pkl
+│   │           │    ├── scaler.pkl
+│   │           │    ├── features.json
+│   │           │    └── feature_config.json
+│   │           └── lgbm_v0/
 │   │
 │   ├── routers/
 │   │   ├── home.py
@@ -64,6 +102,11 @@ ki_platform/
 │   │   ├── models.py
 │   │   ├── train.py
 │   │   └── predict.py
+│   │
+│   ├── scripts_data/
+│   │   ├── build_dataset_test.py
+│   │   ├── create_tables.py
+│   │   └── load_inital_data.py
 │   │
 │   ├── templates/
 │   │   ├── base.html
@@ -78,10 +121,12 @@ ki_platform/
 │   │   └── style.css
 │   │
 │   ├── services/
+│   │   ├── feature_pipeline.py
 │   │   └── excel_loader.py
 │   │
 │   └── main.py
 │
+├── original_data/
 ├── uploaded_excels/
 ├── .venv/
 │

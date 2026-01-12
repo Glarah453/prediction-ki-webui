@@ -1,0 +1,80 @@
+
+import numpy as np
+import pandas as pd
+from sqlalchemy.orm import Session
+
+from app.db.models import VOCFeatures, ProteinFeatures
+from app.ml.registry.model_registry import ModelRegistry
+
+
+class KiPredictor:
+
+    def __init__(self, db: Session):
+        self.db = db
+        self.registry = ModelRegistry()
+        self.model, self.scaler, self.feature_config = self.registry.load_model()
+
+        self.voc_feature_set = self.feature_config["voc_feature_set"]
+        self.protein_feature_set = self.feature_config["protein_feature_set"]
+        self.expected_features = self.feature_config["features"]
+
+    def _get_voc_features(self, voc_id: int) -> dict:
+        rec = (
+            self.db.query(VOCFeatures)
+            .filter_by(voc_id=voc_id, feature_set=self.voc_feature_set)
+            .first()
+        )
+        if not rec:
+            raise ValueError("VOC features not found")
+        return rec.features
+
+    def _get_protein_features(self, protein_id: int) -> dict:
+        rec = (
+            self.db.query(ProteinFeatures)
+            .filter_by(
+                protein_id=protein_id,
+                feature_set=self.protein_feature_set
+            )
+            .first()
+        )
+        if not rec:
+            raise ValueError("Protein features not found")
+        return rec.features
+
+    def build_feature_vector(self, voc_id: int, protein_id: int) -> pd.DataFrame:
+        voc_feat = self._get_voc_features(voc_id)
+        prot_feat = self._get_protein_features(protein_id)
+
+        row = {}
+
+        for k, v in voc_feat.items():
+            # row[f"voc_{k}"] = v
+            row[k] = v
+        for k, v in prot_feat.items():
+            # row[f"prot_{k}"] = v
+            row[k] = v
+
+        df = pd.DataFrame([row])
+
+        # Alinear con features del modelo
+        df = df.reindex(columns=self.expected_features, fill_value=0)
+
+        return df
+
+    def predict(self, voc_id: int, protein_id: int):
+        X = self.build_feature_vector(voc_id, protein_id)
+        X_scaled = self.scaler.transform(X)
+
+        print("Non-zero features:", (X != 0).sum().sum())
+        print("Total features:", X.shape[1])
+
+
+        y_pred = self.model.predict(X_scaled)
+
+        # inversa del log si quieres Ki real
+        ki_nM = 10 ** (-y_pred) * 1e9
+
+        return {
+            "affinity_log": float(y_pred[0]),
+            "ki_nM": float(ki_nM[0])
+        }

@@ -1,0 +1,16 @@
+
+{
+  "active_model": "xgb_v0",
+  "models": {
+    "xgb_v0": {
+      "framework": "xgboost",
+      "task": "regression",
+      "path": "app/ml/artifacts/models/xgb_v0"
+    },
+    "lgbm_v0": {
+      "framework": "lightgbm",
+      "task": "regression",
+      "path": "app/ml/artifacts/models/lgbm_v0"
+    }
+  }
+}

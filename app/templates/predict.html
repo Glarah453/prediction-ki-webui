@@ -1,0 +1,100 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Predicción de Afinidad Ki</h2>
+
+<form method="post">
+    <!-- <label>VOC</label><br> -->
+    <!-- <select name="voc_id" required> -->
+    <!--     {% for voc in vocs %} -->
+    <!--         <option value="{{ voc.id }}">{{ voc.name }}</option> -->
+    <!--     {% endfor %} -->
+    <!-- </select> -->
+    <!-- <br><br> -->
+    <!---->
+    <!-- <label>Proteína (OBP)</label><br> -->
+    <!-- <select name="protein_id" required> -->
+    <!--     {% for prot in proteins %} -->
+    <!--         <option value="{{ prot.id }}">{{ prot.name }}</option> -->
+    <!--     {% endfor %} -->
+    <!-- </select> -->
+
+    <!-- VOC SEARCH -->
+    
+    <label for="vocSearch">Buscar VOC</label>
+    <input
+      type="text"
+      id="vocSearch"
+      placeholder="Escribe nombre del VOC..."
+    />
+
+    <select name="voc_id" id="voc_id" size="8" required>
+      {% for voc in vocs %}
+        <option value="{{ voc.id }}">{{ voc.name }}</option>
+      {% endfor %}
+    </select>
+
+    <br><br>
+
+    <!-- PROTEIN SEARCH -->
+    
+    <label for="proteinSearch">Buscar Proteína</label>
+    <input
+      type="text"
+      id="proteinSearch"
+      placeholder="Escribe nombre de la proteína..."
+    />
+
+    <select name="protein_id" id="protein_id" size="8" required>
+      {% for protein in proteins %}
+        <option value="{{ protein.id }}">{{ protein.name }}</option>
+      {% endfor %}
+    </select>
+    <br><br>
+
+    <label>Modelo</label><br>
+    <select name="model_name" required>
+        {% for model in models %}
+            <option value="{{ model.name }}">
+                <!-- {{ model.name | upper }} ({{ model.version }}) -->
+                {{ model.name }} 
+                {% if model.active %}(activo){% endif %}
+            </option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    <button type="submit">Predecir</button>
+</form>
+
+{% if error %}
+<hr>
+<p style="color: red;">Error: {{ error }}</p>
+{% endif %}
+
+{% if result %}
+<hr>
+<!-- <h3>Resultado</h3> -->
+<!-- <ul> -->
+<!--     <li><b>Afinidad (log):</b> {{ result.affinity_log }}</li> -->
+<!--     <li><b>Ki estimado (nM):</b> {{ result.ki_nM }}</li> -->
+<!-- </ul> -->
+<!---->
+<div class="result-box">
+  <h3>Resultado de la predicción</h3>
+
+  <p><strong>VOC:</strong> {{ result.voc_name }}</p>
+  <p><strong>Proteína:</strong> {{ result.protein_name }}</p>
+
+  <p><strong>Afinidad (log):</strong>
+    {{ "%.4f"|format(result.affinity_log) }}
+  </p>
+
+  <p><strong>Ki estimado (nM):</strong>
+    {{ "%.4f"|format(result.ki_nM) }}
+  </p>
+</div>
+{% endif %}
+
+{% endblock %}
