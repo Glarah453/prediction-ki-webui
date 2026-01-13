@@ -73,6 +73,7 @@ class KiPredictor:
 
         # inversa del log si quieres Ki real
         ki_nM = 10 ** (-y_pred) * 1e9
+        # ki_nM = 10**(9 - y_pred)
 
         return {
             "affinity_log": float(y_pred[0]),
