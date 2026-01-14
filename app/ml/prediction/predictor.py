@@ -9,10 +9,19 @@ from app.ml.registry.model_registry import ModelRegistry
 
 class KiPredictor:
 
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, model_name: str = None):
         self.db = db
         self.registry = ModelRegistry()
-        self.model, self.scaler, self.feature_config = self.registry.load_model()
+        # self.model, self.scaler, self.feature_config = self.registry.load_model()
+
+        if model_name:
+            self.model, self.scaler, self.feature_config = (
+                self.registry.load_model(model_name)
+            )
+        else:
+            self.model, self.scaler, self.feature_config = (
+                self.registry.load_model()
+            )
 
         self.voc_feature_set = self.feature_config["voc_feature_set"]
         self.protein_feature_set = self.feature_config["protein_feature_set"]
