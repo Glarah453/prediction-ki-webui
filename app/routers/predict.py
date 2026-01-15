@@ -269,6 +269,83 @@ def export_ranking_excel(
 
 
 
+@router.post("/ranking_new_protein", response_class=HTMLResponse)
+def ranking_new_protein(
+    request: Request,
+    protein_name: str = Form(...),
+    sequence: str = Form(...),
+    top_k: int = Form(20),
+    # model_name: str = Form(...)
+    db: Session = Depends(get_db)
+):
+    try:
+        #predictor = model_registry.get(model_name)
+        predictor = KiPredictor(db)
+
+        vocs = db.query(VOC).all()
+
+        df_top = predictor.rank_new_protein(
+            protein_name=protein_name,
+            protein_sequence=sequence,
+            vocs=vocs,
+            top_k=top_k
+        )
+
+        return templates.TemplateResponse(
+            "predict.html",
+            {
+                "request": request,
+                # "Protein": protein_name,
+                "ranking_results": df_top.to_dict("records"),
+                "active_tab": "ranking_new_protein"
+            }
+        )
+
+    except Exception as e:
+        return templates.TemplateResponse(
+            "predict.html",
+            {
+                "request": request,
+                "error": str(e),
+                "active_tab": "ranking_new_protein"
+            }
+        )
+    
+    finally:
+        db.close()
+
+
+
+
+@router.get("/ranking_new_protein/export")
+def export_ranking_new_protein(request: Request):
+    if "ranking_df" not in request.session:
+        return {"error": "No hay ranking para exportar"}
+
+    df = pd.DataFrame(request.session["ranking_df"])
+    title = request.session.get("ranking_title", "ranking_proteina_nueva")
+
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        df.to_excel(
+            writer,
+            sheet_name="Ranking",
+            index=False
+        )
+
+    output.seek(0)
+
+    filename = f"{title.replace(' ', '_')}.xlsx"
+
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
+
 
 @router.post("/rank/voc-by-protein")
 def rank_vocs_for_protein(

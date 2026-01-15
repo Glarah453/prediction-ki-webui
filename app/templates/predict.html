@@ -51,8 +51,8 @@
       <div class="tab {% if active_tab == 'ranking' %}active{% endif %}"
            onclick="openTab('ranking')">Ranking proteína × VOCs</div>
 
-      <div class="tab {% if active_tab == 'new_protein' %}active{% endif %}"
-           onclick="openTab('new_protein')">Nueva proteína</div>
+      <div class="tab {% if active_tab == 'ranking_new_protein' %}active{% endif %}"
+           onclick="openTab('ranking_new_protein')">Nueva proteína</div>
     </div>
 
     <!-- TAB 1: PREDICCIÓN PUNTUAL -->
@@ -110,7 +110,8 @@
         <form method="post" action="/predict/ranking">
 
             <label>Proteína</label><br>
-            <input type="text" id="proteinFilterRanking" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilterRanking','protein_id_ranking')"><br>
+            <input type="text" id="proteinFilterRanking" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilterRanking','protein_id_ranking')">
+            <br>
 
             <select name="protein_id" id="protein_id_ranking" required>
                 {% for prot in proteins %}
@@ -161,23 +162,70 @@
 
     <!-- TAB 3: NUEVA PROTEÍNA -->
     <!-- <div id="new_protein" class="tab-content"> -->
-    <div id="new_protein" class="tab-content {% if active_tab == 'new_protein' %}active{% endif %}">
-        <h3>Ingreso de nueva proteína</h3>
+    <div id="ranking_new_protein" class="tab-content {% if active_tab == 'ranking_new_protein' %}active{% endif %}">
+      <h3>Ranking proteína nueva × todos los VOCs</h3>
+      <form method="post" action="/predict/ranking_new_protein">
 
-        <form method="post" action="/predict/new_protein">
+          <label>Nombre proteína</label>
+          <input type="text"
+                 name="protein_name"
+                 required
+                 placeholder="Ej: LbotPBP1">
 
-            <label>Nombre proteína</label><br>
-            <input type="text" name="protein_name" required><br><br>
+          <label>Secuencia aminoacídica</label>
+          <textarea name="sequence"
+                    rows="4"
+                    required
+                    placeholder="Ingrese secuencia aminoacídica completa"></textarea>
 
-            <label>Secuencia aminoacídica</label><br>
-            <textarea name="sequence" rows="6" cols="60" required></textarea><br><br>
+          <label>Top K</label>
+          <input type="number"
+                 name="top_k"
+                 value="20"
+                 min="10"
+                 max="500">
 
-            <button type="submit">Guardar proteína</button>
-        </form>
+          <button type="submit">Generar ranking</button>
+      </form>
 
-        {% if new_protein_status %}
-            <p><b>{{ new_protein_status }}</b></p>
-        {% endif %}
+      
+      {% if error %}
+      <hr>
+      <p style="color: red;">Error: {{ error }}</p>
+      {% endif %}
+
+      {% if ranking_results and active_tab == "ranking_new_protein" %}
+
+          <h4>Resultados</h4>
+
+          <table>
+              <thead>
+                  <tr>
+                      <th>Proteína</th>
+                      <th>VOC</th>
+                      <th>Afinidad (log)</th>
+                      <th>Ki (nM)</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {% for row in ranking_results %}
+                  <tr>
+                      <td>{{ row.Protein }}</td>
+                      <td>{{ row.VOC }}</td>
+                      <td>{{ "%.4f"|format(row.Affinity_log) }}</td>
+                      <td>{{ "%.2f"|format(row.Ki_nM) }}</td>
+                  </tr>
+                  {% endfor %}
+              </tbody>
+          </table>
+
+          <br>
+
+          <a href="/predict/ranking_new_protein/export">
+              <button type="button">Exportar a Excel</button>
+          </a>
+
+      {% endif %}
     </div>
 
 </div>

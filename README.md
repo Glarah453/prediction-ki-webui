@@ -59,13 +59,13 @@ ki_platform/
 │   │   ├── crud_features.py
 │   │   └── crud.py
 │   │
-│   ├── features/
-│   │   ├── protein_features.py
-│   │   └── voc_features.py
-│   │
 │   ├── ml/
 │   │   ├── datasets/
 │   │   │   └── dataset_builder.py
+│   │   │
+│   │   ├── features/
+│   │   │   ├── protein_features.py
+│   │   │   └── voc_features.py
 │   │   │
 │   │   ├── preprocessing/
 │   │   │   └── preprocess.py
@@ -76,7 +76,7 @@ ki_platform/
 │   │   ├── models/
 │   │   │   ├── base_model.py
 │   │   │   ├── xgb_model.py
-│   │   │   ├── lgbm_model.py
+│   │   │   └── lgbm_model.py
 │   │   │
 │   │   ├── optimization/
 │   │   │   ├── base_optimizer.py
@@ -127,6 +127,11 @@ ki_platform/
 │   └── main.py
 │
 ├── original_data/
+│   ├── cov_descriptors.xlsx
+│   ├── dataset_cov_obps_4 - 1459x3427.xlsx
+│   ├── dataset_smina - 1459x3057.xlsx
+│   └── pbp_gobp_descriptors.xlsx
+│
 ├── uploaded_excels/
 ├── .venv/
 │

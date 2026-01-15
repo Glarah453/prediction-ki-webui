@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import VOCFeatures, ProteinFeatures
 from app.ml.registry.model_registry import ModelRegistry
+from app.ml.features.protein_features import generate_protein_features
 
 
 class KiPredictor:
@@ -31,7 +32,8 @@ class KiPredictor:
         rec = (
             self.db.query(VOCFeatures)
             .filter_by(voc_id=voc_id, feature_set=self.voc_feature_set)
-            .first()
+            .one_or_none()
+            # .first()
         )
         if not rec:
             raise ValueError("VOC features not found")
@@ -69,6 +71,85 @@ class KiPredictor:
         df = df.reindex(columns=self.expected_features, fill_value=0)
 
         return df
+
+
+    def build_batch_features_new_protein(
+        self,
+        vocs: list,
+        protein_sequence: str
+    ) -> tuple[pd.DataFrame, list]:
+        """
+        Construye el dataset batch:
+        proteína nueva × todos los VOCs
+        """
+
+        # proteína UNA VEZ
+        prot_feat = generate_protein_features(protein_sequence)
+
+        rows = []
+        voc_names = []
+
+        for voc in vocs:
+            voc_feat = self._get_voc_features(voc.id)
+
+            row = {}
+
+            # VOC descriptors
+            for k, v in voc_feat.items():
+                row[k] = v
+
+            # Protein descriptors (sin prefijo)
+            for k, v in prot_feat.items():
+                row[k] = v
+
+            rows.append(row)
+            voc_names.append(voc.name)
+
+        df = pd.DataFrame(rows)
+
+        # alineación estricta (CLAVE)
+        df = df.reindex(
+            columns=self.expected_features,
+            fill_value=0
+        )
+
+        return df, voc_names
+
+
+    def rank_new_protein(
+        self,
+        protein_name: str,
+        protein_sequence: str,
+        vocs: list,
+        top_k: int
+    ) -> pd.DataFrame:
+
+        X, voc_names = self.build_batch_features_new_protein(
+            vocs=vocs,
+            protein_sequence=protein_sequence
+        )
+
+        # escalar UNA VEZ
+        X_scaled = self.scaler.transform(X)
+
+        # predecir UNA VEZ
+        y_pred = self.model.predict(X_scaled)
+
+        df = pd.DataFrame({
+            "Protein": protein_name,
+            "VOC": voc_names,
+            "Affinity_log": y_pred,
+            "Ki_nM": 10 ** (-y_pred) * 1e9
+        })
+
+        return df.sort_values(
+            "Affinity_log",
+            ascending=False
+        ).head(top_k)
+
+
+
+
 
     def predict(self, voc_id: int, protein_id: int):
         X = self.build_feature_vector(voc_id, protein_id)
