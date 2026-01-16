@@ -48,11 +48,17 @@
       <div class="tab {% if active_tab == 'single' %}active{% endif %}"
        onclick="openTab('single')">Predicción puntual</div>
 
-      <div class="tab {% if active_tab == 'ranking' %}active{% endif %}"
-           onclick="openTab('ranking')">Ranking proteína × VOCs</div>
+      <div class="tab {% if active_tab == 'ranking_obp_x_vocs' %}active{% endif %}"
+           onclick="openTab('ranking_obp_x_vocs')">Ranking proteína × VOCs</div>
+
+      <div class="tab {% if active_tab == 'ranking_voc_x_obps' %}active{% endif %}"
+           onclick="openTab('ranking_voc_x_obps')">Ranking VOC x Proteinas</div>
 
       <div class="tab {% if active_tab == 'ranking_new_protein' %}active{% endif %}"
-           onclick="openTab('ranking_new_protein')">Nueva proteína</div>
+           onclick="openTab('ranking_new_protein')">Predecir Ki Nueva proteína</div>
+
+      <div class="tab {% if active_tab == 'ranking_new_voc' %}active{% endif %}"
+           onclick="openTab('ranking_new_voc')">Predecir Ki Nuevo VOC</div>
     </div>
 
     <!-- TAB 1: PREDICCIÓN PUNTUAL -->
@@ -102,12 +108,12 @@
         {% endif %}
     </div>
 
-    <!-- TAB 2: RANKING -->
+    <!-- TAB 2: RANKING OBP x VOCs-->
     <!-- <div id="ranking" class="tab-content"> -->
-    <div id="ranking" class="tab-content {% if active_tab == 'ranking' %}active{% endif %}">
+    <div id="ranking_obp_x_vocs" class="tab-content {% if active_tab == 'ranking_obp_x_vocs' %}active{% endif %}">
         <h3>Ranking de VOCs para una proteína</h3>
 
-        <form method="post" action="/predict/ranking">
+        <form method="post" action="/predict/ranking_obp_x_vocs">
 
             <label>Proteína</label><br>
             <input type="text" id="proteinFilterRanking" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilterRanking','protein_id_ranking')">
@@ -131,29 +137,96 @@
                 {% endfor %}
             </select><br><br>
 
-            <button type="submit">Generar ranking</button>
+            <button type="submit">Generar ranking VOCs</button>
         </form>
 
-        {% if ranking %}
+        {% if ranking_obp %}
             <hr>
             <h4>Resultados</h4>
             <table border="1" cellpadding="5">
+              <thead>
                 <tr>
                     <th>VOC</th>
                     <th>Afinidad (log)</th>
                     <th>Ki (nM)</th>
                 </tr>
-                {% for row in ranking %}
+              </thead>
+              <tbody>
+                {% for row in ranking_obp %}
                 <tr>
                     <td>{{ row.voc_name }}</td>
                     <td>{{ row.affinity_log }}</td>
                     <td>{{ row.ki_nM }}</td>
                 </tr>
                 {% endfor %}
+              </tbody>
             </table>
 
             <br>
-            <a href="/predict/ranking/export?protein_id={{ ranking_protein_id }}&top_k={{ ranking_top_k }}&model_name={{ ranking_model_name }}">
+            <a href="/predict/ranking_obp/export?protein_id={{ ranking_protein_id }}&top_k={{ ranking_obp_top_k }}&model_name={{ ranking_obp_model_name }}">
+              Exportar Excel
+            </a>
+
+        {% endif %}
+    </div>
+
+
+    <!-- TAB 3: RANKING VOC x OBPs -->
+    <!-- <div id="ranking" class="tab-content"> -->
+    <div id="ranking_voc_x_obps" class="tab-content {% if active_tab == 'ranking_voc_x_obps' %}active{% endif %}">
+        <h3>Ranking de Proteinas para un VOC</h3>
+
+        <form method="post" action="/predict/ranking_voc_x_obps">
+
+            <label>VOC</label><br>
+            <input type="text" id="vocFilterRanking" placeholder="Buscar VOC..." onkeyup="filterSelect('vocFilterRanking','voc_id_ranking')">
+            <br>
+
+            <select name="voc_id" id="voc_id_ranking" required>
+                {% for voc in vocs %}
+                    <option value="{{ voc.id }}">{{ voc.name }}</option>
+                {% endfor %}
+            </select><br><br>
+
+            <label>Top-K resultados</label><br>
+            <input type="number" name="top_k" value="20" min="1" max="500"><br><br>
+
+            <label>Modelo</label><br>
+            <select name="model_name">
+                {% for model in models %}
+                    <option value="{{ model.name }}">
+                        {{ model.name | upper }} ({{ model.version }})
+                    </option>
+                {% endfor %}
+            </select><br><br>
+
+            <button type="submit">Generar ranking OBPs</button>
+        </form>
+
+        {% if ranking_voc %}
+            <hr>
+            <h4>Resultados</h4>
+            <table border="1" cellpadding="5">
+              <thead>
+                <tr>
+                    <th>Proteina</th>
+                    <th>Afinidad (log)</th>
+                    <th>Ki (nM)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in ranking_voc %}
+                <tr>
+                    <td>{{ row.obp_name }}</td>
+                    <td>{{ row.affinity_log }}</td>
+                    <td>{{ row.ki_nM }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+
+            <br>
+            <a href="/predict/ranking_voc/export?voc_id={{ ranking_voc_id }}&top_k={{ ranking_voc_top_k }}&model_name={{ ranking_voc_model_name }}">
               Exportar Excel
             </a>
 
@@ -194,11 +267,11 @@
       <p style="color: red;">Error: {{ error }}</p>
       {% endif %}
 
-      {% if ranking_results and active_tab == "ranking_new_protein" %}
+      {% if ranking_results_voc and active_tab == "ranking_new_protein" %}
 
           <h4>Resultados</h4>
 
-          <table>
+          <table border="1" cellpadding="5">
               <thead>
                   <tr>
                       <th>Proteína</th>
@@ -208,7 +281,7 @@
                   </tr>
               </thead>
               <tbody>
-                  {% for row in ranking_results %}
+                  {% for row in ranking_results_voc %}
                   <tr>
                       <td>{{ row.Protein }}</td>
                       <td>{{ row.VOC }}</td>
@@ -221,13 +294,84 @@
 
           <br>
 
-          <a href="/predict/ranking_new_protein/export">
+          <!-- <a href="/predict/ranking_new_protein/export"> -->
+          <a href="/predict/ranking_new_protein/export?ranking_id={{ ranking_id }}"
+            class="btn btn-success mt-2">
               <button type="button">Exportar a Excel</button>
           </a>
 
       {% endif %}
     </div>
 
+    <!-- TAB 3: NUEVA PROTEÍNA -->
+    <!-- <div id="new_protein" class="tab-content"> -->
+    <div id="ranking_new_voc" class="tab-content {% if active_tab == 'ranking_new_voc' %}active{% endif %}">
+      <h3>Ranking VOC Nuevo × todas las Proteinas</h3>
+      <form method="post" action="/predict/ranking_new_voc">
+
+          <label>Nombre VOC</label>
+          <input type="text"
+                 name="voc_name"
+                 required
+                 placeholder="Ej: (+)-(7R, 8S)-epoxy-2-methyloctadecane">
+
+          <label>Cadena SMILE</label>
+          <textarea name="smile"
+                    rows="4"
+                    required
+                    placeholder="Ingrese cadena SMILE completa"></textarea>
+
+          <label>Top K</label>
+          <input type="number"
+                 name="top_k"
+                 value="20"
+                 min="10"
+                 max="500">
+
+          <button type="submit">Generar ranking</button>
+      </form>
+
+      
+      {% if error %}
+      <hr>
+      <p style="color: red;">Error: {{ error }}</p>
+      {% endif %}
+
+      {% if ranking_results_obp and active_tab == "ranking_new_voc" %}
+
+          <h4>Resultados</h4>
+
+          <table border="1" cellpadding="5">
+              <thead>
+                  <tr>
+                      <th>VOC</th>
+                      <th>Proteína</th>
+                      <th>Afinidad (log)</th>
+                      <th>Ki (nM)</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {% for row in ranking_results_obp %}
+                  <tr>
+                      <td>{{ row.VOC }}</td>
+                      <td>{{ row.Protein }}</td>
+                      <td>{{ "%.4f"|format(row.Affinity_log) }}</td>
+                      <td>{{ "%.2f"|format(row.Ki_nM) }}</td>
+                  </tr>
+                  {% endfor %}
+              </tbody>
+          </table>
+
+          <br>
+
+          <!-- <a href="/predict/ranking_new_voc/export"> -->
+          <a href="/predict/ranking_new_voc/export?ranking_id={{ ranking_id }}"
+            class="btn btn-success mt-2">
+              <button type="button">Exportar a Excel</button>
+          </a>
+
+      {% endif %}
+    </div>
 </div>
 
 <script>

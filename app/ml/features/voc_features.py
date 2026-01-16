@@ -1,29 +1,39 @@
 
 from padelpy import from_smiles
 import pandas as pd
+from pathlib import Path
+
+
+# PADEL_JAR = Path("app/ml/features/padel_descriptor/PaDEL-Descriptor.jar")
 
 
 def generate_voc_features(smile: str) -> dict:
+# def generate_voc_features(smile: str):
     """
     Genera descriptores PaDEL y retorna dict limpio
     """
     # df = from_smiles(smile, fingerprints=False, descriptors=True)
 
+    # if not PADEL_JAR.exists():
+    #     raise FileNotFoundError(
+    #         f"No se encontró PaDEL-Descriptor.jar en {PADEL_JAR.resolve()}"
+    #     )
+
     try:
-            # Calcular los descriptores usando Padelpy
-        df = from_smiles(smile, fingerprints=False, descriptors=True)
-        #descriptors["SMILES"] = smile  # Añadir el SMILES al diccionario de descriptores
+        descriptors = from_smiles(
+            smile,
+            fingerprints=False,
+            descriptors=True,
+            # timeout=600,
+            # padel_path=str(PADEL_JAR)
+        )
+
+        return descriptors
+
     except Exception as e:
-        print(f"Error al calcular descriptores para SMILES {smile}: {e}")
-        continue
-
-    # eliminar columnas con 0 (opcional, si ya lo definiste así)
-    # df = df.loc[:, (df != 0).any(axis=0)]
-
-    # df = pd.DataFrame(descriptors_list)
-
-    return df.iloc[0].to_dict()
-    # return df
+        raise RuntimeError(
+            f"Error al calcular descriptores para el SMILES: {e}"
+        )
 
 
 def calculate_descriptors_for_smiles(smiles_list):
@@ -34,7 +44,12 @@ def calculate_descriptors_for_smiles(smiles_list):
     for smile in smiles_list:
         try:
             # Calcular los descriptores usando Padelpy
-            descriptors = from_smiles(smile, descriptors=True, fingerprints=False)
+            descriptors = from_smiles(
+                    smile, 
+                    descriptors=True, 
+                    fingerprints=False, 
+                    # jar_path=str(PADEL_JAR)
+            )
             #descriptors["SMILES"] = smile  # Añadir el SMILES al diccionario de descriptores
             descriptors_list.append(descriptors)
         except Exception as e:

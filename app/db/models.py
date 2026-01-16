@@ -48,6 +48,30 @@ class ProteinFeatures(Base):
         UniqueConstraint("protein_id", "feature_set", name="uq_protein_feature_set"),
     )
 
+# class SminaFeatures(Base):
+#     __tablename__ = "protein_features"
+#
+#     id = Column(Integer, primary_key=True)
+#     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+#     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+#     feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
+#     features = Column(JSONB, nullable=False)
+#
+#     __table_args__ = (
+#         UniqueConstraint("protein_id", "feature_set", name="uq_protein_feature_set"),
+#     )
+
+
+class SminaTrainingPair(Base):
+    __tablename__ = "smina_training_pairs"
+
+    id = Column(Integer, primary_key=True)
+    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+    protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+    affinity = Column(Float, nullable=False)
+    feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
+    features = Column(JSONB, nullable=False)
+
 
 class TrainingPair(Base):
     __tablename__ = "training_pairs"
