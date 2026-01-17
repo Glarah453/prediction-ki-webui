@@ -27,6 +27,8 @@ def generate_voc_features(smile: str) -> dict:
             # timeout=600,
             # padel_path=str(PADEL_JAR)
         )
+        
+        # print(descriptors.)
 
         return descriptors
 

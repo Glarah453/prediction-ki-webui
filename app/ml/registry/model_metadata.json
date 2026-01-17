@@ -1,6 +1,5 @@
 
 {
-  "active_model": "xgb_v0",
   "models": {
     "xgb_v0": {
       "framework": "xgboost",

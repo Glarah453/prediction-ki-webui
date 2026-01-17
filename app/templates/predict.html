@@ -155,15 +155,16 @@
                 {% for row in ranking_obp %}
                 <tr>
                     <td>{{ row.voc_name }}</td>
-                    <td>{{ row.affinity_log }}</td>
-                    <td>{{ row.ki_nM }}</td>
+                    <td>{{ row.Affinity_log }}</td>
+                    <td>{{ row.Ki_nM }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
 
             <br>
-            <a href="/predict/ranking_obp/export?protein_id={{ ranking_protein_id }}&top_k={{ ranking_obp_top_k }}&model_name={{ ranking_obp_model_name }}">
+
+            <a href="/predict/ranking/export?ranking_id={{ ranking_id }}" class="btn btn-success mt-2">
               Exportar Excel
             </a>
 
@@ -218,15 +219,16 @@
                 {% for row in ranking_voc %}
                 <tr>
                     <td>{{ row.obp_name }}</td>
-                    <td>{{ row.affinity_log }}</td>
-                    <td>{{ row.ki_nM }}</td>
+                    <td>{{ row.Affinity_log }}</td>
+                    <td>{{ row.Ki_nM }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
 
             <br>
-            <a href="/predict/ranking_voc/export?voc_id={{ ranking_voc_id }}&top_k={{ ranking_voc_top_k }}&model_name={{ ranking_voc_model_name }}">
+            
+            <a href="/predict/ranking/export?ranking_id={{ ranking_id }}" class="btn btn-success mt-2">
               Exportar Excel
             </a>
 

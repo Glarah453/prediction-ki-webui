@@ -28,6 +28,15 @@ class KiPredictor:
         self.voc_feature_set = self.feature_config["voc_feature_set"]
         self.protein_feature_set = self.feature_config["protein_feature_set"]
         self.expected_features = self.feature_config["features"]
+        
+    # def __init__(self,  db: Session, model_bundle: str = None):
+    #     self.db = db
+    #     self.model = model_bundle["model"]
+    #     self.scaler = model_bundle["scaler"]
+    #     self.feature_config = model_bundle["feature_config"]
+    #     self.voc_feature_set = self.feature_config["voc_feature_set"]
+    #     self.protein_feature_set = self.feature_config["protein_feature_set"]
+    #     self.expected_features = self.feature_config["features"]
 
     def _get_voc_features(self, voc_id: int) -> dict:
         rec = (
@@ -72,6 +81,29 @@ class KiPredictor:
         df = df.reindex(columns=self.expected_features, fill_value=0)
 
         return df
+
+
+    def build_smina_feature_vector(self, voc_name: str, protein_name: str) -> pd.DataFrame:
+        # voc_feat = self._get_voc_features(voc_id)
+        # prot_feat = self._get_protein_features(protein_id)
+
+        df_smina = pd.read_excel("original_data/dataset_smina - 1458x3057.xlsx")
+
+        filtro = (
+            (df_smina['Compound name'] == voc_name) &
+            (df_smina['proteina'] == protein_name)
+        )
+
+        resultado = df_smina[filtro]
+
+        if resultado.empty:
+            # return "La combinación no existe"
+            raise ValueError("No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost")
+
+        dataset_predictivo = resultado.drop(['Compound name', 'proteina', 'Binding_Affinity'], axis=1)
+
+        return dataset_predictivo
+
 
 
     def build_batch_features_new_protein(
@@ -228,6 +260,25 @@ class KiPredictor:
 
     def predict(self, voc_id: int, protein_id: int):
         X = self.build_feature_vector(voc_id, protein_id)
+        X_scaled = self.scaler.transform(X)
+
+        # print("Non-zero features:", (X != 0).sum().sum())
+        # print("Total features:", X.shape[1])
+
+
+        y_pred = self.model.predict(X_scaled)
+
+        # inversa del log si quieres Ki real
+        ki_nM = 10 ** (-y_pred) * 1e9
+        # ki_nM = 10**(9 - y_pred)
+
+        return {
+            "affinity_log": float(y_pred[0]),
+            "ki_nM": float(ki_nM[0])
+        }
+
+    def predict_smina(self, voc_name: str, protein_name: str):
+        X = self.build_smina_feature_vector(voc_name, protein_name)
         X_scaled = self.scaler.transform(X)
 
         # print("Non-zero features:", (X != 0).sum().sum())

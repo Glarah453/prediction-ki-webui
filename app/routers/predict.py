@@ -63,20 +63,35 @@ def predict_submit(
         registry = ModelRegistry()
         models = registry.list_models()
 
+        # if model_name:
+        #     model_bundle = registry.get(model_name)
+        # else:
+        #     model_bundle = registry.get_default()
+
         result = None
         error = None
 
         try:
-            
             predictor = KiPredictor(db, model_name=model_name)
-            prediction = predictor.predict(voc_id, protein_id)
+            
+            voc = db.query(VOC).filter(VOC.id == voc_id).first()
+            protein = db.query(Protein).filter(Protein.id == protein_id).first()
+
+            
+            if model_name.startswith("xgb"):
+                print(model_name)
+                prediction = predictor.predict(voc_id, protein_id)
+
+            # else: 
+            elif model_name.startswith("lgbm"):
+                print(model_name)
+                print(voc.name, protein.name)
+                prediction = predictor.predict_smina(voc.name, protein.name)
 
             # 🔹 obtener nombres
             # voc = db.query(VOC).get(voc_id)
             # protein = db.query(Protein).get(protein_id)
-            voc = db.query(VOC).filter(VOC.id == voc_id).first()
-            protein = db.query(Protein).filter(Protein.id == protein_id).first()
-
+            
             result = {
                 "voc_name": voc.name if voc else f"VOC id={voc_id}",
                 "protein_name": protein.name if protein else f"Protein id={protein_id}",
@@ -151,11 +166,18 @@ def predict_ranking_obp(
         X_scaled = predictor.scaler.transform(df)
         y_pred = predictor.model.predict(X_scaled)
 
-        df["affinity_log"] = y_pred
-        df["ki_nM"] = 10 ** (-y_pred) * 1e9
+        df["Affinity_log"] = y_pred
+        df["Ki_nM"] = 10 ** (-y_pred) * 1e9
 
-        df = df.sort_values("affinity_log", ascending=False)
+        df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
+
+        export_df = df_top[["voc_name", "Affinity_log", "Ki_nM"]]
+
+        ranking_id = save_ranking(
+            df=export_df,
+            title=f"ranking {model_name} protein {protein.name} best top {top_k}"
+        )
 
         return templates.TemplateResponse(
             "predict.html",
@@ -165,6 +187,17 @@ def predict_ranking_obp(
                 "ranking_protein_id": protein.id,
                 "ranking_obp_top_k": top_k,
                 "ranking_obp_model_name": model_name,
+                "ranking_id": ranking_id,
+                "active_tab": "ranking_obp_x_vocs"
+            }
+        )
+
+    except Exception as e:
+        return templates.TemplateResponse(
+            "predict.html",
+            {
+                "request": request,
+                "error": str(e),
                 "active_tab": "ranking_obp_x_vocs"
             }
         )
@@ -173,92 +206,92 @@ def predict_ranking_obp(
         db.close()
 
 
-@router.get("/ranking_obp/export")
-def export_ranking_obp_excel(
-    protein_id: int,
-    top_k: int,
-    model_name: str
-):
-
-    db = SessionLocal()
-
-    try:
-        # predictor = KiPredictor(db)
-        predictor = KiPredictor(db, model_name=model_name)
-        protein = db.query(Protein).filter_by(id=protein_id).first()
-
-        protein_features = predictor._get_protein_features(protein.id)
-
-        voc_rows = (
-            db.query(VOC.id, VOC.name, VOCFeatures.features)
-            .join(VOCFeatures)
-            .filter(VOCFeatures.feature_set == predictor.voc_feature_set)
-            .all()
-        )
-
-        rows = []
-
-        for voc_id, voc_name, voc_feat in voc_rows:
-            row = {}
-
-            for k, v in voc_feat.items():
-                # row[f"voc_{k}"] = v
-                row[k] = v
-            for k, v in protein_features.items():
-                # row[f"prot_{k}"] = v
-                row[k] = v
-
-            row["voc_id"] = voc_id
-            # row["voc_name"] = voc_name
-            row["VOC"] = voc_name
-            rows.append(row)
-
-        # df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
-        df = pd.DataFrame(rows)
-
-        meta_cols = ["VOC", "voc_id"]
-        # X = df.drop(columns=meta_cols)
-        X = df.reindex(columns=predictor.expected_features, fill_value=0)
-
-        # df = df.reindex(columns=predictor.expected_features, fill_value=0)
-
-        # X_scaled = predictor.scaler.transform(df)
-        X_scaled = predictor.scaler.transform(X)
-        y_pred = predictor.model.predict(X_scaled)
-
-        df["Affinity_log"] = y_pred
-        df["Ki_nM"] = 10 ** (-y_pred) * 1e9
-
-     
-        df = df.sort_values("Affinity_log", ascending=False)
-        df_top = df.head(top_k)
-        # export_df = df[["VOC", "Affinity_log", "Ki_nM"]]
-        export_df = df_top[["VOC", "Affinity_log", "Ki_nM"]]
-
-        # print(export_df)
-
-        buffer = io.BytesIO()
-        with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-            # df[["Affinity_log", "Ki_nM"]].to_excel(
-            export_df.to_excel(
-                writer,
-                sheet_name="Ranking",
-                index=False
-            )
-
-        buffer.seek(0)
-
-        return StreamingResponse(
-            buffer,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={
-                "Content-Disposition": f"attachment; filename=ranking_{model_name}_protein_{protein.name}_best_top_{top_k}.xlsx"
-            }
-        )
-
-
-    finally:
-        db.close()
+# @router.get("/ranking_obp/export")
+# def export_ranking_obp_excel(
+#     protein_id: int,
+#     top_k: int,
+#     model_name: str
+# ):
+#
+#     db = SessionLocal()
+#
+#     try:
+#         # predictor = KiPredictor(db)
+#         predictor = KiPredictor(db, model_name=model_name)
+#         protein = db.query(Protein).filter_by(id=protein_id).first()
+#
+#         protein_features = predictor._get_protein_features(protein.id)
+#
+#         voc_rows = (
+#             db.query(VOC.id, VOC.name, VOCFeatures.features)
+#             .join(VOCFeatures)
+#             .filter(VOCFeatures.feature_set == predictor.voc_feature_set)
+#             .all()
+#         )
+#
+#         rows = []
+#
+#         for voc_id, voc_name, voc_feat in voc_rows:
+#             row = {}
+#
+#             for k, v in voc_feat.items():
+#                 # row[f"voc_{k}"] = v
+#                 row[k] = v
+#             for k, v in protein_features.items():
+#                 # row[f"prot_{k}"] = v
+#                 row[k] = v
+#
+#             row["voc_id"] = voc_id
+#             # row["voc_name"] = voc_name
+#             row["VOC"] = voc_name
+#             rows.append(row)
+#
+#         # df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
+#         df = pd.DataFrame(rows)
+#
+#         meta_cols = ["VOC", "voc_id"]
+#         # X = df.drop(columns=meta_cols)
+#         X = df.reindex(columns=predictor.expected_features, fill_value=0)
+#
+#         # df = df.reindex(columns=predictor.expected_features, fill_value=0)
+#
+#         # X_scaled = predictor.scaler.transform(df)
+#         X_scaled = predictor.scaler.transform(X)
+#         y_pred = predictor.model.predict(X_scaled)
+#
+#         df["Affinity_log"] = y_pred
+#         df["Ki_nM"] = 10 ** (-y_pred) * 1e9
+#
+#
+#         df = df.sort_values("Affinity_log", ascending=False)
+#         df_top = df.head(top_k)
+#         # export_df = df[["VOC", "Affinity_log", "Ki_nM"]]
+#         export_df = df_top[["VOC", "Affinity_log", "Ki_nM"]]
+#
+#         # print(export_df)
+#
+#         buffer = io.BytesIO()
+#         with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+#             # df[["Affinity_log", "Ki_nM"]].to_excel(
+#             export_df.to_excel(
+#                 writer,
+#                 sheet_name="Ranking",
+#                 index=False
+#             )
+#
+#         buffer.seek(0)
+#
+#         return StreamingResponse(
+#             buffer,
+#             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#             headers={
+#                 "Content-Disposition": f"attachment; filename=ranking_{model_name}_protein_{protein.name}_best_top_{top_k}.xlsx"
+#             }
+#         )
+#
+#
+#     finally:
+#         db.close()
 
 
 @router.post("/ranking_voc_x_obps", response_class=HTMLResponse)
@@ -306,11 +339,18 @@ def predict_ranking_voc(
         X_scaled = predictor.scaler.transform(df)
         y_pred = predictor.model.predict(X_scaled)
 
-        df["affinity_log"] = y_pred
-        df["ki_nM"] = 10 ** (-y_pred) * 1e9
+        df["Affinity_log"] = y_pred
+        df["Ki_nM"] = 10 ** (-y_pred) * 1e9
 
-        df = df.sort_values("affinity_log", ascending=False)
+        df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
+
+        export_df = df_top[["obp_name", "Affinity_log", "Ki_nM"]]
+
+        ranking_id = save_ranking(
+            df=export_df,
+            title=f"ranking {model_name} voc {voc.id} best top {top_k}"
+        )
 
         return templates.TemplateResponse(
             "predict.html",
@@ -320,6 +360,16 @@ def predict_ranking_voc(
                 "ranking_voc_id": voc.id,
                 "ranking_voc_top_k": top_k,
                 "ranking_voc_model_name": model_name,
+                "ranking_id": ranking_id,
+                "active_tab": "ranking_voc_x_obps"
+            }
+        )
+    except Exception as e:
+        return templates.TemplateResponse(
+            "predict.html",
+            {
+                "request": request,
+                "error": str(e),
                 "active_tab": "ranking_voc_x_obps"
             }
         )
@@ -327,87 +377,117 @@ def predict_ranking_voc(
     finally:
         db.close()
 
+@router.get("/ranking/export")
+def export_rankings(ranking_id: str):
+    cached = get_ranking(ranking_id)
 
-@router.get("/ranking_voc/export")
-def export_ranking_voc_excel(
-    voc_id: int,
-    top_k: int,
-    model_name: str
-):
+    if not cached:
+        return {"error": "No hay ranking para exportar"}
 
-    db = SessionLocal()
+    df = cached["df"]
+    title = cached["title"]
 
-    try:
-        predictor = KiPredictor(db, model_name=model_name)
-        voc = db.query(VOC).filter_by(id=voc_id).first()
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        df.to_excel(writer, sheet_name="Ranking", index=False)
 
-        vocs_features = predictor._get_voc_features(voc.id)
+    output.seek(0)
 
-        protein_rows = (
-            db.query(Protein.id, Protein.name, ProteinFeatures.features)
-            .join(ProteinFeatures)
-            .filter(ProteinFeatures.feature_set == predictor.protein_feature_set)
-            .all()
-        )
+    filename = f"{title.replace(' ', '_')}.xlsx"
 
-        rows = []
+    delete_ranking(ranking_id)
 
-        for prot_id, prot_name, prot_feat in protein_rows:
-            row = {}
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
 
-            for k, v in prot_feat.items():
-                # row[f"voc_{k}"] = v
-                row[k] = v
-            for k, v in vocs_features.items():
-                # row[f"prot_{k}"] = v
-                row[k] = v
+# @router.get("/ranking_voc/export")
+# def export_ranking_voc_excel(
+#     voc_id: int,
+#     top_k: int,
+#     model_name: str
+# ):
+#
+#     db = SessionLocal()
+#
+#     try:
+#         predictor = KiPredictor(db, model_name=model_name)
+#         voc = db.query(VOC).filter_by(id=voc_id).first()
+#
+#         vocs_features = predictor._get_voc_features(voc.id)
+#
+#         protein_rows = (
+#             db.query(Protein.id, Protein.name, ProteinFeatures.features)
+#             .join(ProteinFeatures)
+#             .filter(ProteinFeatures.feature_set == predictor.protein_feature_set)
+#             .all()
+#         )
+#
+#         rows = []
+#
+#         for prot_id, prot_name, prot_feat in protein_rows:
+#             row = {}
+#
+#             for k, v in prot_feat.items():
+#                 # row[f"voc_{k}"] = v
+#                 row[k] = v
+#             for k, v in vocs_features.items():
+#                 # row[f"prot_{k}"] = v
+#                 row[k] = v
+#
+#             row["obp_id"] = prot_id
+#             row["Proteina"] = prot_name
+#             rows.append(row)
+#
+#         df = pd.DataFrame(rows)
+#
+#         meta_cols = ["Proteina", "obp_id"]
+#         # X = df.drop(columns=meta_cols)
+#         X = df.reindex(columns=predictor.expected_features, fill_value=0)
+#
+#         X_scaled = predictor.scaler.transform(X)
+#         y_pred = predictor.model.predict(X_scaled)
+#
+#         df["Affinity_log"] = y_pred
+#         df["Ki_nM"] = 10 ** (-y_pred) * 1e9
+#
+#
+#         df = df.sort_values("Affinity_log", ascending=False)
+#         df_top = df.head(top_k)
+#         # export_df = df[["VOC", "Affinity_log", "Ki_nM"]]
+#         export_df = df_top[["Proteina", "Affinity_log", "Ki_nM"]]
+#
+#         # print(export_df)
+#
+#         buffer = io.BytesIO()
+#         with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+#             # df[["Affinity_log", "Ki_nM"]].to_excel(
+#             export_df.to_excel(
+#                 writer,
+#                 sheet_name="Ranking",
+#                 index=False
+#             )
+#
+#         buffer.seek(0)
+#
+#         return StreamingResponse(
+#             buffer,
+#             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#             headers={
+#                 "Content-Disposition": f"attachment; filename=ranking_{model_name}_voc_{voc.id}_best_top_{top_k}.xlsx"
+#             }
+#         )
+#
+#
+#     finally:
+#         db.close()
 
-            row["obp_id"] = prot_id
-            row["Proteina"] = prot_name
-            rows.append(row)
-
-        df = pd.DataFrame(rows)
-
-        meta_cols = ["Proteina", "obp_id"]
-        # X = df.drop(columns=meta_cols)
-        X = df.reindex(columns=predictor.expected_features, fill_value=0)
-
-        X_scaled = predictor.scaler.transform(X)
-        y_pred = predictor.model.predict(X_scaled)
-
-        df["Affinity_log"] = y_pred
-        df["Ki_nM"] = 10 ** (-y_pred) * 1e9
-
-     
-        df = df.sort_values("Affinity_log", ascending=False)
-        df_top = df.head(top_k)
-        # export_df = df[["VOC", "Affinity_log", "Ki_nM"]]
-        export_df = df_top[["Proteina", "Affinity_log", "Ki_nM"]]
-
-        # print(export_df)
-
-        buffer = io.BytesIO()
-        with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-            # df[["Affinity_log", "Ki_nM"]].to_excel(
-            export_df.to_excel(
-                writer,
-                sheet_name="Ranking",
-                index=False
-            )
-
-        buffer.seek(0)
-
-        return StreamingResponse(
-            buffer,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={
-                "Content-Disposition": f"attachment; filename=ranking_{model_name}_voc_{voc.id}_best_top_{top_k}.xlsx"
-            }
-        )
 
 
-    finally:
-        db.close()
 
 
 
@@ -500,107 +580,6 @@ def export_ranking_new_protein(ranking_id: str):
             "Content-Disposition": f"attachment; filename={filename}"
         }
     )
-
-# @router.get("/ranking_new_protein/export")
-# def export_ranking_new_protein(request: Request):
-#     if "ranking_df_obp" not in request.session:
-#         return {"error": "No hay ranking para exportar"}
-#
-#     df = pd.DataFrame(request.session["ranking_df_obp"])
-#     title = request.session.get("ranking_title_obp", "ranking_proteina_nueva")
-#
-#     output = io.BytesIO()
-#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-#         df.to_excel(
-#             writer,
-#             sheet_name="Ranking",
-#             index=False
-#         )
-#
-#     output.seek(0)
-#
-#     filename = f"{title.replace(' ', '_')}.xlsx"
-#
-#     return StreamingResponse(
-#         output,
-#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-#         headers={
-#             "Content-Disposition": f"attachment; filename={filename}"
-#         }
-#     )
-# @router.get("/ranking_new_protein/export")
-# def export_ranking_new_protein(
-#     request: Request,
-#     protein_name: str,
-#     sequence: str,
-#     top_k: int,
-# ):
-#
-#     db = SessionLocal()
-#     # if "ranking_df" not in request.session:
-#     #     return {"error": "No hay ranking para exportar"}
-#     #
-#     # df = pd.DataFrame(request.session["ranking_df"])
-#
-#     try:
-#         #predictor = model_registry.get(model_name)
-#         predictor = KiPredictor(db)
-#
-#         vocs = db.query(VOC).all()
-#
-#         df_top = predictor.rank_new_protein(
-#             protein_name=protein_name,
-#             protein_sequence=sequence,
-#             vocs=vocs,
-#             top_k=top_k
-#         )
-#
-#         # return templates.TemplateResponse(
-#         #     "predict.html",
-#         #     {
-#         #         "request": request,
-#         #         # "Protein": protein_name,
-#         #         "protein_name":protein_name,
-#         #         "sequence": sequence,
-#         #         "ranking_results_voc": df_top.to_dict("records"),
-#         #         "active_tab": "ranking_new_protein"
-#         #     }
-#         # )
-#         # title = request.session.get("ranking_title", "ranking_proteina_nueva")
-#
-#         output = io.BytesIO()
-#         with pd.ExcelWriter(output, engine="openpyxl") as writer:
-#             df_top.to_excel(
-#                 writer,
-#                 sheet_name="Ranking",
-#                 index=False
-#             )
-#
-#         output.seek(0)
-#
-#         filename = f"ranking_new_protein_{protein_name}_best_top_{top_k}.xlsx"
-#
-#         return StreamingResponse(
-#             output,
-#             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-#             headers={
-#                 "Content-Disposition": f"attachment; filename={filename}"
-#             }
-#         )
-#
-#
-#     except Exception as e:
-#         return templates.TemplateResponse(
-#             "predict.html",
-#             {
-#                 "request": request,
-#                 "error": str(e),
-#                 "active_tab": "ranking_new_protein"
-#             }
-#         )
-#
-#     finally:
-#         db.close()
 
     
 @router.post("/ranking_new_voc", response_class=HTMLResponse)
