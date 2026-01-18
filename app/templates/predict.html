@@ -66,7 +66,7 @@
     <div id="single" class="tab-content {% if active_tab == 'single' %}active{% endif %}">
         <h3>Proteína × VOC</h3>
 
-        <form method="post" action="/predict">
+        <form method="post" action="/predict/">
 
             <label>Proteína (OBP / PBP)</label><br>
             <input type="text" id="proteinFilter" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilter','protein_id')"><br>
@@ -97,6 +97,11 @@
 
             <button type="submit">Predecir</button>
         </form>
+
+        {% if error %}
+        <hr>
+        <p style="color: red;">Error: {{ error }}</p>
+        {% endif %}
 
         {% if result %}
             <hr>
@@ -139,6 +144,11 @@
 
             <button type="submit">Generar ranking VOCs</button>
         </form>
+        
+        {% if error %}
+        <hr>
+        <p style="color: red;">Error: {{ error }}</p>
+        {% endif %}
 
         {% if ranking_obp %}
             <hr>
@@ -203,6 +213,11 @@
 
             <button type="submit">Generar ranking OBPs</button>
         </form>
+        
+        {% if error %}
+        <hr>
+        <p style="color: red;">Error: {{ error }}</p>
+        {% endif %}
 
         {% if ranking_voc %}
             <hr>

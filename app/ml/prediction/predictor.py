@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from sqlalchemy.orm import Session
 
-from app.db.models import VOCFeatures, ProteinFeatures
+from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures
 from app.ml.registry.model_registry import ModelRegistry
 from app.ml.features.protein_features import generate_protein_features
 from app.ml.features.voc_features import generate_voc_features
@@ -11,32 +11,46 @@ from app.ml.features.voc_features import generate_voc_features
 
 class KiPredictor:
 
-    def __init__(self, db: Session, model_name: str = None):
+    # def __init__(self, db: Session, model_name: str = None):
+    #     self.db = db
+    #     self.registry = ModelRegistry()
+    #     # self.model, self.scaler, self.feature_config = self.registry.load_model(model_name)
+    #
+    #     if model_name:
+    #         self.model, self.scaler, self.feature_config = (
+    #             self.registry.load_model(model_name)
+    #         )
+    #     else:
+    #         self.model, self.scaler, self.feature_config = (
+    #             self.registry.load_model()
+    #         )
+    #
+    #     self.voc_feature_set = self.feature_config["voc_feature_set"]
+    #     self.protein_feature_set = self.feature_config["protein_feature_set"]
+    #     self.expected_features = self.feature_config["features"]
+        
+    def __init__(self,  db: Session, model_name: str = None):
         self.db = db
         self.registry = ModelRegistry()
-        # self.model, self.scaler, self.feature_config = self.registry.load_model()
+
+        # self.model = model_bundle["model"]
+        # self.scaler = model_bundle["scaler"]
+        # self.feature_config = model_bundle["feature_config"]
+        # print(model_name)
 
         if model_name:
+            # model_bundle = registry.get(model_name)
             self.model, self.scaler, self.feature_config = (
-                self.registry.load_model(model_name)
+                self.registry.get(model_name)
             )
         else:
             self.model, self.scaler, self.feature_config = (
-                self.registry.load_model()
+                self.registry.get_default()
             )
 
         self.voc_feature_set = self.feature_config["voc_feature_set"]
         self.protein_feature_set = self.feature_config["protein_feature_set"]
         self.expected_features = self.feature_config["features"]
-        
-    # def __init__(self,  db: Session, model_bundle: str = None):
-    #     self.db = db
-    #     self.model = model_bundle["model"]
-    #     self.scaler = model_bundle["scaler"]
-    #     self.feature_config = model_bundle["feature_config"]
-    #     self.voc_feature_set = self.feature_config["voc_feature_set"]
-    #     self.protein_feature_set = self.feature_config["protein_feature_set"]
-    #     self.expected_features = self.feature_config["features"]
 
     def _get_voc_features(self, voc_id: int) -> dict:
         rec = (
@@ -86,35 +100,59 @@ class KiPredictor:
     def build_smina_feature_vector(self, voc_name: str, protein_name: str) -> pd.DataFrame:
         # voc_feat = self._get_voc_features(voc_id)
         # prot_feat = self._get_protein_features(protein_id)
+        try:
 
-        df_smina = pd.read_excel("original_data/dataset_smina - 1458x3057.xlsx")
+            self.df_smina = pd.read_excel("original_data/dataset_smina - 1458x3057.xlsx")
+            df_smina = self.df_smina
 
-        filtro = (
-            (df_smina['Compound name'] == voc_name) &
-            (df_smina['proteina'] == protein_name)
-        )
+            filtro = (
+                (df_smina['Compound name'] == voc_name) &
+                (df_smina['proteina'] == protein_name)
+            )
 
-        resultado = df_smina[filtro]
+            resultado = df_smina[filtro]
 
-        if resultado.empty:
-            # return "La combinación no existe"
-            raise ValueError("No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost")
+            if resultado.empty:
+                # return "La combinación no existe"
+                raise ValueError("No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost")
 
-        dataset_predictivo = resultado.drop(['Compound name', 'proteina', 'Binding_Affinity'], axis=1)
+            dataset_predictivo = resultado.drop(['Compound name', 'proteina', 'Binding_Affinity'], axis=1)
 
-        return dataset_predictivo
+            dataset_predictivo = dataset_predictivo.reindex(
+                columns=self.expected_features,
+                fill_value=0
+            )
+
+            return dataset_predictivo
+
+        except Exception as e:
+            error = str(e)
 
 
 
     def build_batch_features_new_protein(
         self,
         vocs: list,
+        protein_name: str,
         protein_sequence: str
     ) -> tuple[pd.DataFrame, list]:
         """
         Construye el dataset batch:
         proteína nueva × todos los VOCs
         """
+        
+        exists = (
+            self.db.query(Protein)
+            .filter_by(
+                name=protein_name,
+                sequence=protein_sequence
+            )
+            .first()
+        )
+        if exists:
+            raise ValueError(f"La Proteina {protein_name} ya se encuentra en la base de datos!!!")
+            # continue
+
 
         # proteína UNA VEZ
         prot_feat = generate_protein_features(protein_sequence)
@@ -159,6 +197,7 @@ class KiPredictor:
 
         X, voc_names = self.build_batch_features_new_protein(
             vocs=vocs,
+            protein_name=protein_name,
             protein_sequence=protein_sequence
         )
 
@@ -184,12 +223,25 @@ class KiPredictor:
     def build_batch_features_new_voc(
         self,
         proteins: list,
+        voc_name: str,
         voc_smile: str
     ) -> tuple[pd.DataFrame, list]:
         """
         Construye el dataset batch:
         VOC nuevo × todas las proteínas
         """
+
+        exists = (
+            self.db.query(VOC)
+            .filter_by(
+                # name=protein_name,
+                smile=voc_smile
+            )
+            .first()
+        )
+        if exists:
+            raise ValueError(f"El VOC {voc_name} con SMILE '{voc_smile}' ya se encuentra en la base de datos!!!")
+            # continue
 
         # print("smile: ", voc_smile)
 
@@ -236,6 +288,7 @@ class KiPredictor:
 
         X, protein_names = self.build_batch_features_new_voc(
             proteins=proteins,
+            voc_name=voc_name,
             voc_smile=voc_smile
         )
 
@@ -279,6 +332,14 @@ class KiPredictor:
 
     def predict_smina(self, voc_name: str, protein_name: str):
         X = self.build_smina_feature_vector(voc_name, protein_name)
+
+        if X is None or X.empty:
+            raise ValueError("Feature vector SMINA vacío, No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost.")
+
+        # print("SMINA features:", X.shape)
+        # print("Expected features:", len(self.expected_features))
+        # print("Non-zero:", (X != 0).sum().sum())
+        #
         X_scaled = self.scaler.transform(X)
 
         # print("Non-zero features:", (X != 0).sum().sum())
