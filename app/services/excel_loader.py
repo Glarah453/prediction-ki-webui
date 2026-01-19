@@ -46,6 +46,7 @@ def normalize_columns(df):
         "SMILES": "smile",
         "AA Sequence W/O signal peptide": "sequence",
         "Sequence": "sequence",
+        "Binding_Affinity": "affinity",
         "Affinity": "affinity"
     }
 

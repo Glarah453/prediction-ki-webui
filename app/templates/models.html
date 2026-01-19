@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Testeo de Modelos</h2>
+
+<style>
+.tab-container {
+    margin-top: 20px;
+}
+.tabs {
+    display: flex;
+    border-bottom: 2px solid #ccc;
+}
+.tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    background: #f5f5f5;
+    margin-right: 5px;
+}
+.tab.active {
+    background: #ffffff;
+    font-weight: bold;
+}
+.tab-content {
+    display: none;
+    padding: 20px;
+    border: 1px solid #ccc;
+}
+.tab-content.active {
+    display: block;
+}
+</style>
+
+<div class="tab-container">
+
+    <!-- TABS -->
+    <!-- <div class="tabs"> -->
+    <!--     <div class="tab active" onclick="openTab('single')">Predicción puntual</div> -->
+    <!--     <div class="tab" onclick="openTab('ranking')">Ranking proteína × VOCs</div> -->
+    <!--     <div class="tab" onclick="openTab('new_protein')">Nueva proteína</div> -->
+    <!-- </div> -->
+
+    <div class="tabs">
+      <div class="tab {% if active_tab == 'comp_xgb_lgbm' %}active{% endif %}"
+       onclick="openTab('comp_xgb_lgbm')">Comparación de Modelos XGBoost y LightGbm</div>
+
+      <!-- <div class="tab {% if active_tab == 'subir_excel_3D' %}active{% endif %}" -->
+      <!--      onclick="openTab('subir_excel_3D')">Subir Excel con datos 3D</div> -->
+      <!---->
+      <!-- <div class="tab {% if active_tab == 'searchs_vocs_proteins' %}active{% endif %}" -->
+      <!--      onclick="openTab('searchs_vocs_proteins')">Busqueda de Proteinas y VOCs</div> -->
+    </div>
+
+    <!-- TAB 1: PREDICCIÓN PUNTUAL -->
+    <!-- <div id="single" class="tab-content active"> -->
+      <div id="comp_xgb_lgbm" class="tab-content {% if active_tab == 'comp_xgb_lgbm' %}active{% endif %}">
+          <h3>Comparación de modelos Xgboost y Lightgbm</h3>
+          
+          <form method="post" action="/models/compare">
+            <label>XGBoost model</label>
+            <select name="model_1">
+              {% for model in models %}
+                <option value="{{ model.name }}">{{ model.name }}</option>
+              {% endfor %}
+            </select>
+
+            <label>LightGBM model</label>
+            <select name="model_2">
+              {% for model in models %}
+                <option value="{{ model.name }}">{{ model.name }}</option>
+              {% endfor %}
+            </select>
+
+            <button type="submit">Comparar</button>
+          </form>
+
+
+          {% if error %}
+          <hr>
+          <p style="color: red;">Error: {{ error }}</p>
+          {% endif %}
+    
+          
+          {% if results %}
+          <hr>
+          <h3>Comparación de modelos</h3>
+          <table border="1" cellpadding="5">
+            <tr>
+              <th>Modelo</th>
+              <th>RMSE</th>
+              <th>MAE</th>
+              <th>R²</th>
+            </tr>
+            <tr>
+              <td>{{ model_1 }}</td>
+              <td>{{ results[model_1].rmse | round(3) }}</td>
+              <td>{{ results[model_1].mae | round(3) }}</td>
+              <td>{{ results[model_1].r2 | round(3) }}</td>
+            </tr>
+            <tr>
+              <td>{{ model_2 }}</td>
+              <td>{{ results[model_2].rmse | round(3) }}</td>
+              <td>{{ results[model_2].mae | round(3) }}</td>
+              <td>{{ results[model_2].r2 | round(3) }}</td>
+            </tr>
+          </table>
+
+          <div>
+            <canvas id="metricsChart" width="250" height="125"></canvas>
+          </div>
+
+          <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+          <script>
+          const data = {
+            labels: ['RMSE', 'MAE', 'R²'],
+            datasets: [
+              {
+                label: '{{ model_1 }}',
+                data: [
+                  {{ results[model_1].rmse }},
+                  {{ results[model_1].mae }},
+                  {{ results[model_1].r2 }}
+                ],
+                borderWidth: 2
+              },
+              {
+                label: '{{ model_2 }}',
+                data: [
+                  {{ results[model_2].rmse }},
+                  {{ results[model_2].mae }},
+                  {{ results[model_2].r2 }}
+                ],
+                borderWidth: 2
+              }
+            ]
+          };
+
+          new Chart(document.getElementById('metricsChart'), {
+            type: 'bar',
+            data: data,
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true
+                }
+              }
+            }
+          });
+          </script>
+          {% endif %}
+
+      </div>
+
+      <!-- <div id="subir_excel_3D" class="tab-content {% if active_tab == 'subir_excel_3D' %}active{% endif %}"> -->
+      <!--     <h3>Ingreso de Datos 3D</h3> -->
+      <!---->
+      <!---->
+      <!--     <form action="/dataset/upload_excel" method="post" enctype="multipart/form-data"> -->
+      <!--         <input type="file" name="file" accept=".xlsx,.xls" required> -->
+      <!--         <br><br> -->
+      <!--         <button type="submit">Subir Excel</button> -->
+      <!--     </form> -->
+      <!---->
+      <!--     <p> -->
+      <!--     Formato esperado con los mismos nombres en las columnas: -->
+      <!--     <ul> -->
+      <!--         <li><b>Compound name</b></li> -->
+      <!--         <li><b>protein_name</b></li> -->
+      <!--         <li><b>Smiles</b></li> -->
+      <!--         <li><b>AA Sequence W/O signal peptide</b></li> -->
+      <!--         <li><b>Affinity</b></li> -->
+      <!--     </ul> -->
+      <!--     </p> -->
+      <!--     {% if error %} -->
+      <!--     <hr> -->
+      <!--     <p style="color: red;">Error: {{ error }}</p> -->
+      <!--     {% endif %} -->
+      <!--     {% if result %} -->
+      <!--       <hr> -->
+      <!--       <h4>Resultado</h4> -->
+      <!--       <p><b>Proteína:</b> {{ result.protein_name }}</p> -->
+      <!--       <p><b>VOC:</b> {{ result.voc_name }}</p> -->
+      <!--       <p><b>Afinidad (log):</b> {{ result.affinity_log }}</p> -->
+      <!--       <p><b>Ki estimado (nM):</b> {{ result.ki_nM }}</p> -->
+      <!--     {% endif %} -->
+      <!-- </div> -->
+      <!---->
+      <!-- <div id="searchs_vocs_proteins" class="tab-content {% if active_tab == 'searchs_vocs_proteins' %}active{% endif %}"> -->
+      <!--     <h3>Ingreso de Datos 3D</h3> -->
+      <!---->
+      <!---->
+      <!--     <form action="/dataset/upload_excel" method="post" enctype="multipart/form-data"> -->
+      <!--         <input type="file" name="file" accept=".xlsx,.xls" required> -->
+      <!--         <br><br> -->
+      <!--         <button type="submit">Subir Excel</button> -->
+      <!--     </form> -->
+      <!---->
+      <!--     <p> -->
+      <!--     Formato esperado con los mismos nombres en las columnas: -->
+      <!--     <ul> -->
+      <!--         <li><b>Compound name</b></li> -->
+      <!--         <li><b>protein_name</b></li> -->
+      <!--         <li><b>Smiles</b></li> -->
+      <!--         <li><b>AA Sequence W/O signal peptide</b></li> -->
+      <!--         <li><b>Affinity</b></li> -->
+      <!--     </ul> -->
+      <!--     </p> -->
+      <!--     {% if error %} -->
+      <!--     <hr> -->
+      <!--     <p style="color: red;">Error: {{ error }}</p> -->
+      <!--     {% endif %} -->
+      <!--     {% if result %} -->
+      <!--       <hr> -->
+      <!--       <h4>Resultado</h4> -->
+      <!--       <p><b>Proteína:</b> {{ result.protein_name }}</p> -->
+      <!--       <p><b>VOC:</b> {{ result.voc_name }}</p> -->
+      <!--       <p><b>Afinidad (log):</b> {{ result.affinity_log }}</p> -->
+      <!--       <p><b>Ki estimado (nM):</b> {{ result.ki_nM }}</p> -->
+      <!--     {% endif %} -->
+      <!-- </div> -->
+  </div>
+{% endblock %}

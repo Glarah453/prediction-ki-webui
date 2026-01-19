@@ -50,6 +50,7 @@ class KiPredictor:
 
         self.voc_feature_set = self.feature_config["voc_feature_set"]
         self.protein_feature_set = self.feature_config["protein_feature_set"]
+        self.n_data_set = self.feature_config['n_data']
         self.expected_features = self.feature_config["features"]
 
     def _get_voc_features(self, voc_id: int) -> dict:
@@ -96,6 +97,27 @@ class KiPredictor:
 
         return df
 
+    # def build_feature_vector_evaluation(self) -> pd.DataFrame:
+    #     pairs = self.db.query(TrainingPair).all()
+    #     voc_feat = self._get_voc_features(voc_id)
+    #     prot_feat = self._get_protein_features(protein_id)
+    #
+    #     row = {}
+    #
+    #     for k, v in voc_feat.items():
+    #         # row[f"voc_{k}"] = v
+    #         row[k] = v
+    #     for k, v in prot_feat.items():
+    #         # row[f"prot_{k}"] = v
+    #         row[k] = v
+    #
+    #     df = pd.DataFrame([row])
+    #
+    #     # Alinear con features del modelo
+    #     df = df.reindex(columns=self.expected_features, fill_value=0)
+    #
+    #     return df
+    #
 
     def build_smina_feature_vector(self, voc_name: str, protein_name: str) -> pd.DataFrame:
         # voc_feat = self._get_voc_features(voc_id)
@@ -356,3 +378,8 @@ class KiPredictor:
             "affinity_log": float(y_pred[0]),
             "ki_nM": float(ki_nM[0])
         }
+
+
+
+    def predict_evaluation(self, df):
+        pass

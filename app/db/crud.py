@@ -15,7 +15,7 @@ def get_or_create_protein(db: Session, name: str, sequence: str):
 def get_or_create_voc(db: Session, name: str, smile: str):
     voc = db.query(VOC).filter_by(name=name, smile=smile).first()
     if not voc:
-        voc = VOC(name=name)
+        voc = VOC(name=name, smile=smile)
         db.add(voc)
         # db.commit()
         db.flush()   # ⬅ NO commit aquí

@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<h2>🔬 Entrenamiento de Modelos</h2>
+
+<form method="post" action="/train/run">
+
+  <!-- =================== -->
+  <!-- Selección de modelo -->
+  <!-- =================== -->
+  <fieldset>
+    <legend>🧠 Modelo</legend>
+
+    <label>
+      <input type="radio" name="model_type" value="xgb" checked>
+      XGBoost (1D / 2D)
+    </label>
+
+    <label>
+      <input type="radio" name="model_type" value="lgbm">
+      LightGBM (SMINA)
+    </label>
+  </fieldset>
+
+  <hr>
+
+  <!-- =================== -->
+  <!-- Parámetros comunes -->
+  <!-- =================== -->
+  <fieldset>
+    <legend>⚙️ Configuración general</legend>
+
+    <label>Test size</label>
+    <input type="number" step="0.05" name="test_size" value="0.2">
+
+    <label>Random state</label>
+    <input type="number" name="random_state" value="42">
+
+    <label>N° iteraciones Bayesian Opt</label>
+    <input type="number" name="n_trials" value="50">
+
+    <label>Cross-validation folds</label>
+    <input type="number" name="cv_folds" value="5">
+
+    <label>Métrica objetivo</label>
+    <select name="scoring">
+      <option value="r2">R²</option>
+      <option value="neg_rmse">RMSE</option>
+      <option value="neg_mae">MAE</option>
+    </select>
+  </fieldset>
+
+  <hr>
+
+  <!-- =================== -->
+  <!-- XGBoost -->
+  <!-- =================== -->
+  <fieldset id="xgb-params">
+    <legend>🔵 XGBoost – Espacio de búsqueda</legend>
+
+    <label>Max depth</label>
+    <input type="number" name="xgb_max_depth_min" value="3">
+    <input type="number" name="xgb_max_depth_max" value="10">
+
+    <label>Learning rate</label>
+    <input type="number" step="0.01" name="xgb_lr_min" value="0.01">
+    <input type="number" step="0.01" name="xgb_lr_max" value="0.3">
+
+    <label>Subsample</label>
+    <input type="number" step="0.05" name="xgb_subsample_min" value="0.5">
+    <input type="number" step="0.05" name="xgb_subsample_max" value="1.0">
+
+    <label>Colsample by tree</label>
+    <input type="number" step="0.05" name="xgb_colsample_min" value="0.5">
+    <input type="number" step="0.05" name="xgb_colsample_max" value="1.0">
+
+    <label>Gamma</label>
+    <input type="number" step="0.1" name="xgb_gamma_min" value="0">
+    <input type="number" step="0.1" name="xgb_gamma_max" value="5">
+  </fieldset>
+
+  <!-- =================== -->
+  <!-- LightGBM -->
+  <!-- =================== -->
+  <fieldset id="lgbm-params" style="display:none;">
+    <legend>🟢 LightGBM – Espacio de búsqueda</legend>
+
+    <label>Num leaves</label>
+    <input type="number" name="lgbm_leaves_min" value="20">
+    <input type="number" name="lgbm_leaves_max" value="150">
+
+    <label>Max depth</label>
+    <input type="number" name="lgbm_depth_min" value="-1">
+    <input type="number" name="lgbm_depth_max" value="20">
+
+    <label>Learning rate</label>
+    <input type="number" step="0.01" name="lgbm_lr_min" value="0.01">
+    <input type="number" step="0.01" name="lgbm_lr_max" value="0.3">
+
+    <label>Min child samples</label>
+    <input type="number" name="lgbm_child_min" value="5">
+    <input type="number" name="lgbm_child_max" value="50">
+  </fieldset>
+
+  <hr>
+
+  <button type="submit">🚀 Ejecutar entrenamiento</button>
+
+</form>
+
+<script>
+const xgb = document.getElementById("xgb-params");
+const lgbm = document.getElementById("lgbm-params");
+
+document.querySelectorAll("input[name='model_type']").forEach(radio => {
+  radio.addEventListener("change", () => {
+    if (radio.value === "xgb") {
+      xgb.style.display = "block";
+      lgbm.style.display = "none";
+    } else {
+      xgb.style.display = "none";
+      lgbm.style.display = "block";
+    }
+  });
+});
+</script>
+
+{% endblock %}

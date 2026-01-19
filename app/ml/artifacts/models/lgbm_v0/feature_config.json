@@ -8,6 +8,7 @@
   "active": true,
   "n_data": 1458,
   "n_features": 3054,
+  "random_state": 42,
   "target_transform": "-log10(Ki / 1e9)",
   "scaler": "StandardScaler",
   "train_size": 1166,

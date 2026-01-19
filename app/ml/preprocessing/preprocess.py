@@ -5,40 +5,80 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 
-def remove_zero_columns(df: pd.DataFrame) -> pd.DataFrame:
-    return df.loc[:, (df != 0).any(axis=0)]
+def remove_zero_columns(df: pd.DataFrame, expected_features) -> pd.DataFrame:
+    # return df.loc[:, (df != 0).any(axis=0)]
+    return df.reindex(columns=expected_features, fill_value=0)
 
 
 def transform_affinity(y: pd.Series) -> np.ndarray:
     return np.array([-np.log10(ki / 1e9) for ki in y])
 
+def normalize_columns_affinity(df: pd.DataFrame) -> pd.DataFrame:
+    rename_map = {
+        "Binding_Affinity": "affinity",
+        "Affinity": "affinity",
+        "afinidad": "affinity"
+    }
 
-def preprocess_dataset(df: pd.DataFrame, test_size=0.2, random_state=42):
+    df = df.rename(columns=rename_map)
+    
+    return df
+
+
+def preprocess_dataset(
+        df: pd.DataFrame, 
+        scaler, 
+        expected_features, 
+        n_data: int, 
+        test_size=0.2, 
+        random_state=42
+):
+    
+    # print("antes del normalized:", df.columns)
+    df = df.iloc[:n_data, :]
+    df = normalize_columns_affinity(df)
+
+    # print(df)
+
+    # print("despues del normalized:", df.columns)
+
     X = df.drop(columns=["affinity"])
     y = df["affinity"]
 
     # Eliminar columnas con ceros totales
-    X = remove_zero_columns(X)
+    X = remove_zero_columns(X, expected_features)
+    # X =  df.reindex(columns=self.expected_features, fill_value=0)
+    print("\nshape de X, y:", X.shape, y.shape)
 
     # Split 80/20
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=random_state
     )
 
+
     # Escalado SOLO con train
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
+    # scaler = StandardScaler()
+    # X_train_scaled = scaler.fit_transform(X_train)
+    # X_test_scaled = scaler.transform(X_test)
+
+
+    scaler_train = StandardScaler()
+    X_train_scaled = scaler_train.fit_transform(X_train)
+    scaler_test = StandardScaler()
+    X_test_scaled = scaler_test.fit_transform(X_test)
 
     # Transformación de afinidad
     y_train_trans = transform_affinity(y_train)
     y_test_trans = transform_affinity(y_test)
 
-    return {
-        "X_train": X_train_scaled,
-        "X_test": X_test_scaled,
-        "y_train": y_train_trans,
-        "y_test": y_test_trans,
-        "feature_names": X.columns.tolist(),
-        "scaler": scaler
-    }
+    # return {
+    #     "X_train": X_train_scaled,
+    #     "X_test": X_test_scaled,
+    #     "y_train": y_train_trans,
+    #     "y_test": y_test_trans,
+    #     "feature_names": X.columns.tolist(),
+    #     "scaler": scaler
+    # }
+
+    return  X_train_scaled, X_test_scaled, y_train_trans, y_test_trans
+    
