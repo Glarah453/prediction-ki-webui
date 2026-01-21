@@ -51,6 +51,7 @@ ki_platform/
 │   │
 │   ├── core/
 │   │   ├── config.py
+│   │   ├── ranking_cache.py
 │   │   └── templates.py
 │   │
 │   ├── db/
@@ -61,7 +62,12 @@ ki_platform/
 │   │
 │   ├── ml/
 │   │   ├── datasets/
-│   │   │   └── dataset_builder.py
+│   │   │   ├── dataset_builder.py
+│   │   │   └── dataset_cache.py
+│   │   │
+│   │   ├── evaluation/
+│   │   │   ├── compare_models.py
+│   │   │   └── evaluate_model.py
 │   │   │
 │   │   ├── features/
 │   │   │   ├── protein_features.py
@@ -95,6 +101,10 @@ ki_platform/
 │   │           │    ├── features.json
 │   │           │    └── feature_config.json
 │   │           └── lgbm_v0/
+│   │                ├── model.pkl
+│   │                ├── scaler.pkl
+│   │                ├── features.json
+│   │                └── feature_config.json
 │   │
 │   ├── routers/
 │   │   ├── home.py
@@ -126,6 +136,7 @@ ki_platform/
 │   │
 │   └── main.py
 │
+├── cache/
 ├── original_data/
 │   ├── cov_descriptors.xlsx
 │   ├── dataset_cov_obps_4 - 1459x3427.xlsx

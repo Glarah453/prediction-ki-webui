@@ -47,9 +47,9 @@
       <div class="tab {% if active_tab == 'subir_excel_1D_2D' %}active{% endif %}"
        onclick="openTab('subir_excel_1D_2D')">Subir Excel con datos 1D y 2D</div>
 
-      <div class="tab {% if active_tab == 'subir_excel_3D' %}active{% endif %}"
-           onclick="openTab('subir_excel_3D')">Subir Excel con datos 3D</div>
-
+      <!-- <div class="tab {% if active_tab == 'subir_excel_3D' %}active{% endif %}" -->
+      <!--      onclick="openTab('subir_excel_3D')">Subir Excel con datos 3D</div> -->
+      <!---->
       <div class="tab {% if active_tab == 'searchs_vocs_proteins' %}active{% endif %}"
            onclick="openTab('searchs_vocs_proteins')">Busqueda de Proteinas y VOCs</div>
     </div>
@@ -62,14 +62,14 @@
 
           <form action="/dataset/upload_excel_1D_2D" method="post" enctype="multipart/form-data">
               <label>Seleccionar archivo Excel</label>
-              <input type="file" name="file" accept=".xlsx,.xls" required>
+              <input type="file" name="file" accept=".xlsx,.xls" required><br>
               
               <label>Tipo de descriptores proteína</label>
               <select name="protein_feature_set" required>
                   <option value="pypro3_v1">ProPy3 v1</option>
                   <option value="pypro3_v2">ProPy3 v2</option>
                   <option value="pypro3_v3">ProPy3 v3</option>
-              </select>
+              </select><br>
 
               <label>Tipo de descriptores VOC</label>
               <select name="voc_feature_set" required>
@@ -100,49 +100,168 @@
           {% endif %}
     
           {% if success %}
-          <p>✔ Dataset cargado correctamente</p>
-          <ul>
-              <li>VOC nuevos: {{ result.vocs }}</li>
-              <li>Proteínas nuevas: {{ result.proteins }}</li>
-              <li>Pares nuevos: {{ result.pairs }}</li>
-          </ul>
+            {% if result %}
+
+            <p>✔ Dataset cargado correctamente</p>
+            <ul>
+                <li>VOC nuevos: {{ result.vocs }}</li>
+                <li>Proteínas nuevas: {{ result.proteins }}</li>
+                <li>Pares nuevos: {{ result.pairs }}</li>
+            </ul>
+            {% endif %}
           {% endif %}
       </div>
 
-      <!-- <div id="subir_excel_3D" class="tab-content {% if active_tab == 'subir_excel_3D' %}active{% endif %}"> -->
-      <!--     <h3>Ingreso de Datos 3D</h3> -->
-      <!---->
-      <!---->
-      <!--     <form action="/dataset/upload_excel" method="post" enctype="multipart/form-data"> -->
-      <!--         <input type="file" name="file" accept=".xlsx,.xls" required> -->
-      <!--         <br><br> -->
-      <!--         <button type="submit">Subir Excel</button> -->
-      <!--     </form> -->
-      <!---->
-      <!--     <p> -->
-      <!--     Formato esperado con los mismos nombres en las columnas: -->
-      <!--     <ul> -->
-      <!--         <li><b>Compound name</b></li> -->
-      <!--         <li><b>protein_name</b></li> -->
-      <!--         <li><b>Smiles</b></li> -->
-      <!--         <li><b>AA Sequence W/O signal peptide</b></li> -->
-      <!--         <li><b>Affinity</b></li> -->
-      <!--     </ul> -->
-      <!--     </p> -->
-      <!--     {% if error %} -->
-      <!--     <hr> -->
-      <!--     <p style="color: red;">Error: {{ error }}</p> -->
-      <!--     {% endif %} -->
-      <!--     {% if result %} -->
-      <!--       <hr> -->
-      <!--       <h4>Resultado</h4> -->
-      <!--       <p><b>Proteína:</b> {{ result.protein_name }}</p> -->
-      <!--       <p><b>VOC:</b> {{ result.voc_name }}</p> -->
-      <!--       <p><b>Afinidad (log):</b> {{ result.affinity_log }}</p> -->
-      <!--       <p><b>Ki estimado (nM):</b> {{ result.ki_nM }}</p> -->
-      <!--     {% endif %} -->
-      <!-- </div> -->
-      <!---->
+      <div id="searchs_vocs_proteins" class="tab-content {% if active_tab == 'searchs_vocs_proteins' %}active{% endif %}">
+          <h3>Busqueda de Afinidad de Proteinas o VOCs</h3>
+
+
+              <fieldset>
+                <legend>⚙️ Selección de Busqueda</legend>
+
+                <label>
+                  <input type="radio" name="search_type" value="obp" checked>
+                  Proteina
+                </label>
+
+                <label>
+                  <input type="radio" name="search_type" value="voc">
+                  VOC
+                </label>
+              </fieldset>
+
+              <hr>
+
+              <hr>
+
+              <!-- =================== -->
+              <!-- XGBoost -->
+              <!-- =================== -->
+              <fieldset id="obp-params">
+
+                <form action="/dataset/search_data_obp" method="post">
+                  <legend>🔵 Proteina – Espacio de búsqueda</legend>
+
+                  <label>Filtrado por Proteína (OBP / PBP)</label>
+                  <input  type="text" id="proteinFilter" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilter','protein_id')"><br>
+
+                  <select name="protein_id" id="protein_id" required>
+                  {% for prot in proteins %}
+                      <option value="{{ prot.id }}">{{ prot.name }}</option>
+                  {% endfor %}
+                  </select><br><br>
+                  <button type="submit">🚀 Buscar</button>
+                </form>
+
+              </fieldset>
+
+              <!-- =================== -->
+              <!-- LightGBM -->
+              <!-- =================== -->
+              <fieldset id="voc-params" style="display:none;">
+
+                <form action="/dataset/search_data_voc" method="post">
+                  <legend>🟢 VOC – Espacio de búsqueda</legend>
+
+                  <label>Filtrado por VOC</label><br>
+                  <input type="text" id="vocFilter" placeholder="Buscar VOC..." onkeyup="filterSelect('vocFilter','voc_id')"><br>
+
+                  <select name="voc_id" id="voc_id" required>
+                      {% for voc in vocs %}
+                          <option value="{{ voc.id }}">{{ voc.name }}</option>
+                      {% endfor %}
+                  </select><br><br>
+                  <button type="submit">🚀 Buscar</button>
+
+                </form>
+
+              </fieldset>
+
+              <hr>
+
+              
+          <!-- </p> -->
+          {% if error %}
+          <hr>
+          <p style="color: red;">Error: {{ error }}</p>
+          {% endif %}
+
+          {% if success and active_tab == "searchs_vocs_proteins" %}
+            {% if result_obp  %}
+
+            <h4>Resultados</h4>
+            <p><b>Nombre Proteína:</b> {{ name_obp }}</p>
+            <p><b>Secuencia de aminoacidos Sin Signal Peptide:</b> {{ sequence_obp }}</p>
+            <br>
+            <table border="1" cellpadding="5">
+                <thead>
+                    <tr>
+                        <!-- <th>Proteína</th> -->
+                        <!-- <th>Sequence</th> -->
+                        <th>VOCs</th>
+                        <th>Smile</th>
+                        <th>Affinity Ki (uM)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in result_obp %}
+                    <tr>
+                        <!-- <td>{{ row.Protein }}</td> -->
+                        <!-- <td>{{ row.sequence }}</td> -->
+                        <td>{{ row.VOC }}</td>
+                        <td>{{ row.smile }}</td>
+                        <td>{{ row.Ki_uM }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <br>
+
+
+            {% endif %}
+            {% if result_voc  %}
+
+            <h4>Resultados</h4>
+            <p><b>Nombre VOC:</b> {{ name_voc }}</p>
+            <p><b>Smile:</b> {{ smile_voc }}</p>
+            <br>
+            <table border="1" cellpadding="5">
+                <thead>
+                    <tr>
+
+                        <!-- <th>VOC</th> -->
+                        <!-- <th>Smile</th> -->
+                        <th>Proteínas</th>
+                        <th>Sequence</th>
+                        <th>Affinity Ki (uM)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in result_voc %}
+                    <tr>
+                        <!-- <td>{{ row.VOC }}</td> -->
+                        <!-- <td>{{ row.smile }}</td> -->
+                        <td>{{ row.Protein }}</td>
+                        <td>{{ row.sequence }}</td>
+                        <td>{{ row.Ki_uM }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <br>
+
+
+            {% endif %}
+            <a href="/dataset/search_data/export?data_id={{ data_id }}"
+              class="btn btn-success mt-2">
+                <button type="button">Exportar a excel</button>
+            </a>
+
+          {% endif %}
+        </div>
+
       <!-- <div id="searchs_vocs_proteins" class="tab-content {% if active_tab == 'searchs_vocs_proteins' %}active{% endif %}"> -->
       <!--     <h3>Ingreso de Datos 3D</h3> -->
       <!---->
@@ -177,4 +296,42 @@
       <!--     {% endif %} -->
       <!-- </div> -->
   </div>
+
+<script>
+const obp = document.getElementById("obp-params");
+const voc = document.getElementById("voc-params");
+
+document.querySelectorAll("input[name='search_type']").forEach(radio => {
+  radio.addEventListener("change", () => {
+    if (radio.value === "obp") {
+      obp.style.display = "block";
+      voc.style.display = "none";
+    } else {
+      obp.style.display = "none";
+      voc.style.display = "block";
+    }
+  });
+});
+
+
+function openTab(tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+    document.querySelector(`[onclick="openTab('${tabId}')"]`).classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+}
+
+function filterSelect(inputId, selectId) {
+    const filter = document.getElementById(inputId).value.toLowerCase();
+    const select = document.getElementById(selectId);
+    const options = select.options;
+
+    for (let i = 0; i < options.length; i++) {
+        const text = options[i].text.toLowerCase();
+        options[i].style.display = text.includes(filter) ? "" : "none";
+    }
+}
+
+</script>
 {% endblock %}

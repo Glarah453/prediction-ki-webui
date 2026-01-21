@@ -108,8 +108,9 @@
             <h4>Resultado</h4>
             <p><b>Proteína:</b> {{ result.protein_name }}</p>
             <p><b>VOC:</b> {{ result.voc_name }}</p>
-            <p><b>Afinidad (log):</b> {{ result.affinity_log }}</p>
-            <p><b>Ki estimado (nM):</b> {{ result.ki_nM }}</p>
+            <p><b>Afinidad (log):</b> {{ "%.3f"|format(result.Affinity_log) }}</p>
+            <p><b>Ki estimado (nM):</b> {{ "%.3f"|format(result.Ki_nM) }}</p>
+            <p><b>Ki estimado (uM):</b> {{ "%.7f"|format(result.Ki_uM) }}</p>
         {% endif %}
     </div>
 
@@ -157,16 +158,18 @@
               <thead>
                 <tr>
                     <th>VOC</th>
-                    <th>Afinidad (log)</th>
-                    <th>Ki (nM)</th>
+                    <th>Affinity (log10)</th>
+                    <th>Affinity Ki (nM)</th>
+                    <th>Affinity Ki (uM)</th>
                 </tr>
               </thead>
               <tbody>
                 {% for row in ranking_obp %}
                 <tr>
                     <td>{{ row.voc_name }}</td>
-                    <td>{{ row.Affinity_log }}</td>
-                    <td>{{ row.Ki_nM }}</td>
+                    <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+                    <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+                    <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -226,16 +229,18 @@
               <thead>
                 <tr>
                     <th>Proteina</th>
-                    <th>Afinidad (log)</th>
-                    <th>Ki (nM)</th>
+                    <th>Affinity (log10)</th>
+                    <th>Affinity Ki (nM)</th>
+                    <th>Affinity Ki (uM)</th>
                 </tr>
               </thead>
               <tbody>
                 {% for row in ranking_voc %}
                 <tr>
                     <td>{{ row.obp_name }}</td>
-                    <td>{{ row.Affinity_log }}</td>
-                    <td>{{ row.Ki_nM }}</td>
+                    <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+                    <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+                    <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -302,8 +307,9 @@
                   <tr>
                       <td>{{ row.Protein }}</td>
                       <td>{{ row.VOC }}</td>
-                      <td>{{ "%.4f"|format(row.Affinity_log) }}</td>
-                      <td>{{ "%.2f"|format(row.Ki_nM) }}</td>
+                      <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+                      <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+                      <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
                   </tr>
                   {% endfor %}
               </tbody>
@@ -372,8 +378,9 @@
                   <tr>
                       <td>{{ row.VOC }}</td>
                       <td>{{ row.Protein }}</td>
-                      <td>{{ "%.4f"|format(row.Affinity_log) }}</td>
-                      <td>{{ "%.2f"|format(row.Ki_nM) }}</td>
+                      <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+                      <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+                      <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
                   </tr>
                   {% endfor %}
               </tbody>

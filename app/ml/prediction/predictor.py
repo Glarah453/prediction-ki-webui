@@ -233,7 +233,8 @@ class KiPredictor:
             "Protein": protein_name,
             "VOC": voc_names,
             "Affinity_log": y_pred,
-            "Ki_nM": 10 ** (-y_pred) * 1e9
+            "Ki_nM": 10 ** (-y_pred) * 1e9,
+            "Ki_uM": 10 ** (-y_pred) * 1e6
         })
 
         return df.sort_values(
@@ -324,7 +325,8 @@ class KiPredictor:
             "VOC": voc_name,
             "Protein": protein_names,
             "Affinity_log": y_pred,
-            "Ki_nM": 10 ** (-y_pred) * 1e9
+            "Ki_nM": 10 ** (-y_pred) * 1e9,
+            "Ki_uM": 10 ** (-y_pred) * 1e6
         })
 
         return df.sort_values(
@@ -345,11 +347,13 @@ class KiPredictor:
 
         # inversa del log si quieres Ki real
         ki_nM = 10 ** (-y_pred) * 1e9
+        ki_uM = 10 ** (-y_pred) * 1e6
         # ki_nM = 10**(9 - y_pred)
 
         return {
             "affinity_log": float(y_pred[0]),
-            "ki_nM": float(ki_nM[0])
+            "ki_nM": float(ki_nM[0]),
+            "ki_uM": float(ki_uM[0])
         }
 
     def predict_smina(self, voc_name: str, protein_name: str):
@@ -372,11 +376,13 @@ class KiPredictor:
 
         # inversa del log si quieres Ki real
         ki_nM = 10 ** (-y_pred) * 1e9
+        ki_uM = 10 ** (-y_pred) * 1e6
         # ki_nM = 10**(9 - y_pred)
 
         return {
             "affinity_log": float(y_pred[0]),
-            "ki_nM": float(ki_nM[0])
+            "ki_nM": float(ki_nM[0]),
+            "ki_uM": float(ki_uM[0])
         }
 
 

@@ -106,7 +106,8 @@ def predict_submit(
                 "voc_name": voc.name if voc else f"VOC id={voc_id}",
                 "protein_name": protein.name if protein else f"Protein id={protein_id}",
                 "affinity_log": prediction["affinity_log"],
-                "ki_nM": prediction["ki_nM"]
+                "ki_nM": prediction["ki_nM"],
+                "ki_uM": prediction["ki_uM"]
             }
                     
             # print("RESULT SENT TO TEMPLATE:", result)
@@ -142,7 +143,7 @@ def predict_ranking_obp(
 ):
     db = SessionLocal()
     vocs = db.query(VOC).order_by(VOC.name).all()
-    # proteins = db.query(Protein).order_by(Protein.name).all()
+    proteins = db.query(Protein).order_by(Protein.name).all()
 
     registry = ModelRegistry()
     models = registry.list_models()
@@ -185,6 +186,7 @@ def predict_ranking_obp(
 
         df["Affinity_log"] = y_pred
         df["Ki_nM"] = 10 ** (-y_pred) * 1e9
+        df["Ki_uM"] = 10 ** (-y_pred) * 1e6
 
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
@@ -201,6 +203,7 @@ def predict_ranking_obp(
             {
                 "request": request,
                 "vocs": vocs,
+                "proteins": proteins,
                 "models": models,
                 "ranking_obp": df_top.to_dict(orient="records"),
                 "ranking_protein_id": protein.id,
@@ -217,6 +220,7 @@ def predict_ranking_obp(
             {
                 "request": request,
                 "vocs": vocs,
+                "proteins": proteins,
                 "models": models,
                 "error": str(e),
                 "active_tab": "ranking_obp_x_vocs"
@@ -236,7 +240,8 @@ def predict_ranking_voc(
     model_name: str = Form(...)
 ):
     db = SessionLocal()
-    # vocs = db.query(VOC).order_by(VOC.name).all()
+
+    vocs = db.query(VOC).order_by(VOC.name).all()
     proteins = db.query(Protein).order_by(Protein.name).all()
 
     registry = ModelRegistry()
@@ -280,6 +285,7 @@ def predict_ranking_voc(
 
         df["Affinity_log"] = y_pred
         df["Ki_nM"] = 10 ** (-y_pred) * 1e9
+        df["Ki_uM"] = 10 ** (-y_pred) * 1e6
 
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
@@ -295,6 +301,7 @@ def predict_ranking_voc(
             "predict.html",
             {
                 "request": request,
+                "vocs": vocs,
                 "proteins": proteins,
                 "models": models,
                 "ranking_voc": df_top.to_dict(orient="records"),
@@ -310,6 +317,7 @@ def predict_ranking_voc(
             "predict.html",
             {
                 "request": request,
+                "vocs": vocs,
                 "proteins": proteins,
                 "models": models,
                 "error": str(e),
