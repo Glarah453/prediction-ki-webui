@@ -62,23 +62,25 @@
 
           <form action="/dataset/upload_excel_1D_2D" method="post" enctype="multipart/form-data">
               <label>Seleccionar archivo Excel</label>
-              <input type="file" name="file" accept=".xlsx,.xls" required><br>
+              <input type="file" name="file" required><br><br>
               
-              <label>Tipo de descriptores proteína</label>
-              <select name="protein_feature_set" required>
-                  <option value="pypro3_v1">ProPy3 v1</option>
-                  <option value="pypro3_v2">ProPy3 v2</option>
-                  <option value="pypro3_v3">ProPy3 v3</option>
-              </select><br>
+              <label>Versión de descriptores proteína</label>
+              <input type="text" name="protein_feature_set" placeholder="Ej: pypro3_v2" required><br><br>
+              <!-- <select name="protein_feature_set" required> -->
+              <!--     <option value="pypro3_v1">ProPy3 v1</option> -->
+              <!--     <option value="pypro3_v2">ProPy3 v2</option> -->
+              <!--     <option value="pypro3_v3">ProPy3 v3</option> -->
+              <!-- </select><br><br> -->
 
-              <label>Tipo de descriptores VOC</label>
-              <select name="voc_feature_set" required>
-                  <option value="padelpy_v1">PaDELPy v1</option>
-                  <option value="padelpy_v2">PaDELPy v2</option>
-                  <option value="padelpy_v3">PaDELPy v3</option>
-              </select>   
+              <label>Versión de descriptores VOC</label>
+              <input type="text" name="voc_feature_set" placeholder="Ej: padelpy_v2" required>
+              <!-- <select name="voc_feature_set" required> -->
+              <!--     <option value="padelpy_v1">PaDELPy v1</option> -->
+              <!--     <option value="padelpy_v2">PaDELPy v2</option> -->
+              <!--     <option value="padelpy_v3">PaDELPy v3</option> -->
+              <!-- </select>    -->
 
-              <br><br>
+              <br><br><br>
               <button type="submit">Subir Excel</button>
           </form>
 
@@ -91,6 +93,8 @@
               <!-- <li><b>AA Sequence W/O signal peptide</b></li> -->
               <li><b>Sequence</b></li>
               <li><b>Affinity</b></li>
+              <li><b>NPN (Opcional)</b></li>
+              <li><b>Kd (Opcional)</b></li>
           </ul>
           </p>
 

@@ -351,9 +351,9 @@ class KiPredictor:
         # ki_nM = 10**(9 - y_pred)
 
         return {
-            "affinity_log": float(y_pred[0]),
-            "ki_nM": float(ki_nM[0]),
-            "ki_uM": float(ki_uM[0])
+            "Affinity_log": float(y_pred[0]),
+            "Ki_nM": float(ki_nM[0]),
+            "Ki_uM": float(ki_uM[0])
         }
 
     def predict_smina(self, voc_name: str, protein_name: str):

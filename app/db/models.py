@@ -35,6 +35,18 @@ class VOCFeatures(Base):
         UniqueConstraint("voc_id", "feature_set", name="uq_voc_feature_set"),
     )
 
+class VOCFeaturesMordred(Base):
+    __tablename__ = "voc_features_mordred"
+
+    id = Column(Integer, primary_key=True)
+    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+    feature_set = Column(String, nullable=False)  # ej: padelpy_v1_nozeros
+    features = Column(JSONB, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("voc_id", "feature_set", name="uq_voc_feature_set"),
+    )
+
 
 class ProteinFeatures(Base):
     __tablename__ = "protein_features"
@@ -80,6 +92,18 @@ class TrainingPair(Base):
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
     affinity = Column(Float, nullable=False)
+
+
+class TrainingPair2(Base):
+    __tablename__ = "training_pairs2"
+
+    id = Column(Integer, primary_key=True)
+    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+    protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+    affinity = Column(Float, nullable=False)
+    npn = Column(Integer, nullable=True)
+    kd = Column(Integer, nullable=True)
+
 
 
 # class Protein(Base):

@@ -105,9 +105,9 @@ def predict_submit(
             result = {
                 "voc_name": voc.name if voc else f"VOC id={voc_id}",
                 "protein_name": protein.name if protein else f"Protein id={protein_id}",
-                "affinity_log": prediction["affinity_log"],
-                "ki_nM": prediction["ki_nM"],
-                "ki_uM": prediction["ki_uM"]
+                "Affinity_log": prediction["Affinity_log"],
+                "Ki_nM": prediction["Ki_nM"],
+                "Ki_uM": prediction["Ki_uM"]
             }
                     
             # print("RESULT SENT TO TEMPLATE:", result)
@@ -373,6 +373,8 @@ def ranking_new_protein(
 
         vocs = db.query(VOC).all()
 
+        sequence = "".join(sequence.split())
+
         df_top = predictor.rank_new_protein(
             protein_name=protein_name,
             protein_sequence=sequence,
@@ -462,6 +464,8 @@ def ranking_new_voc(
 
         # vocs = db.query(VOC).all()
         proteins = db.query(Protein).all()
+
+        smile = "".join(smile.split())
 
         df_top = predictor.rank_new_voc(
             voc_name=voc_name,

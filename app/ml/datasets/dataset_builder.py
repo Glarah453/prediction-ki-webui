@@ -96,6 +96,10 @@ def build_raw_dataset(db: Session) -> pd.DataFrame:
         .merge(df_prot, on="protein_id", how="inner")
     )
 
+
+    # df = pd.read_excel("original_data/dataset_cov_obps_4 - 1459x3427.xlsx")
+    # df = df.drop(['Compound name', 'protein_name','Smiles','AA Sequence W/O signal peptide'], axis=1)
+
     return df
 
 

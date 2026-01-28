@@ -31,6 +31,10 @@
 .tab-content.active {
     display: block;
 }
+.content-graphics {
+  width: 650px;
+  height: 500px;
+}
 </style>
 
 <div class="tab-container">
@@ -59,19 +63,19 @@
           <h3>Comparación de modelos Xgboost y Lightgbm</h3>
           
           <form method="post" action="/models/compare">
-            <label>XGBoost model</label>
+            <label>Modelo 1</label>
             <select name="model_1">
               {% for model in models %}
                 <option value="{{ model.name }}">{{ model.name }}</option>
               {% endfor %}
-            </select>
+            </select><br><br>
 
-            <label>LightGBM model</label>
+            <label>Modelo 2</label>
             <select name="model_2">
               {% for model in models %}
                 <option value="{{ model.name }}">{{ model.name }}</option>
               {% endfor %}
-            </select>
+            </select><br><br>
 
             <button type="submit">Comparar</button>
           </form>
@@ -105,9 +109,9 @@
               <td>{{ results[model_2].mae | round(3) }}</td>
               <td>{{ results[model_2].r2 | round(3) }}</td>
             </tr>
-          </table>
+          </table><br>
 
-          <div>
+          <div class="content-graphics">
             <canvas id="metricsChart" width="250" height="125"></canvas>
           </div>
 

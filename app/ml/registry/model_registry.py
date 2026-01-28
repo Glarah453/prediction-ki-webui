@@ -89,6 +89,9 @@ class ModelRegistry:
         model = joblib.load(model_path)
         scaler = joblib.load(scaler_path)
 
+        print("MODEL TYPE:", type(model))
+        print("HAS booster:", hasattr(model, "get_booster"))
+
         with open(features_path, "r") as f:
             feature_config = json.load(f)
 

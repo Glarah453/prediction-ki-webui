@@ -44,6 +44,10 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame):
 
     # 4️⃣ Predicción
     # model = model_bundle["model"]
+
+    # assert X_test_scaled.shape[1] == model.n_features_in_
+
+
     y_pred = model.predict(X_test_scaled)
 
     # 5️⃣ Métricas

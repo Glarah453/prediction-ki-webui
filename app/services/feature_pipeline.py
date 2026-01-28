@@ -78,15 +78,17 @@ def ingest_dataset(
                 if not row.smile:
                     raise ValueError(f"SMILES vacío para {row.compound_name}")
 
+                smile = "".join(row.smile.split())
+
                 voc = VOC(
                     name=row.compound_name,
-                    smile=row.smile
+                    smile=smile
                 )
                 db.add(voc)
                 db.flush()
                 inserted["vocs"] += 1
 
-                voc_desc = generate_voc_features(row.smile)
+                voc_desc = generate_voc_features(smile)
                 db.add(VOCFeatures(voc_id=voc.id, feature_set=voc_feature_set, features=voc_desc))
 
             # =====================
@@ -96,15 +98,21 @@ def ingest_dataset(
             protein = db.query(Protein).filter(Protein.name == row.protein_name).first()
 
             if not protein:
+                if not row.sequence:
+                    raise ValueError(f"SEQUEMCE vacío para {row.protein_name}")
+
+
+                sequence = "".join(row.sequence.split())
+
                 protein = Protein(
                     name=row.protein_name,
-                    sequence=row.sequence
+                    sequence=sequence
                 )
                 db.add(protein)
                 db.flush()
                 inserted["proteins"] += 1
 
-                prot_desc = generate_protein_features(row.sequence)
+                prot_desc = generate_protein_features(sequence)
                 db.add(ProteinFeatures(protein_id=protein.id, feature_set=protein_feature_set, features=prot_desc))
 
 

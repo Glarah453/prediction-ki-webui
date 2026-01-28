@@ -10,8 +10,13 @@ def remove_zero_columns(df: pd.DataFrame, expected_features) -> pd.DataFrame:
     return df.reindex(columns=expected_features, fill_value=0)
 
 
-def transform_affinity(y: pd.Series) -> np.ndarray:
+def transform_affinity_nM(y: pd.Series) -> np.ndarray:
     return np.array([-np.log10(ki / 1e9) for ki in y])
+
+
+def transform_affinity_uM(y: pd.Series) -> np.ndarray:
+    return np.array([-np.log10(ki / 1e6) for ki in y])
+
 
 def normalize_columns_affinity(df: pd.DataFrame) -> pd.DataFrame:
     rename_map = {
@@ -43,6 +48,7 @@ def preprocess_dataset(
     # print("despues del normalized:", df.columns)
 
     X = df.drop(columns=["affinity"])
+    # X = df[expected_features]
     y = df["affinity"]
 
     # Eliminar columnas con ceros totales
@@ -57,19 +63,19 @@ def preprocess_dataset(
 
 
     # Escalado SOLO con train
-    # scaler = StandardScaler()
-    # X_train_scaled = scaler.fit_transform(X_train)
-    # X_test_scaled = scaler.transform(X_test)
+    scaler_new = StandardScaler()
+    X_train_scaled = scaler_new.fit_transform(X_train)
+    X_test_scaled = scaler_new.transform(X_test)
 
 
-    scaler_train = StandardScaler()
-    X_train_scaled = scaler_train.fit_transform(X_train)
-    scaler_test = StandardScaler()
-    X_test_scaled = scaler_test.fit_transform(X_test)
+    # scaler_train = StandardScaler()
+    # X_train_scaled = scaler_train.fit_transform(X_train)
+    # scaler_test = StandardScaler()
+    # X_test_scaled = scaler_test.fit_transform(X_test)
 
     # Transformación de afinidad
-    y_train_trans = transform_affinity(y_train)
-    y_test_trans = transform_affinity(y_test)
+    y_train_trans = transform_affinity_uM(y_train)
+    y_test_trans = transform_affinity_uM(y_test)
 
     # return {
     #     "X_train": X_train_scaled,

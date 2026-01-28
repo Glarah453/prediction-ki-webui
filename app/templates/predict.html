@@ -33,6 +33,18 @@
 .tab-content.active {
     display: block;
 }
+.input-new-obp {
+  width: 300px;
+}
+.input-new-voc {
+  width: 300px;
+}
+.textarea-new-obp {
+  width: 500px;
+}
+.textarea-new-voc {
+  width: 500px;
+}
 </style>
 
 <div class="tab-container">
@@ -261,24 +273,26 @@
       <h3>Ranking proteína nueva × todos los VOCs</h3>
       <form method="post" action="/predict/ranking_new_protein">
 
-          <label>Nombre proteína</label>
-          <input type="text"
+          <label>Nombre proteína</label><br>
+          <input class="input-new-obp"
+                 type="text"
                  name="protein_name"
                  required
-                 placeholder="Ej: LbotPBP1">
+                 placeholder="Ej: LbotPBP1"><br><br>
 
-          <label>Secuencia aminoacídica</label>
-          <textarea name="sequence"
+          <label>Secuencia aminoacídica</label><br>
+          <textarea class="textarea-new-obp" 
+                    name="sequence"
                     rows="4"
                     required
-                    placeholder="Ingrese secuencia aminoacídica completa"></textarea>
+                    placeholder="Ingrese secuencia aminoacídica completa"></textarea><br><br>
 
-          <label>Top K</label>
+          <label>Top K</label><br>
           <input type="number"
                  name="top_k"
                  value="20"
                  min="10"
-                 max="500">
+                 max="500"><br><br><br>
 
           <button type="submit">Generar ranking</button>
       </form>
@@ -298,8 +312,9 @@
                   <tr>
                       <th>Proteína</th>
                       <th>VOC</th>
-                      <th>Afinidad (log)</th>
-                      <th>Ki (nM)</th>
+                      <th>Affinity (log)</th>
+                      <th>Affinity Ki (nM)</th>
+                      <th>Affinity Ki (uM)</th>
                   </tr>
               </thead>
               <tbody>
@@ -332,24 +347,26 @@
       <h3>Ranking VOC Nuevo × todas las Proteinas</h3>
       <form method="post" action="/predict/ranking_new_voc">
 
-          <label>Nombre VOC</label>
-          <input type="text"
+          <label>Nombre VOC</label><br>
+          <input class="input-new-voc"
+                 type="text"
                  name="voc_name"
                  required
-                 placeholder="Ej: (+)-(7R, 8S)-epoxy-2-methyloctadecane">
+                 placeholder="Ej: (+)-(7R, 8S)-epoxy-2-methyloctadecane"><br><br>
 
-          <label>Cadena SMILE</label>
-          <textarea name="smile"
+          <label>Cadena SMILE</label><br>
+          <textarea class="textarea-new-voc"
+                    name="smile"
                     rows="4"
                     required
-                    placeholder="Ingrese cadena SMILE completa"></textarea>
+                    placeholder="Ingrese cadena SMILE completa"></textarea><br><br>
 
           <label>Top K</label>
           <input type="number"
                  name="top_k"
                  value="20"
                  min="10"
-                 max="500">
+                 max="500"><br><br><br>
 
           <button type="submit">Generar ranking</button>
       </form>
@@ -369,8 +386,9 @@
                   <tr>
                       <th>VOC</th>
                       <th>Proteína</th>
-                      <th>Afinidad (log)</th>
-                      <th>Ki (nM)</th>
+                      <th>Affinity (log)</th>
+                      <th>Affinity Ki (nM)</th>
+                      <th>Affinity Ki (uM)</th>
                   </tr>
               </thead>
               <tbody>
