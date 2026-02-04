@@ -1,0 +1,38 @@
+REMARK SMILES CCCCCCCC=CC=CCO
+REMARK SMILES IDX 6 1 5 2 4 3 3 4 2 5 1 6 7 7 8 8 9 9 10 10 11 11 12 12 13 13
+REMARK H PARENT 13 14
+ROOT
+ATOM      1  C6  UNL     1      -0.240   0.755  -1.879  1.00  0.00     0.004 C 
+ENDROOT
+BRANCH   1   2
+ATOM      2  C5  UNL     1      -1.032   1.037  -0.589  1.00  0.00     0.000 C 
+BRANCH   2   3
+ATOM      3  C4  UNL     1      -2.226   0.090  -0.405  1.00  0.00     0.000 C 
+BRANCH   3   4
+ATOM      4  C3  UNL     1      -3.083   0.517   0.797  1.00  0.00    -0.000 C 
+BRANCH   4   5
+ATOM      5  C2  UNL     1      -4.209  -0.482   1.104  1.00  0.00    -0.003 C 
+ATOM      6  C1  UNL     1      -5.312  -0.475   0.046  1.00  0.00     0.004 C 
+ENDBRANCH   4   5
+ENDBRANCH   3   4
+ENDBRANCH   2   3
+ENDBRANCH   1   2
+BRANCH   1   7
+ATOM      7  C7  UNL     1       0.466  -0.612  -1.901  1.00  0.00     0.027 C 
+BRANCH   7   8
+ATOM      8  C8  UNL     1       1.430  -0.785  -0.762  1.00  0.00    -0.027 C 
+ATOM      9  C9  UNL     1       2.561  -0.080  -0.688  1.00  0.00    -0.005 C 
+BRANCH   9  10
+ATOM     10  C10 UNL     1       3.497  -0.263   0.433  1.00  0.00    -0.002 C 
+ATOM     11  C11 UNL     1       4.626   0.446   0.509  1.00  0.00     0.001 C 
+BRANCH  11  12
+ATOM     12  C12 UNL     1       5.579   0.275   1.653  1.00  0.00     0.183 C 
+BRANCH  12  13
+ATOM     13  O1  UNL     1       6.182  -0.990   1.601  1.00  0.00    -0.392 OA
+ATOM     14  H22 UNL     1       5.560  -1.623   2.046  1.00  0.00     0.210 HD
+ENDBRANCH  12  13
+ENDBRANCH  11  12
+ENDBRANCH   9  10
+ENDBRANCH   7   8
+ENDBRANCH   1   7
+TORSDOF 9

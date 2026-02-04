@@ -3,27 +3,11 @@ import py3Dmol
 import requests
 from pathlib import Path
 from IPython.display import display
+import esm
 import warnings
 warnings.filterwarnings('ignore')
 
-print("✓ Librerías básicas importadas")
 
-# Intentar importar ESM y verificar que funcione completamente
-ESM_AVAILABLE = False
-try:
-    import esm
-    # Intentar verificar que todas las dependencias están
-    try:
-        # Esto fallará si falta openfold u otras dependencias
-        from esm.esmfold.v1 import pretrained
-        ESM_AVAILABLE = True
-        print("✓ ESMFold disponible (local)")
-    except ImportError:
-        print("⚠️  ESMFold instalado pero faltan dependencias")
-        print("   Usaremos la API de ESMFold en su lugar")
-except ImportError:
-    print("⚠️  ESMFold no instalado")
-    print("   Usaremos la API de ESMFold en su lugar")
 
 
 class ProteinPipeline:
@@ -333,3 +317,24 @@ class ProteinPipeline:
                 seqs[name] = ''.join(seq)
 
         return seqs
+
+
+if __name__ == "__main__":
+    print("✓ Librerías básicas importadas")
+
+    # Intentar importar ESM y verificar que funcione completamente
+    ESM_AVAILABLE = False
+    try:
+        import esm
+        # Intentar verificar que todas las dependencias están
+        try:
+            # Esto fallará si falta openfold u otras dependencias
+            from esm.esmfold.v1 import pretrained
+            ESM_AVAILABLE = True
+            print("✓ ESMFold disponible (local)")
+        except ImportError:
+            print("⚠️  ESMFold instalado pero faltan dependencias")
+            print("   Usaremos la API de ESMFold en su lugar")
+    except ImportError:
+        print("⚠️  ESMFold no instalado")
+    print("   Usaremos la API de ESMFold en su lugar")
