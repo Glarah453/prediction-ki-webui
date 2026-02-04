@@ -47,7 +47,11 @@ def normalize_columns(df):
         "AA Sequence W/O signal peptide": "sequence",
         "Sequence": "sequence",
         "Binding_Affinity": "affinity",
-        "Affinity": "affinity"
+        "Affinity": "affinity",
+        "NPN": "npn",
+        "Npn": "npn",
+        "KD": "kd",
+        "Kd": "kd"
     }
 
     df = df.rename(columns=rename_map)

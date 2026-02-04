@@ -1,19 +1,29 @@
+from app.db.database import engine
+from app.db.models import Base
 
 import pandas as pd
 from sqlalchemy.orm import Session
 
 from app.db.database import SessionLocal
-from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures, TrainingPair
+from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures, TrainingPair, SminaTrainingPair
 
 # ==============================
 # CONFIG
 # ==============================
 VOC_FEATURE_SET = "padelpy_v1"
 PROTEIN_FEATURE_SET = "pypro3_v1"
+SMINA_FEATURE_SET = "smina_v1"
+VOC_FEATURE_MORDRED_SET = "mordred_v1"
 
-VOC_EXCEL = "original_data/cov_descriptors.xlsx"
+# VOC_EXCEL = "original_data/cov_descriptors.xlsx"
+# PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors.xlsx"
+# TRAIN_EXCEL = "original_data/dataset_cov_obps_4 - 1459x4327.xlsx"
+
+VOC_EXCEL = "original_data/cov_descriptors_normalized.xlsx"
 PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors.xlsx"
-TRAIN_EXCEL = "original_data/dataset_cov_obps_4 - 1459x4327.xlsx"
+TRAIN_EXCEL = "original_data/dataset_original_4_normalized.xlsx"
+SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed.xlsx"
+VOC_MORDRED_EXCEL = "original_data/datasetLigandos.xlsx"
 
 
 # ==============================
@@ -144,15 +154,63 @@ def load_training_pairs(db: Session):
     print("✔ Pairs de entrenamiento cargados")
 
 
+
+
+def create_smina_pairs():
+    SminaTrainingPair.metadata.create_all(bind=engine)
+    print("✔ Tabla creada correctamente")
+# ==============================
+# LOAD SMINA TRAINING PAIRS
+# ==============================
+def load_smina_training_pairs(db: Session):
+    df = pd.read_excel(SMINA_EXCEL)
+
+    base_cols = ["Compound name", "protein_name", "affinity"]
+    descriptor_cols = [c for c in df.columns if c not in base_cols]
+    
+    for _, row in df.iterrows():
+        voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        protein_name = row["protein_name"].replace("_", " ")
+        protein = db.query(Protein).filter_by(name=protein_name).first()
+
+        if not voc or not protein:
+            print(f"No se encuentra este VOC {row['Compound name']} o Proteina {protein_name}")
+            continue
+
+        exists = (
+            db.query(SminaTrainingPair)
+            .filter_by(voc_id=voc.id, protein_id=protein.id, feature_set=SMINA_FEATURE_SET)
+            .first()
+        )
+        if exists:
+            print(f"Ya existe la interacción {exists}")
+            continue
+
+        features = row[descriptor_cols].dropna().to_dict()
+
+        pair = SminaTrainingPair(
+            voc_id=voc.id,
+            protein_id=protein.id,
+            affinity=row["affinity"],
+            feature_set=SMINA_FEATURE_SET,
+            features=features
+        )
+        db.add(pair)
+
+    db.commit()
+    print("✔ SminaPairs de entrenamiento cargados")
+
 # ==============================
 # MAIN
 # ==============================
 def main():
     db = SessionLocal()
     try:
-        load_vocs(db)
-        load_proteins(db)
-        load_training_pairs(db)
+        # load_vocs(db)
+        # load_proteins(db)
+        # load_training_pairs(db)
+        create_smina_pairs()
+        load_smina_training_pairs(db)
     finally:
         db.close()
 

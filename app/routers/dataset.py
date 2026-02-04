@@ -65,6 +65,9 @@ def upload_dataset(
     db: Session = Depends(get_db)
 ):
     try:
+        vocs = db.query(VOC).order_by(VOC.name).all()
+        proteins = db.query(Protein).order_by(Protein.name).all()
+        
         filename = f"{uuid.uuid4()}_{file.filename}"
         filepath = os.path.join(UPLOAD_DIR, filename)
 
@@ -87,6 +90,8 @@ def upload_dataset(
             {
                 "request": request,
                 "success": True,
+                "vocs": vocs,
+                "proteins": proteins,
                 "result": result,
                 "active_tab": "subir_excel_1D_2D"
             }

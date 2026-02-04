@@ -106,7 +106,9 @@ def ingest_dataset(
 
                 protein = Protein(
                     name=row.protein_name,
-                    sequence=sequence
+                    sequence=sequence,
+                    npn=row.npn,
+                    kd=row.kd,
                 )
                 db.add(protein)
                 db.flush()

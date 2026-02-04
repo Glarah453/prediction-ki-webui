@@ -1,11 +1,13 @@
 
 
-from fastapi import APIRouter, Request, Depends, Form
+from fastapi import APIRouter, Request, Depends, Form, Response
 from fastapi.responses import HTMLResponse, StreamingResponse
 # from fastapi.responses import StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 import pandas as pd
+import json
+from datetime import datetime, timedelta
 import io
 
 from app.db.database import get_db
@@ -32,10 +34,19 @@ def predict_page(request: Request):
         registry = ModelRegistry()
         models = registry.list_models()
 
+        last_prediction = None
+
+        if "last_prediction" in request.cookies:
+            try:
+                last_prediction = json.loads(request.cookies["last_prediction"])
+            except Exception:
+                last_prediction = None
+
         return templates.TemplateResponse(
             "predict.html",
             {
                 "request": request,
+                "result": last_prediction,
                 "vocs": vocs,
                 "proteins": proteins,
                 "models": models,
@@ -117,7 +128,20 @@ def predict_submit(
             traceback.print_exc()
             error = str(e)
 
-        return templates.TemplateResponse(
+        # return templates.TemplateResponse(
+        #     "predict.html",
+        #     {
+        #         "request": request,
+        #         "vocs": vocs,
+        #         "proteins": proteins,
+        #         "models": models,
+        #         "result": result,
+        #         "error": error,
+        #         "active_tab": "single"
+        #     }
+        # )
+
+        response = templates.TemplateResponse(
             "predict.html",
             {
                 "request": request,
@@ -129,6 +153,18 @@ def predict_submit(
                 "active_tab": "single"
             }
         )
+
+        if result:
+            response.set_cookie(
+                key="last_prediction",
+                value=json.dumps(result),
+                max_age=7 * 24 * 60 * 60,  # 1 semana
+                httponly=True,
+                samesite="lax"
+            )
+
+        return response
+
     finally:
         db.close()
 
@@ -195,10 +231,32 @@ def predict_ranking_obp(
 
         ranking_id = save_ranking(
             df=export_df,
-            title=f"ranking {model_name} protein {protein.name} best top {top_k}"
+            title=f"ranking {model_name} protein {protein.name} best top {top_k}",
+            meta={
+                "type": "ranking_obp_x_vocs",
+                "model": model_name,
+                "protein_id": protein.id,
+                "top_k": top_k
+            }
         )
 
-        return templates.TemplateResponse(
+        # return templates.TemplateResponse(
+        #     "predict.html",
+        #     {
+        #         "request": request,
+        #         "vocs": vocs,
+        #         "proteins": proteins,
+        #         "models": models,
+        #         "ranking_obp": df_top.to_dict(orient="records"),
+        #         "ranking_protein_id": protein.id,
+        #         "ranking_obp_top_k": top_k,
+        #         "ranking_obp_model_name": model_name,
+        #         "ranking_id": ranking_id,
+        #         "active_tab": "ranking_obp_x_vocs"
+        #     }
+        # )
+        #
+        response = templates.TemplateResponse(
             "predict.html",
             {
                 "request": request,
@@ -213,6 +271,16 @@ def predict_ranking_obp(
                 "active_tab": "ranking_obp_x_vocs"
             }
         )
+
+        response.set_cookie(
+            key="last_ranking_id",
+            value=ranking_id,
+            max_age=7 * 24 * 60 * 60,
+            httponly=True,
+            samesite="lax"
+        )
+
+        return response
 
     except Exception as e:
         return templates.TemplateResponse(
@@ -294,10 +362,41 @@ def predict_ranking_voc(
 
         ranking_id = save_ranking(
             df=export_df,
-            title=f"ranking {model_name} voc {voc.id} best top {top_k}"
-        )
+            title=f"ranking {model_name} voc {voc.id} best top {top_k}",
+            meta={
+                "type": "ranking_voc_x_obps",
+                "model": model_name,
+                "protein_id": voc.id,
+                "top_k": top_k
+            }
 
-        return templates.TemplateResponse(
+        )
+        
+        # response.set_cookie(
+        #     key="last_ranking_id",
+        #     value=ranking_id,
+        #     max_age=7 * 24 * 60 * 60,
+        #     httponly=True,
+        #     samesite="lax"
+        # )
+
+        # return templates.TemplateResponse(
+        #     "predict.html",
+        #     {
+        #         "request": request,
+        #         "vocs": vocs,
+        #         "proteins": proteins,
+        #         "models": models,
+        #         "ranking_voc": df_top.to_dict(orient="records"),
+        #         "ranking_voc_id": voc.id,
+        #         "ranking_voc_top_k": top_k,
+        #         "ranking_voc_model_name": model_name,
+        #         "ranking_id": ranking_id,
+        #         "active_tab": "ranking_voc_x_obps"
+        #     }
+        # )
+
+        response = templates.TemplateResponse(
             "predict.html",
             {
                 "request": request,
@@ -312,6 +411,17 @@ def predict_ranking_voc(
                 "active_tab": "ranking_voc_x_obps"
             }
         )
+
+        response.set_cookie(
+            key="last_ranking_id",
+            value=ranking_id,
+            max_age=7 * 24 * 60 * 60,
+            httponly=True,
+            samesite="lax"
+        )
+
+        return response
+
     except Exception as e:
         return templates.TemplateResponse(
             "predict.html",
@@ -391,18 +501,47 @@ def ranking_new_protein(
         )
 
 
-        return templates.TemplateResponse(
+        # return templates.TemplateResponse(
+        #     "predict.html",
+        #     {
+        #         "request": request,
+        #         "protein_name": protein_name,
+        #         "sequence": sequence,
+        #         "top_k": top_k,
+        #         "ranking_results_voc": df_top.to_dict("records"),
+        #         "ranking_id": ranking_id,
+        #         "active_tab": "ranking_new_protein"
+        #     }
+        # )
+
+        response = templates.TemplateResponse(
             "predict.html",
             {
                 "request": request,
+                # "vocs": vocs,
+                # "proteins": proteins,
+                # "models": models,
                 "protein_name": protein_name,
                 "sequence": sequence,
                 "top_k": top_k,
                 "ranking_results_voc": df_top.to_dict("records"),
+                # "ranking_protein_id": protein.id,
+                # "ranking_obp_top_k": top_k,
+                # "ranking_obp_model_name": model_name,
                 "ranking_id": ranking_id,
                 "active_tab": "ranking_new_protein"
             }
         )
+
+        response.set_cookie(
+            key="last_ranking_id",
+            value=ranking_id,
+            max_age=7 * 24 * 60 * 60,
+            httponly=True,
+            samesite="lax"
+        )
+
+        return response
 
     except Exception as e:
         return templates.TemplateResponse(
@@ -481,18 +620,47 @@ def ranking_new_voc(
             title=f"Ranking VOC nuevo: {voc_name}"
         )
 
-        return templates.TemplateResponse(
+        # return templates.TemplateResponse(
+        #     "predict.html",
+        #     {
+        #         "request": request,
+        #         "voc_name": voc_name,
+        #         "smiles": smile,
+        #         "top_k": top_k,
+        #         "ranking_results_obp": df_top.to_dict("records"),
+        #         "ranking_id": ranking_id,
+        #         "active_tab": "ranking_new_voc"
+        #     }
+        # )
+
+        response = templates.TemplateResponse(
             "predict.html",
             {
                 "request": request,
+                # "vocs": vocs,
+                # "proteins": proteins,
+                # "models": models,
                 "voc_name": voc_name,
                 "smiles": smile,
                 "top_k": top_k,
                 "ranking_results_obp": df_top.to_dict("records"),
+                # "ranking_protein_id": protein.id,
+                # "ranking_obp_top_k": top_k,
+                # "ranking_obp_model_name": model_name,
                 "ranking_id": ranking_id,
                 "active_tab": "ranking_new_voc"
             }
         )
+
+        response.set_cookie(
+            key="last_ranking_id",
+            value=ranking_id,
+            max_age=7 * 24 * 60 * 60,
+            httponly=True,
+            samesite="lax"
+        )
+
+        return response
 
     except Exception as e:
         return templates.TemplateResponse(
@@ -538,6 +706,18 @@ def export_ranking_new_voc(ranking_id: str):
     )
 
 
+@router.get("/ranking/export/last")
+def export_last_ranking(request: Request):
+    ranking_id = request.cookies.get("last_ranking_id")
+
+    if not ranking_id:
+        return {"error": "No hay ranking previo"}
+
+    cached = get_ranking(ranking_id)
+    if not cached:
+        return {"error": "Ranking expirado"}
+
+    # ...
 
 # @router.post("/rank/voc-by-protein")
 # def rank_vocs_for_protein(

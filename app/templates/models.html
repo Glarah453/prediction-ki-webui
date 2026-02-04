@@ -35,6 +35,15 @@
   width: 650px;
   height: 500px;
 }
+.contenedor {
+  display: flex;
+  width: 650px;
+  gap: 15px; /* espacio entre columnas */
+}
+
+.columna {
+  flex: 1; /* ambas ocupan el mismo ancho */
+}
 </style>
 
 <div class="tab-container">
@@ -87,9 +96,37 @@
           {% endif %}
     
           
-          {% if results %}
+          {% if results and configs %}
           <hr>
           <h3>Comparación de modelos</h3>
+          <div class="contenedor">
+            <hr> 
+            <div class="columna">
+              <h4>Datos de Entrenamiento Modelo 1</h4>
+              <p><b>Modelo:</b> {{ configs[model_1].model }}</p>
+              <p><b>Data size:</b> {{ configs[model_1].n_data }}</p>
+              <p><b>Feature size:</b> {{ configs[model_1].n_features }}</p>
+              <p><b>Target Transform:</b> {{ configs[model_1].target_transform }}</p>
+              <p><b>Scaler:</b> {{ configs[model_1].scaler }}</p>
+              <p><b>Random State:</b> {{ configs[model_1].random_state }}</p>
+              <p><b>Train size:</b> {{ configs[model_1].train_size }}</p>
+              <p><b>Test size:</b> {{ configs[model_1].test_size }}</p>
+
+            </div>  
+            <div class="columna">
+              <!-- <hr> -->
+              <h4>Datos de Entrenamiento Modelo 2</h4>
+              <p><b>Modelo:</b> {{ configs[model_2].model }}</p>
+              <p><b>Data size:</b> {{ configs[model_2].n_data }}</p>
+              <p><b>Feature size:</b> {{ configs[model_2].n_features }}</p>
+              <p><b>Target Transform:</b> {{ configs[model_2].target_transform }}</p>
+              <p><b>Scaler:</b> {{ configs[model_2].scaler }}</p>
+              <p><b>Random State:</b> {{ configs[model_2].random_state }}</p>
+              <p><b>Train size:</b> {{ configs[model_2].train_size }}</p>
+              <p><b>Test size:</b> {{ configs[model_2].test_size }}</p>
+            </div>      
+          </div>
+          <hr> 
           <table border="1" cellpadding="5">
             <tr>
               <th>Modelo</th>

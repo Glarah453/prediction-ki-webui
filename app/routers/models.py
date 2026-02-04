@@ -46,13 +46,16 @@ def compare_models_view(
 
     try:
 
-        results = compare_models(model_1, model_2)
+        results, configs = compare_models(model_1, model_2)
+
+        # print(results)
 
         return templates.TemplateResponse(
             "models.html",
             {
                 "request": request,
                 "results": results,
+                "configs": configs,
                 "model_1": model_1,
                 "model_2": model_2,
                 "models": models,

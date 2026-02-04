@@ -19,8 +19,10 @@ class Protein(Base):
 
     id = Column(Integer, primary_key=True)
     name = Column(String, unique=True, index=True)
+    npn = Column(Integer, nullable=True)
+    kd = Column(Integer, nullable=True)
     sequence = Column(String, nullable=False)
-    is_new = Column(Boolean, default=False)
+    # is_new = Column(Boolean, default=False)
 
 
 class VOCFeatures(Base):
@@ -44,7 +46,7 @@ class VOCFeaturesMordred(Base):
     features = Column(JSONB, nullable=False)
 
     __table_args__ = (
-        UniqueConstraint("voc_id", "feature_set", name="uq_voc_feature_set"),
+        UniqueConstraint("voc_id", "feature_set", name="uq_voc_feature_mordred_set"),
     )
 
 
@@ -94,15 +96,15 @@ class TrainingPair(Base):
     affinity = Column(Float, nullable=False)
 
 
-class TrainingPair2(Base):
-    __tablename__ = "training_pairs2"
-
-    id = Column(Integer, primary_key=True)
-    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
-    protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-    affinity = Column(Float, nullable=False)
-    npn = Column(Integer, nullable=True)
-    kd = Column(Integer, nullable=True)
+# class TrainingPair2(Base):
+#     __tablename__ = "training_pairs2"
+#
+#     id = Column(Integer, primary_key=True)
+#     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+#     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+#     affinity = Column(Float, nullable=False)
+#     npn = Column(Integer, nullable=True)
+#     kd = Column(Integer, nullable=True)
 
 
 

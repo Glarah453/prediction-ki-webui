@@ -3,6 +3,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+import unicodedata
+import re
 
 
 def remove_zero_columns(df: pd.DataFrame, expected_features) -> pd.DataFrame:
@@ -28,6 +30,26 @@ def normalize_columns_affinity(df: pd.DataFrame) -> pd.DataFrame:
     df = df.rename(columns=rename_map)
     
     return df
+
+
+
+
+def normalize_chemical_name(text: str) -> str:
+    if text is None:
+        return None
+
+    # Normalización Unicode para aplanar caracteres raros
+    text = unicodedata.normalize("NFKC", text)
+
+    # Reemplazar solo guiones no estándar por guion normal
+    text = re.sub(r"[‐‐‒–—―]", "-", text)
+
+    # Eliminar caracteres invisibles o de control
+    text = re.sub(r"[\u200b\u200c\u200d\uFEFF]", "", text)
+
+    # Mantener las letras griegas y otros caracteres especiales sin cambios adicionales
+
+    return text.strip()
 
 
 def preprocess_dataset(

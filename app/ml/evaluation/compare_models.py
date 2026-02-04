@@ -14,6 +14,7 @@ def compare_models(model_1: str, model_2: str):
 
     try:
         results = {}
+        configs = {}
 
         for model_name in [model_1, model_2]:
             model, scaler, feature_config = registry.get(model_name)
@@ -27,8 +28,9 @@ def compare_models(model_1: str, model_2: str):
 
             metrics = evaluate_model(model, scaler, feature_config, df)
             results[model_name] = metrics
+            configs[model_name] = feature_config
 
-        return results
+        return results, configs
 
     finally:
         db.close()
