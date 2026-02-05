@@ -3,6 +3,7 @@ from padelpy import from_smiles
 import pandas as pd
 from pathlib import Path
 import pandas as pd
+from meeko import MoleculePreparation
 from rdkit import Chem
 from rdkit.Chem import AllChem
 import subprocess
@@ -78,7 +79,7 @@ PDB_FOLDER = "/app/files/vocs_pdbs"
 #     os.makedirs(pdb_folder)
 
 # Función para guardar PDB a partir de SMILES
-def save_pdb(smiles, mol_id, folder=PDB_FOLDER):
+def convert_smile_to_pdb(smiles, voc_id, folder=PDB_FOLDER):
 
     if not os.path.exists(folder):
         os.makedirs(folder)
@@ -104,7 +105,7 @@ def save_pdb(smiles, mol_id, folder=PDB_FOLDER):
             AllChem.UFFOptimizeMolecule(mol)
 
             # Guardar la molécula como archivo PDB
-            pdb_filename = f'{folder}/{mol_id}.pdb'
+            pdb_filename = f'{folder}/{voc_id}.pdb'
             with open(pdb_filename, 'w') as f:
                 f.write(Chem.MolToPDBBlock(mol))
             print(f"Archivo PDB guardado como {pdb_filename}")
@@ -117,8 +118,8 @@ def save_pdb(smiles, mol_id, folder=PDB_FOLDER):
 
 def convert_pdb_to_mol2():
     # Carpetas
-    input_folder = "/content/LigandosPDB"
-    output_folder = "/content/LigandosMOL"
+    input_folder = "/files_3D/voc_pdbs"
+    output_folder = "/files_3D/vocs_mols"
 
     # Crear carpeta de salida si no existe
     os.makedirs(output_folder, exist_ok=True)
@@ -147,63 +148,105 @@ def convert_pdb_to_mol2():
 
 
 
-    def get_route_3D_vocs(df):
+def clean_and_minimize_pdb(pdb_path):
+    """
+    Limpia el PDB, agrega H y minimiza con RDKit.
+    Devuelve un RDKit Mol o None si falla.
+    """
+    try:
+        # Cargar como RDKit Mol
+        mol = Chem.MolFromPDBFile(pdb_path, removeHs=False, sanitize=False)
+        if mol is None:
+            return None
 
-        voc_folder_mols = "/files_3D/vocs_mols"
-        voc_folder_pdbs = "/files_3D/vocs_pdbs"
-        voc_folder_pdbqts = "/files_3D/vocs_pdbqts"
+        # Intentar sanitizar
+        try:
+            Chem.SanitizeMol(mol)
+        except:
+            pass  # si falla igual podemos intentar continuar
 
-        df['voc_mol2'] = df['id'].apply(lambda x: os.path.join(voc_folder_mols, f"{x}.mol2"))
-        df['voc_pdb'] = df['id'].apply(lambda x: os.path.join(voc_folder_pdbs, f"{x}.pdb"))
-        df['voc_pdbqt'] = df['id'].apply(lambda x: os.path.join(voc_folder_pdbqts, f"{x}.pdbqt"))
+        # Agregar hidrógenos
+        mol = Chem.AddHs(mol)
 
-        return df
+        # Minimización con UFF
+        try:
+            AllChem.UFFOptimizeMolecule(mol, maxIters=200)
+        except:
+            pass  # si falla seguimos igual
+
+        return mol
+
+    except Exception as e:
+        print(f"   ⚠️ Error limpiando/minimizando: {e}")
+        return None
 
 
 
-def get_route_voc_pdbqt(df, voc_folder="/app/files/vocs_pdbqts"):
-    # Directorios donde se encuentran las proteínas y los ligandos
-    # protein_folder = '/app/files/proteins_pdbqt'
-    # voc_folder = '/app/files/vocs_pdbqts'
+def convert_pdb_to_pdbqt():
+    input_folder = "/files_3D/voc_pdbs"
+    output_folder = "/files_3D/voc_pdbqts"
 
-    # Obtener los nombres de archivos sin extensión para proteínas y ligandos
-    # proteins = [os.path.splitext(f)[0] for f in os.listdir(protein_folder) if f.endswith('.pdbqt')]
-    # ligands = [os.path.splitext(f)[0] for f in os.listdir(ligand_folder) if f.endswith('.pdbqt')]
+    # Crear carpeta de salida
+    os.makedirs(output_folder, exist_ok=True)
 
-    # Crear un DataFrame a partir de los nombres
-    # data = {
-    #     'proteina': proteins,
-    #     'id': ligands
-    # }
-    #
-    # # Asegúrate de que ambos tienen la misma longitud
-    # min_length = min(len(proteins), len(ligands))
-    # data = {
-    #     'proteina': proteins[:min_length],
-    #     'id': ligands[:min_length]
-    # }
+    success = 0
+    failed = 0
 
-    # Crear el DataFrame
-    # df = pd.DataFrame(df1)
 
-    # Asignar las rutas de los archivos PDBQT
-    # df['protein_pdbqt'] = df['proteina'].apply(lambda x: os.path.join(protein_folder, f"{x}.pdbqt"))
-    df['voc_pdbqt'] = df['id'].apply(lambda x: os.path.join(voc_folder, f"{x}.pdbqt"))
+    for filename in os.listdir(input_folder):
+        if filename.lower().endswith(".pdb"):
+            pdb_path = os.path.join(input_folder, filename)
+            pdbqt_path = os.path.join(output_folder, filename.replace(".pdb", ".pdbqt"))
 
-    # Mover la columna 'Binding_Affinity' al final del DataFrame
-    # cols = list(df.columns)
-    # cols.remove('Binding_Affinity')
-    # df = df[cols + ['Binding_Affinity']]
+            try:
+                print(f"\nProcesando {filename}...")
 
-    # Mostrar el DataFrame con la columna movida
+                # Preprocesamiento avanzado
+                mol = clean_and_minimize_pdb(pdb_path)
+                if mol is None:
+                    raise ValueError("El PDB no pudo ser convertido en una molécula válida.")
 
-    # Datos unicos en la columna
-    # unique_protein_pdbqt_values = df['protein_pdbqt'].nunique()
-    # unique_ligand_pdbqt_values = df['ligand_pdbqt'].nunique()
-    #
-    # # Imprimir los resultados
-    # print(f"Hay {unique_protein_pdbqt_values} valores únicos en la columna 'protein_pdbqt'. y {unique_ligand_pdbqt_values} valores unicos en la columna 'ligand_pdbqt'")
+                # Preparación para Meeko
+                prep = MoleculePreparation()
+                prep.prepare(mol)
+
+                # Exportación a formato PDBQT
+                pdbqt_string = prep.write_pdbqt_string()
+
+                with open(pdbqt_path, "w") as f:
+                    f.write(pdbqt_string)
+
+                print(f"   ✔ Archivo convertido y optimizado → {pdbqt_path}")
+                success += 1
+
+            except Exception as e:
+                print(f"   ❌ Error con {filename}: {e}")
+                failed += 1
+
+    # Resumen final
+    print("\n=== RESUMEN ===")
+    print(f"Archivos convertidos correctamente: {success}")
+    print(f"Archivos con error: {failed}")
+    print(f"PDBQT generados en: {output_folder}")
+
+
+
+
+
+
+def get_route_3D_vocs(df):
+
+    voc_folder_mols = "/files_3D/vocs_mols"
+    voc_folder_pdbs = "/files_3D/vocs_pdbs"
+    voc_folder_pdbqts = "/files_3D/vocs_pdbqts"
+
+    df['voc_mol2'] = df['id'].apply(lambda x: os.path.join(voc_folder_mols, f"{x}.mol2"))
+    df['voc_pdb'] = df['id'].apply(lambda x: os.path.join(voc_folder_pdbs, f"{x}.pdb"))
+    df['voc_pdbqt'] = df['id'].apply(lambda x: os.path.join(voc_folder_pdbqts, f"{x}.pdbqt"))
+
     return df
+
+
 
 
 

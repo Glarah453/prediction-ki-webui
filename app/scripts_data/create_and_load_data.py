@@ -21,8 +21,8 @@ SMINA_FEATURE_SET = "smina_v1"
 VOC_FEATURE_MORDRED_SET = "mordred_v1"
 
 # SMINA_EXCEL = "original_data/dataset_smina - 1458x3057.xlsx"
-VOC_EXCEL = "original_data/cov_descriptors_normalized.xlsx"
-PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors1.xlsx"
+VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
+PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
 TRAIN_EXCEL = "original_data/dataset_original_44_normalized.xlsx"
 SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed.xlsx"
 VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered.xlsx"
@@ -44,21 +44,21 @@ def create_tables():
 # ==============================
 # HELPERS
 # ==============================
-def get_or_create_voc(db: Session, name: str, smile: str) -> VOC:
+def get_or_create_voc(db: Session, name: str, smile: str, source_pdb: str, source_mol2: str, source_pdbqt: str) -> VOC:
     voc = db.query(VOC).filter_by(name=name).first()
     if not voc:
-        voc = VOC(name=name, smile=smile)
+        voc = VOC(name=name, smile=smile, source_pdb=source_pdb, source_mol2=source_mol2, source_pdbqt=source_pdbqt)
         db.add(voc)
         db.commit()
         db.refresh(voc)
     return voc
 
 
-def get_or_create_protein(db: Session, name: str, sequence: str) -> Protein:
+def get_or_create_protein(db: Session, name: str, sequence: str, source_pdb: str, source_pdbqt: str) -> Protein:
     protein = db.query(Protein).filter_by(name=name).first()
     if not protein:
         # protein = Protein(name=name, sequence=sequence, is_new=False)
-        protein = Protein(name=name, sequence=sequence)
+        protein = Protein(name=name, sequence=sequence, source_pdb=source_pdb, source_pdbqt=source_pdbqt)
         db.add(protein)
         db.commit()
         db.refresh(protein)
@@ -71,11 +71,19 @@ def get_or_create_protein(db: Session, name: str, sequence: str) -> Protein:
 def load_vocs(db: Session):
     df = pd.read_excel(VOC_EXCEL)
 
-    base_cols = ["Compound name", "Smiles"]
+    base_cols = ["Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
 
+    count = 0
     for _, row in df.iterrows():
-        voc = get_or_create_voc(db, row["Compound name"], row["Smiles"])
+        voc = get_or_create_voc(
+            db, 
+            row["Compound name"], 
+            row["Smiles"], 
+            row["ligand_pdb"], 
+            row["ligand_mol2"], 
+            row["ligand_pdbqt"]
+        )
 
         exists = (
             db.query(VOCFeatures)
@@ -93,9 +101,10 @@ def load_vocs(db: Session):
             features=features
         )
         db.add(record)
+        count += 1
 
     db.commit()
-    print("✔ VOCs y descriptores cargados")
+    print(f"✔  {count} VOCs y descriptores cargados")
 
 
 # ==============================
@@ -104,14 +113,17 @@ def load_vocs(db: Session):
 def load_proteins(db: Session):
     df = pd.read_excel(PROTEIN_EXCEL)
 
-    base_cols = ["Binding Protein Name", "AA Sequence W/O signal peptide"]
+    base_cols = ["Binding Protein Name", "AA Sequence W/O signal peptide", "protein_pdb", "protein_pdbqt"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
 
+    count = 0
     for _, row in df.iterrows():
         protein = get_or_create_protein(
             db,
             row["Binding Protein Name"],
-            row["AA Sequence W/O signal peptide"]
+            row["AA Sequence W/O signal peptide"],
+            row["protein_pdb"],
+            row["protein_pdbqt"]
         )
 
         exists = (
@@ -133,9 +145,10 @@ def load_proteins(db: Session):
             features=features
         )
         db.add(record)
+        count += 1
 
     db.commit()
-    print("✔ Proteínas y descriptores cargados")
+    print(f"✔  {count} Proteínas y descriptores cargados")
 
 
 def load_vocs_features_mordred(db: Session):
@@ -144,6 +157,7 @@ def load_vocs_features_mordred(db: Session):
     base_cols = ["Compound name"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
 
+    count = 0
     for _, row in df.iterrows():
         # voc = get_or_create_voc(db, row["Compound name"])
         voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
@@ -164,9 +178,10 @@ def load_vocs_features_mordred(db: Session):
             features=features
         )
         db.add(record)
+        count += 1
 
     db.commit()
-    print("✔ Descriptores de Mordred cargados")
+    print(f"✔  {count} Descriptores de Mordred cargados")
 
 
 
@@ -176,6 +191,7 @@ def load_vocs_features_mordred(db: Session):
 def load_training_pairs(db: Session):
     df = pd.read_excel(TRAIN_EXCEL)
 
+    count = 0
     for _, row in df.iterrows():
         voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
         protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
@@ -198,9 +214,10 @@ def load_training_pairs(db: Session):
             affinity=row["affinity"]
         )
         db.add(pair)
+        count += 1
 
     db.commit()
-    print("✔ Pairs de entrenamiento cargados")
+    print(f"✔  {count} Pairs de entrenamiento cargados")
 
 
 
@@ -213,6 +230,7 @@ def load_smina_training_pairs(db: Session):
     base_cols = ["Compound name", "protein_name", "affinity"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     
+    count = 0
     for _, row in df.iterrows():
         voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
         protein_name = row["protein_name"].replace("_", " ")
@@ -241,9 +259,10 @@ def load_smina_training_pairs(db: Session):
             features=features
         )
         db.add(pair)
+        count += 1
 
     db.commit()
-    print("✔ SminaPairs de entrenamiento cargados")
+    print(f"✔  {count} SminaPairs de entrenamiento cargados")
 
 
 
