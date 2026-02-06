@@ -45,6 +45,46 @@
 .textarea-new-voc {
   width: 500px;
 }
+
+.progress {
+  /* width: 100%; */
+  width: 650px;
+  background: #ddd;
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#progress-bar-s {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
+}
+#progress-bar-ro {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
+}
+#progress-bar-rv {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
+}
+#progress-bar-no {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
+}
+#progress-bar-nv {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
+}
 </style>
 
 <div class="tab-container">
@@ -56,364 +96,399 @@
     <!--     <div class="tab" onclick="openTab('new_protein')">Nueva proteína</div> -->
     <!-- </div> -->
 
-    <div class="tabs">
-      <div class="tab {% if active_tab == 'single' %}active{% endif %}"
-       onclick="openTab('single')">Predicción puntual</div>
+  <div class="tabs">
+    <div class="tab {% if active_tab == 'single' %}active{% endif %}"
+     onclick="openTab('single')">Predicción puntual</div>
 
-      <div class="tab {% if active_tab == 'ranking_obp_x_vocs' %}active{% endif %}"
-           onclick="openTab('ranking_obp_x_vocs')">Ranking proteína × VOCs</div>
+    <div class="tab {% if active_tab == 'ranking_obp_x_vocs' %}active{% endif %}"
+         onclick="openTab('ranking_obp_x_vocs')">Ranking proteína × VOCs</div>
 
-      <div class="tab {% if active_tab == 'ranking_voc_x_obps' %}active{% endif %}"
-           onclick="openTab('ranking_voc_x_obps')">Ranking VOC x Proteinas</div>
+    <div class="tab {% if active_tab == 'ranking_voc_x_obps' %}active{% endif %}"
+         onclick="openTab('ranking_voc_x_obps')">Ranking VOC x Proteinas</div>
 
-      <div class="tab {% if active_tab == 'ranking_new_protein' %}active{% endif %}"
-           onclick="openTab('ranking_new_protein')">Predecir Ki Nueva proteína</div>
+    <div class="tab {% if active_tab == 'ranking_new_protein' %}active{% endif %}"
+         onclick="openTab('ranking_new_protein')">Predecir Ki Nueva proteína</div>
 
-      <div class="tab {% if active_tab == 'ranking_new_voc' %}active{% endif %}"
-           onclick="openTab('ranking_new_voc')">Predecir Ki Nuevo VOC</div>
+    <div class="tab {% if active_tab == 'ranking_new_voc' %}active{% endif %}"
+         onclick="openTab('ranking_new_voc')">Predecir Ki Nuevo VOC</div>
+  </div>
+
+  <!-- TAB 1: PREDICCIÓN PUNTUAL -->
+  <!-- <div id="single" class="tab-content active"> -->
+  <div id="single" class="tab-content {% if active_tab == 'single' %}active{% endif %}">
+    <h3>Proteína × VOC</h3>
+
+    <form method="post" action="/predict/" onsubmit="startLoadingSingle()">
+
+      <label>Proteína (GOBP / PBP)</label><br>
+      <input type="text" id="proteinFilter" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilter','protein_id')"><br>
+
+      <select name="protein_id" id="protein_id" required>
+        {% for prot in proteins %}
+          <option value="{{ prot.id }}">{{ prot.name }}</option>
+        {% endfor %}
+      </select><br><br>
+
+      <label>VOC</label><br>
+      <input type="text" id="vocFilter" placeholder="Buscar VOC..." onkeyup="filterSelect('vocFilter','voc_id')"><br>
+
+      <select name="voc_id" id="voc_id" required>
+        {% for voc in vocs %}
+          <option value="{{ voc.id }}">{{ voc.name }}</option>
+        {% endfor %}
+      </select><br><br>
+
+      <label>Modelo</label><br>
+      <select name="model_name">
+        {% for model in models %}
+          <option value="{{ model.name }}">
+            {{ model.name | upper }} ({{ model.version }})
+          </option>
+        {% endfor %}
+      </select><br><br>
+
+      <button type="submit">Predecir</button>
+    </form>
+
+    <div id="loading-box-s" style="display:none;">
+      <p id="loading-text-s">Iniciando proceso...</p>
+      <div class="progress">
+        <div id="progress-bar-s"></div>
+      </div>
     </div>
 
-    <!-- TAB 1: PREDICCIÓN PUNTUAL -->
-    <!-- <div id="single" class="tab-content active"> -->
-    <div id="single" class="tab-content {% if active_tab == 'single' %}active{% endif %}">
-        <h3>Proteína × VOC</h3>
+    {% if error %}
+      <hr>
+      <p style="color: red;">Error: {{ error }}</p>
+    {% endif %}
 
-        <form method="post" action="/predict/">
-
-            <label>Proteína (OBP / PBP)</label><br>
-            <input type="text" id="proteinFilter" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilter','protein_id')"><br>
-
-            <select name="protein_id" id="protein_id" required>
-                {% for prot in proteins %}
-                    <option value="{{ prot.id }}">{{ prot.name }}</option>
-                {% endfor %}
-            </select><br><br>
-
-            <label>VOC</label><br>
-            <input type="text" id="vocFilter" placeholder="Buscar VOC..." onkeyup="filterSelect('vocFilter','voc_id')"><br>
-
-            <select name="voc_id" id="voc_id" required>
-                {% for voc in vocs %}
-                    <option value="{{ voc.id }}">{{ voc.name }}</option>
-                {% endfor %}
-            </select><br><br>
-
-            <label>Modelo</label><br>
-            <select name="model_name">
-                {% for model in models %}
-                    <option value="{{ model.name }}">
-                        {{ model.name | upper }} ({{ model.version }})
-                    </option>
-                {% endfor %}
-            </select><br><br>
-
-            <button type="submit">Predecir</button>
-        </form>
-
-        {% if error %}
-        <hr>
-        <p style="color: red;">Error: {{ error }}</p>
-        {% endif %}
-
-        {% if result %}
-            <hr>
-            <h4>Resultado</h4>
-            <p><b>Proteína:</b> {{ result.protein_name }}</p>
-            <p><b>VOC:</b> {{ result.voc_name }}</p>
-            <p><b>Afinidad (log):</b> {{ "%.3f"|format(result.Affinity_log) }}</p>
-            <p><b>Ki estimado (nM):</b> {{ "%.3f"|format(result.Ki_nM) }}</p>
-            <p><b>Ki estimado (uM):</b> {{ "%.7f"|format(result.Ki_uM) }}</p>
-        {% endif %}
-    </div>
+    {% if result %}
+      <hr>
+      <h4>Resultado</h4>
+      <p><b>Proteína:</b> {{ result.protein_name }}</p>
+      <p><b>VOC:</b> {{ result.voc_name }}</p>
+      <p><b>Afinidad (log):</b> {{ "%.3f"|format(result.Affinity_log) }}</p>
+      <p><b>Ki estimado (nM):</b> {{ "%.3f"|format(result.Ki_nM) }}</p>
+      <p><b>Ki estimado (uM):</b> {{ "%.7f"|format(result.Ki_uM) }}</p>
+    {% endif %}
+  </div>
 
     <!-- TAB 2: RANKING OBP x VOCs-->
     <!-- <div id="ranking" class="tab-content"> -->
-    <div id="ranking_obp_x_vocs" class="tab-content {% if active_tab == 'ranking_obp_x_vocs' %}active{% endif %}">
-        <h3>Ranking de VOCs para una proteína</h3>
+  <div id="ranking_obp_x_vocs" class="tab-content {% if active_tab == 'ranking_obp_x_vocs' %}active{% endif %}">
+    <h3>Ranking de VOCs para una proteína</h3>
 
-        <form method="post" action="/predict/ranking_obp_x_vocs">
+    <form method="post" action="/predict/ranking_obp_x_vocs" onsubmit="startLoadingRankObp()">
 
-            <label>Proteína</label><br>
-            <input type="text" id="proteinFilterRanking" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilterRanking','protein_id_ranking')">
-            <br>
+      <label>Proteína</label><br>
+      <input type="text" id="proteinFilterRanking" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilterRanking','protein_id_ranking')">
+      <br>
 
-            <select name="protein_id" id="protein_id_ranking" required>
-                {% for prot in proteins %}
-                    <option value="{{ prot.id }}">{{ prot.name }}</option>
-                {% endfor %}
-            </select><br><br>
+      <select name="protein_id" id="protein_id_ranking" required>
+        {% for prot in proteins %}
+          <option value="{{ prot.id }}">{{ prot.name }}</option>
+        {% endfor %}
+      </select><br><br>
 
-            <label>Top-K resultados</label><br>
-            <input type="number" name="top_k" value="20" min="1" max="500"><br><br>
+      <label>Top-K resultados</label><br>
+      <input type="number" name="top_k" value="20" min="1" max="500"><br><br>
 
-            <label>Modelo</label><br>
-            <select name="model_name">
-                {% for model in models %}
-                    <option value="{{ model.name }}">
-                        {{ model.name | upper }} ({{ model.version }})
-                    </option>
-                {% endfor %}
-            </select><br><br>
+      <label>Modelo</label><br>
+      <select name="model_name">
+        {% for model in models %}
+          <option value="{{ model.name }}">
+              {{ model.name | upper }} ({{ model.version }})
+          </option>
+        {% endfor %}
+      </select><br><br>
 
-            <button type="submit">Generar ranking VOCs</button>
-        </form>
-        
-        {% if error %}
-        <hr>
-        <p style="color: red;">Error: {{ error }}</p>
-        {% endif %}
+      <button type="submit">Generar ranking VOCs</button>
+    </form>
 
-        {% if ranking_obp %}
-            <hr>
-            <h4>Resultados</h4>
-            <table border="1" cellpadding="5">
-              <thead>
-                <tr>
-                    <th>VOC</th>
-                    <th>Affinity (log10)</th>
-                    <th>Affinity Ki (nM)</th>
-                    <th>Affinity Ki (uM)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for row in ranking_obp %}
-                <tr>
-                    <td>{{ row.voc_name }}</td>
-                    <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
-                    <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
-                    <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-
-            <br>
-
-            <a href="/predict/ranking/export?ranking_id={{ ranking_id }}" class="btn btn-success mt-2">
-              Exportar Excel
-            </a>
-
-        {% endif %}
+    <div id="loading-box-ro" style="display:none;">
+      <p id="loading-text-ro">Iniciando proceso...</p>
+      <div class="progress">
+        <div id="progress-bar-ro"></div>
+      </div>
     </div>
-
-
-    <!-- TAB 3: RANKING VOC x OBPs -->
-    <!-- <div id="ranking" class="tab-content"> -->
-    <div id="ranking_voc_x_obps" class="tab-content {% if active_tab == 'ranking_voc_x_obps' %}active{% endif %}">
-        <h3>Ranking de Proteinas para un VOC</h3>
-
-        <form method="post" action="/predict/ranking_voc_x_obps">
-
-            <label>VOC</label><br>
-            <input type="text" id="vocFilterRanking" placeholder="Buscar VOC..." onkeyup="filterSelect('vocFilterRanking','voc_id_ranking')">
-            <br>
-
-            <select name="voc_id" id="voc_id_ranking" required>
-                {% for voc in vocs %}
-                    <option value="{{ voc.id }}">{{ voc.name }}</option>
-                {% endfor %}
-            </select><br><br>
-
-            <label>Top-K resultados</label><br>
-            <input type="number" name="top_k" value="20" min="1" max="500"><br><br>
-
-            <label>Modelo</label><br>
-            <select name="model_name">
-                {% for model in models %}
-                    <option value="{{ model.name }}">
-                        {{ model.name | upper }} ({{ model.version }})
-                    </option>
-                {% endfor %}
-            </select><br><br>
-
-            <button type="submit">Generar ranking OBPs</button>
-        </form>
-        
-        {% if error %}
-        <hr>
-        <p style="color: red;">Error: {{ error }}</p>
-        {% endif %}
-
-        {% if ranking_voc %}
-            <hr>
-            <h4>Resultados</h4>
-            <table border="1" cellpadding="5">
-              <thead>
-                <tr>
-                    <th>Proteina</th>
-                    <th>Affinity (log10)</th>
-                    <th>Affinity Ki (nM)</th>
-                    <th>Affinity Ki (uM)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for row in ranking_voc %}
-                <tr>
-                    <td>{{ row.obp_name }}</td>
-                    <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
-                    <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
-                    <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-
-            <br>
-            
-            <a href="/predict/ranking/export?ranking_id={{ ranking_id }}" class="btn btn-success mt-2">
-              Exportar Excel
-            </a>
-
-        {% endif %}
-    </div>
-
-    <!-- TAB 3: NUEVA PROTEÍNA -->
-    <!-- <div id="new_protein" class="tab-content"> -->
-    <div id="ranking_new_protein" class="tab-content {% if active_tab == 'ranking_new_protein' %}active{% endif %}">
-      <h3>Ranking proteína nueva × todos los VOCs</h3>
-      <form method="post" action="/predict/ranking_new_protein">
-
-          <label>Nombre proteína</label><br>
-          <input class="input-new-obp"
-                 type="text"
-                 name="protein_name"
-                 required
-                 placeholder="Ej: LbotPBP1"><br><br>
-
-          <label>Secuencia aminoacídica</label><br>
-          <textarea class="textarea-new-obp" 
-                    name="sequence"
-                    rows="4"
-                    required
-                    placeholder="Ingrese secuencia aminoacídica completa"></textarea><br><br>
-
-          <label>Top K</label><br>
-          <input type="number"
-                 name="top_k"
-                 value="20"
-                 min="10"
-                 max="500"><br><br><br>
-
-          <button type="submit">Generar ranking</button>
-      </form>
-
-      
-      {% if error %}
+    
+    {% if error %}
       <hr>
       <p style="color: red;">Error: {{ error }}</p>
-      {% endif %}
+    {% endif %}
 
-      {% if ranking_results_voc and active_tab == "ranking_new_protein" %}
+    {% if ranking_obp %}
+      <hr>
+      <h4>Resultados</h4>
+      <table border="1" cellpadding="5">
+        <thead>
+          <tr>
+              <th>VOC</th>
+              <th>Affinity (log10)</th>
+              <th>Affinity Ki (nM)</th>
+              <th>Affinity Ki (uM)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ranking_obp %}
+            <tr>
+              <td>{{ row.voc_name }}</td>
+              <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+              <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+              <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
 
-          <h4>Resultados</h4>
+      <br>
 
-          <table border="1" cellpadding="5">
-              <thead>
-                  <tr>
-                      <th>Proteína</th>
-                      <th>VOC</th>
-                      <th>Affinity (log)</th>
-                      <th>Affinity Ki (nM)</th>
-                      <th>Affinity Ki (uM)</th>
-                  </tr>
-              </thead>
-              <tbody>
-                  {% for row in ranking_results_voc %}
-                  <tr>
-                      <td>{{ row.Protein }}</td>
-                      <td>{{ row.VOC }}</td>
-                      <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
-                      <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
-                      <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
-                  </tr>
-                  {% endfor %}
-              </tbody>
-          </table>
+      <a href="/predict/ranking/export?ranking_id={{ ranking_id }}" class="btn btn-success mt-2">
+        Exportar Excel
+      </a>
 
-          <br>
+    {% endif %}
+  </div>
 
-          <!-- <a href="/predict/ranking_new_protein/export"> -->
-          <a href="/predict/ranking_new_protein/export?ranking_id={{ ranking_id }}"
-            class="btn btn-success mt-2">
-              <button type="button">Exportar a Excel</button>
-          </a>
 
-      {% endif %}
+  <!-- TAB 3: RANKING VOC x OBPs -->
+  <!-- <div id="ranking" class="tab-content"> -->
+  <div id="ranking_voc_x_obps" class="tab-content {% if active_tab == 'ranking_voc_x_obps' %}active{% endif %}">
+    <h3>Ranking de Proteinas para un VOC</h3>
+
+    <form method="post" action="/predict/ranking_voc_x_obps" onsubmit="startLoadingRankVoc()">
+
+      <label>VOC</label><br>
+      <input type="text" id="vocFilterRanking" placeholder="Buscar VOC..." onkeyup="filterSelect('vocFilterRanking','voc_id_ranking')">
+      <br>
+
+      <select name="voc_id" id="voc_id_ranking" required>
+        {% for voc in vocs %}
+          <option value="{{ voc.id }}">{{ voc.name }}</option>
+        {% endfor %}
+      </select><br><br>
+
+      <label>Top-K resultados</label><br>
+      <input type="number" name="top_k" value="20" min="1" max="500"><br><br>
+
+      <label>Modelo</label><br>
+      <select name="model_name">
+        {% for model in models %}
+          <option value="{{ model.name }}">
+              {{ model.name | upper }} ({{ model.version }})
+          </option>
+        {% endfor %}
+      </select><br><br>
+
+      <button type="submit">Generar ranking OBPs</button>
+    </form>
+
+    <div id="loading-box-rv" style="display:none;">
+      <p id="loading-text-rv">Iniciando proceso...</p>
+      <div class="progress">
+        <div id="progress-bar-rv"></div>
+      </div>
     </div>
-
-    <!-- TAB 3: NUEVA PROTEÍNA -->
-    <!-- <div id="new_protein" class="tab-content"> -->
-    <div id="ranking_new_voc" class="tab-content {% if active_tab == 'ranking_new_voc' %}active{% endif %}">
-      <h3>Ranking VOC Nuevo × todas las Proteinas</h3>
-      <form method="post" action="/predict/ranking_new_voc">
-
-          <label>Nombre VOC</label><br>
-          <input class="input-new-voc"
-                 type="text"
-                 name="voc_name"
-                 required
-                 placeholder="Ej: (+)-(7R, 8S)-epoxy-2-methyloctadecane"><br><br>
-
-          <label>Cadena SMILE</label><br>
-          <textarea class="textarea-new-voc"
-                    name="smile"
-                    rows="4"
-                    required
-                    placeholder="Ingrese cadena SMILE completa"></textarea><br><br>
-
-          <label>Top K</label>
-          <input type="number"
-                 name="top_k"
-                 value="20"
-                 min="10"
-                 max="500"><br><br><br>
-
-          <button type="submit">Generar ranking</button>
-      </form>
-
       
-      {% if error %}
+    {% if error %}
       <hr>
       <p style="color: red;">Error: {{ error }}</p>
-      {% endif %}
+    {% endif %}
 
-      {% if ranking_results_obp and active_tab == "ranking_new_voc" %}
+    {% if ranking_voc %}
+      <hr>
+      <h4>Resultados</h4>
+      <table border="1" cellpadding="5">
+        <thead>
+          <tr>
+              <th>Proteina</th>
+              <th>Affinity (log10)</th>
+              <th>Affinity Ki (nM)</th>
+              <th>Affinity Ki (uM)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ranking_voc %}
+            <tr>
+              <td>{{ row.obp_name }}</td>
+              <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+              <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+              <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
 
-          <h4>Resultados</h4>
+      <br>
+      
+      <a href="/predict/ranking/export?ranking_id={{ ranking_id }}" class="btn btn-success mt-2">
+        Exportar Excel
+      </a>
 
-          <table border="1" cellpadding="5">
-              <thead>
-                  <tr>
-                      <th>VOC</th>
-                      <th>Proteína</th>
-                      <th>Affinity (log)</th>
-                      <th>Affinity Ki (nM)</th>
-                      <th>Affinity Ki (uM)</th>
-                  </tr>
-              </thead>
-              <tbody>
-                  {% for row in ranking_results_obp %}
-                  <tr>
-                      <td>{{ row.VOC }}</td>
-                      <td>{{ row.Protein }}</td>
-                      <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
-                      <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
-                      <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
-                  </tr>
-                  {% endfor %}
-              </tbody>
-          </table>
+    {% endif %}
+  </div>
 
-          <br>
+  <!-- TAB 3: NUEVA PROTEÍNA -->
+  <!-- <div id="new_protein" class="tab-content"> -->
+  <div id="ranking_new_protein" class="tab-content {% if active_tab == 'ranking_new_protein' %}active{% endif %}">
+    <h3>Ranking proteína nueva × todos los VOCs</h3>
+    <form method="post" action="/predict/ranking_new_protein" onsubmit="startLoadingNewOBP()">
 
-          <!-- <a href="/predict/ranking_new_voc/export"> -->
-          <a href="/predict/ranking_new_voc/export?ranking_id={{ ranking_id }}"
-            class="btn btn-success mt-2">
-              <button type="button">Exportar a Excel</button>
-          </a>
+      <label>Nombre proteína</label><br>
+      <input class="input-new-obp"
+             type="text"
+             name="protein_name"
+             required
+             placeholder="Ej: LbotPBP1"><br><br>
 
-      {% endif %}
+      <label>Secuencia aminoacídica</label><br>
+      <textarea class="textarea-new-obp" 
+                name="sequence"
+                rows="4"
+                required
+                placeholder="Ingrese secuencia aminoacídica completa"></textarea><br><br>
+
+      <label>Top K</label><br>
+      <input type="number"
+             name="top_k"
+             value="20"
+             min="10"
+             max="500"><br><br><br>
+
+      <button type="submit">Generar ranking</button>
+    </form>
+
+    <div id="loading-box-no" style="display:none;">
+      <p id="loading-text-no">Iniciando proceso...</p>
+      <div class="progress">
+        <div id="progress-bar-no"></div>
+      </div>
     </div>
+
+    
+    {% if error %}
+      <hr>
+      <p style="color: red;">Error: {{ error }}</p>
+    {% endif %}
+
+    {% if ranking_results_voc and active_tab == "ranking_new_protein" %}
+
+      <h4>Resultados</h4>
+
+      <table border="1" cellpadding="5">
+        <thead>
+          <tr>
+            <th>Proteína</th>
+            <th>VOC</th>
+            <th>Affinity (log)</th>
+            <th>Affinity Ki (nM)</th>
+            <th>Affinity Ki (uM)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ranking_results_voc %}
+            <tr>
+              <td>{{ row.Protein }}</td>
+              <td>{{ row.VOC }}</td>
+              <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+              <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+              <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <br>
+
+      <!-- <a href="/predict/ranking_new_protein/export"> -->
+      <a href="/predict/ranking_new_protein/export?ranking_id={{ ranking_id }}"
+        class="btn btn-success mt-2">
+          <button type="button">Exportar a Excel</button>
+      </a>
+
+    {% endif %}
+  </div>
+
+  <!-- TAB 3: NUEVA PROTEÍNA -->
+  <!-- <div id="new_protein" class="tab-content"> -->
+  <div id="ranking_new_voc" class="tab-content {% if active_tab == 'ranking_new_voc' %}active{% endif %}">
+    <h3>Ranking VOC Nuevo × todas las Proteinas</h3>
+    <form method="post" action="/predict/ranking_new_voc" onsubmit="startLoadingNewVoc()">
+
+      <label>Nombre VOC</label><br>
+      <input class="input-new-voc"
+             type="text"
+             name="voc_name"
+             required
+             placeholder="Ej: (+)-(7R, 8S)-epoxy-2-methyloctadecane"><br><br>
+
+      <label>Cadena SMILE</label><br>
+      <textarea class="textarea-new-voc"
+                name="smile"
+                rows="4"
+                required
+                placeholder="Ingrese cadena SMILE completa"></textarea><br><br>
+
+      <label>Top K</label>
+      <input type="number"
+             name="top_k"
+             value="20"
+             min="10"
+             max="500"><br><br><br>
+
+      <button type="submit">Generar ranking</button>
+    </form>
+
+    <div id="loading-box-nv" style="display:none;">
+      <p id="loading-text-nv">Iniciando proceso...</p>
+      <div class="progress">
+        <div id="progress-bar-nv"></div>
+      </div>
+    </div>
+
+    
+    {% if error %}
+      <hr>
+      <p style="color: red;">Error: {{ error }}</p>
+    {% endif %}
+
+    {% if ranking_results_obp and active_tab == "ranking_new_voc" %}
+
+      <h4>Resultados</h4>
+
+      <table border="1" cellpadding="5">
+        <thead>
+          <tr>
+            <th>VOC</th>
+            <th>Proteína</th>
+            <th>Affinity (log)</th>
+            <th>Affinity Ki (nM)</th>
+            <th>Affinity Ki (uM)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ranking_results_obp %}
+            <tr>
+              <td>{{ row.VOC }}</td>
+              <td>{{ row.Protein }}</td>
+              <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
+              <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
+              <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <br>
+
+      <!-- <a href="/predict/ranking_new_voc/export"> -->
+      <a href="/predict/ranking_new_voc/export?ranking_id={{ ranking_id }}"
+        class="btn btn-success mt-2">
+          <button type="button">Exportar a Excel</button>
+      </a>
+
+    {% endif %}
+  </div>
 </div>
 
 <script>
@@ -434,6 +509,145 @@ function filterSelect(inputId, selectId) {
         const text = options[i].text.toLowerCase();
         options[i].style.display = text.includes(filter) ? "" : "none";
     }
+}
+
+function startLoadingSingle() {
+  const box = document.getElementById("loading-box-s");
+  const text = document.getElementById("loading-text-s");
+  const bar = document.getElementById("progress-bar-s");
+
+  box.style.display = "block";
+
+  const steps = [
+    { msg: "Cargando descriptores...", pct: 20 },
+    { msg: "Preparando dataset...", pct: 40 },
+    { msg: "Normalizando variables...", pct: 60 },
+    { msg: "Ejecutando modelo...", pct: 80 },
+    { msg: "Generando resultados...", pct: 95 }
+  ];
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(interval);
+      return;
+    }
+    text.innerText = steps[i].msg;
+    bar.style.width = steps[i].pct + "%";
+    i++;
+  }, 800);
+}
+
+function startLoadingRankObp() {
+  const box = document.getElementById("loading-box-ro");
+  const text = document.getElementById("loading-text-ro");
+  const bar = document.getElementById("progress-bar-ro");
+
+  box.style.display = "block";
+
+  const steps = [
+    { msg: "Cargando descriptores...", pct: 20 },
+    { msg: "Preparando dataset...", pct: 40 },
+    { msg: "Normalizando variables...", pct: 60 },
+    { msg: "Ejecutando modelo...", pct: 80 },
+    { msg: "Generando resultados...", pct: 95 }
+  ];
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(interval);
+      return;
+    }
+    text.innerText = steps[i].msg;
+    bar.style.width = steps[i].pct + "%";
+    i++;
+  }, 800);
+}
+
+
+function startLoadingRankVoc() {
+  const box = document.getElementById("loading-box-rv");
+  const text = document.getElementById("loading-text-rv");
+  const bar = document.getElementById("progress-bar-rv");
+
+  box.style.display = "block";
+
+  const steps = [
+    { msg: "Cargando descriptores...", pct: 20 },
+    { msg: "Preparando dataset...", pct: 40 },
+    { msg: "Normalizando variables...", pct: 60 },
+    { msg: "Ejecutando modelo...", pct: 80 },
+    { msg: "Generando resultados...", pct: 95 }
+  ];
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(interval);
+      return;
+    }
+    text.innerText = steps[i].msg;
+    bar.style.width = steps[i].pct + "%";
+    i++;
+  }, 800);
+}
+
+
+function startLoadingNewOBP() {
+  const box = document.getElementById("loading-box-no");
+  const text = document.getElementById("loading-text-no");
+  const bar = document.getElementById("progress-bar-no");
+
+  box.style.display = "block";
+
+  const steps = [
+    { msg: "Cargando descriptores...", pct: 20 },
+    { msg: "Preparando dataset...", pct: 40 },
+    { msg: "Normalizando variables...", pct: 60 },
+    { msg: "Ejecutando modelo...", pct: 80 },
+    { msg: "Generando resultados...", pct: 95 }
+  ];
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(interval);
+      return;
+    }
+    text.innerText = steps[i].msg;
+    bar.style.width = steps[i].pct + "%";
+    i++;
+  }, 800);
+}
+
+
+
+function startLoadingNewVoc() {
+  const box = document.getElementById("loading-box-nv");
+  const text = document.getElementById("loading-text-nv");
+  const bar = document.getElementById("progress-bar-nv");
+
+  box.style.display = "block";
+
+  const steps = [
+    { msg: "Cargando descriptores...", pct: 20 },
+    { msg: "Preparando dataset...", pct: 40 },
+    { msg: "Normalizando variables...", pct: 60 },
+    { msg: "Ejecutando modelo...", pct: 80 },
+    { msg: "Generando resultados...", pct: 95 }
+  ];
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(interval);
+      return;
+    }
+    text.innerText = steps[i].msg;
+    bar.style.width = steps[i].pct + "%";
+    i++;
+  }, 800);
 }
 </script>
 

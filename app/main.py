@@ -2,7 +2,8 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
-from app.routers import home, dataset, models, train, predict, new_protein
+# from app.routers import home, dataset, models, train, predict, new_protein
+from app.routers import home, dataset, models, train, predict, tasks
 from app.core.config import config
 
 app = FastAPI(
@@ -23,4 +24,5 @@ app.include_router(dataset.router, prefix="/dataset")
 app.include_router(models.router, prefix="/models")
 app.include_router(train.router, prefix="/train")
 app.include_router(predict.router, prefix="/predict")
+app.include_router(tasks.router, prefix="/tasks")
 # app.include_router(new_protein.router, prefix="/new-protein")

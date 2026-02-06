@@ -44,6 +44,21 @@
 .columna {
   flex: 1; /* ambas ocupan el mismo ancho */
 }
+.bar {
+  /* width: 100%; */
+  width: 650px;
+  background: #ddd;
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#progress {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
+}
 </style>
 
 <div class="tab-container">
@@ -89,10 +104,49 @@
             <button type="submit">Comparar</button>
           </form>
 
+          {% if loading %}
+            <div id="loader">
+              <p id="msg">Iniciando…</p>
+              <div class="bar"><div id="progress"></div></div>
+            </div>
+            <script>
+            const taskId = "{{ task_id }}";
+
+            const i = setInterval(() => {
+              fetch(`/tasks/${taskId}`)
+                .then(r => r.json())
+                .then(t => {
+                  document.getElementById("msg").innerText = t.message;
+                  document.getElementById("progress").style.width = t.progress + "%";
+
+                  if (t.status === "done") {
+                    clearInterval(i);
+                    window.location.href = `/models/compare/result/${taskId}`;
+                  }
+
+                  if (data.status === "failed") {
+                    clearInterval(polling);
+                    alert(data.error);
+                  }
+
+                  if (t.status === "error") {
+                    clearInterval(i);
+                    alert(t.message);
+                  }
+                  
+                })
+                .catch(err => {
+                  clearInterval(polling);
+                  console.error(err);
+                });
+            }, 1000);
+            </script>
+          {% endif %}
+
 
           {% if error %}
-          <hr>
-          <p style="color: red;">Error: {{ error }}</p>
+            <hr>
+            <p style="color: red;">Error: {{ error }}</p>
           {% endif %}
     
           
