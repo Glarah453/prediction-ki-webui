@@ -25,7 +25,9 @@ VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
 PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
 TRAIN_EXCEL = "original_data/dataset_original_44_normalized.xlsx"
 SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed.xlsx"
+# SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed2.xlsx"
 VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered.xlsx"
+# VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered2.xlsx"
 
 # ==============================
 # LOAD TRAINING PAIRS
@@ -71,8 +73,9 @@ def get_or_create_protein(db: Session, name: str, sequence: str, source_pdb: str
 def load_vocs(db: Session):
     df = pd.read_excel(VOC_EXCEL)
 
-    base_cols = ["Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+    base_cols = ["Unnamed: 0","Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
     count = 0
     for _, row in df.iterrows():
@@ -93,7 +96,9 @@ def load_vocs(db: Session):
         if exists:
             continue
 
-        features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].fillna(0).to_dict()
+        features = row[descriptor_cols].to_dict()
 
         record = VOCFeatures(
             voc_id=voc.id,
@@ -115,6 +120,7 @@ def load_proteins(db: Session):
 
     base_cols = ["Binding Protein Name", "AA Sequence W/O signal peptide", "protein_pdb", "protein_pdbqt"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
     count = 0
     for _, row in df.iterrows():
@@ -137,7 +143,9 @@ def load_proteins(db: Session):
         if exists:
             continue
 
-        features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].fillna(0).to_dict()
+        features = row[descriptor_cols].to_dict()
 
         record = ProteinFeatures(
             protein_id=protein.id,
@@ -156,6 +164,7 @@ def load_vocs_features_mordred(db: Session):
 
     base_cols = ["Compound name"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
     count = 0
     for _, row in df.iterrows():
@@ -170,7 +179,9 @@ def load_vocs_features_mordred(db: Session):
         if exists:
             continue
 
-        features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].fillna(0).to_dict()
+        features = row[descriptor_cols].to_dict()
 
         record = VOCFeaturesMordred(
             voc_id=voc.id,
@@ -229,6 +240,7 @@ def load_smina_training_pairs(db: Session):
 
     base_cols = ["Compound name", "protein_name", "affinity"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
     
     count = 0
     for _, row in df.iterrows():
@@ -249,7 +261,8 @@ def load_smina_training_pairs(db: Session):
         if exists:
             continue
 
-        features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].dropna().to_dict()
+        features = row[descriptor_cols].to_dict()
 
         pair = SminaTrainingPair(
             voc_id=voc.id,

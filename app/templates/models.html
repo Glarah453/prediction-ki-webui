@@ -124,14 +124,14 @@
                     window.location.href = `/models/compare/result/${taskId}`;
                   }
 
-                  if (data.status === "failed") {
-                    clearInterval(polling);
-                    alert(data.error);
+                  if (t.status === "failed") {
+                    clearInterval(i);
+                    // alert(t.error);
                   }
 
                   if (t.status === "error") {
                     clearInterval(i);
-                    alert(t.message);
+                    // alert(t.message);
                   }
                   
                 })
@@ -156,28 +156,38 @@
           <div class="contenedor">
             <hr> 
             <div class="columna">
-              <h4>Datos de Entrenamiento Modelo 1</h4>
+        <h4>Datos de Entrenamiento Modelo 1 {{model_1}}</h4>
               <p><b>Modelo:</b> {{ configs[model_1].model }}</p>
               <p><b>Data size:</b> {{ configs[model_1].n_data }}</p>
               <p><b>Feature size:</b> {{ configs[model_1].n_features }}</p>
               <p><b>Target Transform:</b> {{ configs[model_1].target_transform }}</p>
+              <p><b>N° Trials:</b> {{ configs[model_1].n_trials }}</p>
               <p><b>Scaler:</b> {{ configs[model_1].scaler }}</p>
+              <p><b>Metrica:</b> {{ configs[model_1].metric }}</p>
               <p><b>Random State:</b> {{ configs[model_1].random_state }}</p>
+              <p><b>Cross Validate:</b> {{ configs[model_1].cv }}</p>
+              <p><b>N° Folds:</b> {{ configs[model_1].cv_folds }}</p>
               <p><b>Train size:</b> {{ configs[model_1].train_size }}</p>
               <p><b>Test size:</b> {{ configs[model_1].test_size }}</p>
+              <p><b>Save at:</b> {{ configs[model_1].saved_at }}</p>
 
             </div>  
             <div class="columna">
               <!-- <hr> -->
-              <h4>Datos de Entrenamiento Modelo 2</h4>
+        <h4>Datos de Entrenamiento Modelo 2 {{model_2}}</h4>
               <p><b>Modelo:</b> {{ configs[model_2].model }}</p>
               <p><b>Data size:</b> {{ configs[model_2].n_data }}</p>
               <p><b>Feature size:</b> {{ configs[model_2].n_features }}</p>
               <p><b>Target Transform:</b> {{ configs[model_2].target_transform }}</p>
+              <p><b>N° Trials:</b> {{ configs[model_2].n_trials }}</p>
               <p><b>Scaler:</b> {{ configs[model_2].scaler }}</p>
+              <p><b>Metrica:</b> {{ configs[model_2].metric }}</p>
               <p><b>Random State:</b> {{ configs[model_2].random_state }}</p>
+              <p><b>Cross Validate:</b> {{ configs[model_2].cv }}</p>
+              <p><b>N° Folds:</b> {{ configs[model_2].cv_folds }}</p>
               <p><b>Train size:</b> {{ configs[model_2].train_size }}</p>
               <p><b>Test size:</b> {{ configs[model_2].test_size }}</p>
+              <p><b>Save at:</b> {{ configs[model_2].saved_at }}</p>
             </div>      
           </div>
           <hr> 

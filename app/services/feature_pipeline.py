@@ -107,8 +107,7 @@ def ingest_dataset(
                 protein = Protein(
                     name=row.protein_name,
                     sequence=sequence,
-                    npn=row.npn,
-                    kd=row.kd,
+                    
                 )
                 db.add(protein)
                 db.flush()
@@ -135,6 +134,9 @@ def ingest_dataset(
                     TrainingPair(
                         voc_id=voc.id,
                         protein_id=protein.id,
+                        npn=row.npn,
+                        kd=row.kd,
+                        ic50=row.ic50,
                         affinity=row.affinity
                     )
                 )

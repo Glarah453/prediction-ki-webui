@@ -3,18 +3,28 @@ from xgboost import XGBRegressor
 from app.ml.models.base_model import BaseRegressionModel
 
 
-class XGBKiModel(BaseRegressionModel):
-
-    def __init__(self, version="v1", **params):
+class XGBModel(BaseRegressionModel):
+    def __init__(self, version="v1", seed: int = 42):
         super().__init__("xgb", version)
-        self.params = params
+        self.seed = seed
+        self.model = None
 
-    def build_model(self):
-        self.model = XGBRegressor(
-            n_estimators=self.params.get("n_estimators", 500),
-            max_depth=self.params.get("max_depth", 6),
-            learning_rate=self.params.get("learning_rate", 0.05),
-            subsample=self.params.get("subsample", 0.8),
-            colsample_bytree=self.params.get("colsample_bytree", 0.8),
-            random_state=42
-        )
+    def build_model(self, **params):
+        params = dict(params)  # copy
+        # convertir ints seguros si vienen como floats de hyperopt
+        if "n_estimators" in params:
+            params["n_estimators"] = int(params["n_estimators"])
+        if "max_depth" in params:
+            params["max_depth"] = int(params["max_depth"])
+        if "min_child_weight" in params:
+            params["min_child_weight"] = int(params["min_child_weight"])
+
+        params.setdefault("booster", "gbtree")
+        params.setdefault("objective", "reg:squarederror")
+        params.setdefault("eval_metric", "rmse")
+        params.setdefault("tree_method", "hist")
+        params.setdefault("random_state", self.seed)
+        params.setdefault("n_jobs", -1)
+
+        self.model = XGBRegressor(**params)
+        return self.model

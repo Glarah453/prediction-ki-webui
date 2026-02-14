@@ -2,7 +2,7 @@
 # app/ml/evaluation/evaluate_model.py
 
 from app.ml.preprocessing.preprocess import preprocess_dataset
-from sklearn.model_selection import train_test_split
+# from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import pandas as pd
 
@@ -21,7 +21,7 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame):
     X_train_scaled, X_test_scaled, y_train_trans, y_test_trans = preprocess_dataset(
         df=dataset,
         scaler=scaler,
-        n_data=feature_config["n_data"],
+        # n_data=feature_config["n_data"],
         expected_features=feature_config["features"],
         random_state=feature_config["random_state"]
         # scaler=model_bundle["scaler"],

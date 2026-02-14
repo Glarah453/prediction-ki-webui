@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 import joblib
+import re
+import os
 
 
 class ModelRegistry:
@@ -15,61 +17,54 @@ class ModelRegistry:
         if not self.metadata_path.exists():
             raise FileNotFoundError(f"No existe metadata: {self.metadata_path}")
 
-        with open(self.metadata_path, "r", encoding="utf-8") as f:
-            self.metadata = json.load(f)
+        try:
+            with open(self.metadata_path, "r", encoding="utf-8") as f:
+                self.metadata = json.load(f)
+        except json.JSONDecodeError as e:
+            raise RuntimeError(
+                f"model_metadata.json inválido: {e.msg} (línea {e.lineno}, columna {e.colno})"
+            )
 
         # 👇 referencia directa (esto es clave)
         self.models = self.metadata["models"]
 
-    # def __init__(self, metadata_path="app/ml/registry/model_metadata.json"):
-    #     self.metadata_path = Path(metadata_path)
-    #     self._load_metadata()
-    #
-    # def _load_metadata(self):
-    #     if not self.metadata_path.exists():
-    #         raise FileNotFoundError(
-    #             f"Model metadata not found: {self.metadata_path}"
-    #         )
-    #
-    #     with open(self.metadata_path, "r") as f:
-    #         self.metadata = json.load(f)
 
-    # --------------------------------------------------
-    # MODELOS
-    # --------------------------------------------------
-
-    # def get_active_model_name(self) -> str:
-    #     return self.metadata["active_model"]
-
+    #     return models[model_name]
     def get_model_info(self, model_name: str) -> dict:
         models = self.metadata["models"]
-        if model_name not in models:
-            raise ValueError(f"Model '{model_name}' not registered")
-        return models[model_name]
 
-    # def list_models(self) -> dict:
-    #     return self.metadata["models"]
-    
-    def list_models(self) -> list[dict]:
-        models = []
-        # active = self.metadata["active_model"]
+        for framework, versions in models.items():
+            if model_name in versions:
+                return versions[model_name]
 
-        for name, info in self.metadata["models"].items():
-            models.append({
-                "name": name,
-                # "active": name == active,
-                **info
-            })
+        raise ValueError(f"Model '{model_name}' not registered")
 
-        return models
 
-    
+    def list_all_models(self) -> list[dict]:
+        all_models = []
+
+        for framework, versions in self.metadata["models"].items():
+            for version_name, info in versions.items():
+                all_models.append({
+                    "framework": framework,
+                    "name": version_name,
+                    **info
+                })
+
+        return all_models
+
+
+
+
+    def list_by_framework(self, framework: str) -> list[dict]:
+        models = self.metadata["models"].get(framework, {})
+
+        return [
+            {"name": version_name}
+            for version_name in models.keys()
+        ]
 
     def get(self, model_id: str):
-        # if model_id not in self.metadata:
-        #     raise ValueError(f"Modelo '{model_id}' no registrado")
-
-        # print(self.metadata)
 
         model_info = self.get_model_info(model_id)
         model_dir = Path(model_info["path"])
@@ -89,8 +84,8 @@ class ModelRegistry:
         model = joblib.load(model_path)
         scaler = joblib.load(scaler_path)
 
-        print("MODEL TYPE:", type(model))
-        print("HAS booster:", hasattr(model, "get_booster"))
+        # print("MODEL TYPE:", type(model))
+        # print("HAS booster:", hasattr(model, "get_booster"))
 
         with open(features_path, "r") as f:
             feature_config = json.load(f)
@@ -106,6 +101,94 @@ class ModelRegistry:
         with open(self.metadata_path, "w") as f:
             json.dump(self.metadata, f, indent=2)
 
+
+    def get_latest(self, framework: str):
+        versions = self.metadata["models"].get(framework, {})
+        if not versions:
+            raise ValueError(f"No models for {framework}")
+
+        latest = sorted(versions.keys())[-1]
+        return self.get(latest)
+
+    def get_latest_version_name(self, framework: str) -> str:
+        versions = self.metadata["models"].get(framework, {})
+
+        if not versions:
+            raise ValueError(f"No models for {framework}")
+
+        def extract_version_number(name):
+            match = re.search(r"_v(\d+)", name)
+            return int(match.group(1)) if match else -1
+
+        latest_name = max(
+            versions.keys(),
+            key=extract_version_number
+        )
+
+        return latest_name
+
+
+    def get_next_version_name(self, framework: str) -> str:
+        versions = self.metadata["models"].get(framework, {})
+
+        if not versions:
+            # si no existe ninguna versión aún
+            return f"{framework}_v0"
+
+        def extract_version_number(name):
+            match = re.search(r"_v(\d+)", name)
+            return int(match.group(1)) if match else -1
+
+        latest_name = max(
+            versions.keys(),
+            key=extract_version_number
+        )
+
+        latest_number = extract_version_number(latest_name)
+
+        return f"{framework}_v{latest_number + 1}"
+
+
+    def register_new_version(
+        self,
+        framework: str,
+        task: str,
+        base_artifacts_path: str = "app/ml/artifacts/models"
+    ) -> dict:
+        """
+        Crea nueva versión de modelo:
+        - Calcula next version
+        - Crea carpeta física
+        - Actualiza metadata
+        - Guarda metadata.json
+        """
+
+        # 1️⃣ Obtener siguiente versión
+        next_version = self.get_next_version_name(framework)
+
+        # 2️⃣ Crear carpeta física
+        model_dir = Path(base_artifacts_path) / framework / next_version
+        model_dir.mkdir(parents=True, exist_ok=False)
+
+        # 3️⃣ Asegurar que el framework exista en metadata
+        if framework not in self.metadata["models"]:
+            self.metadata["models"][framework] = {}
+
+        # 4️⃣ Agregar nueva entrada
+        self.metadata["models"][framework][next_version] = {
+            "framework": framework,
+            "task": task,
+            "path": str(model_dir)
+        }
+
+        # 5️⃣ Guardar metadata
+        self._save_metadata()
+
+        return {
+            "framework": framework,
+            "version": next_version,
+            "path": str(model_dir)
+        }
 
         # 🔹 modelo por defecto (primer modelo del json)
     def get_default(self):

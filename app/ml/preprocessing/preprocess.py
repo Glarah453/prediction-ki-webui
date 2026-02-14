@@ -7,6 +7,20 @@ import unicodedata
 import re
 
 
+
+def align_features(X: pd.DataFrame, expected_features) -> pd.DataFrame:
+    # expected_features = feature_config["features"]
+
+    # 1️⃣ Agregar columnas faltantes
+    for col in expected_features:
+        if col not in X.columns:
+            X[col] = 0.0   # o np.nan si luego imputas
+
+    # 2️⃣ Botar columnas extra
+    X = X[expected_features]
+
+    return X
+
 def remove_zero_columns(df: pd.DataFrame, expected_features) -> pd.DataFrame:
     # return df.loc[:, (df != 0).any(axis=0)]
     return df.reindex(columns=expected_features, fill_value=0)
@@ -56,13 +70,13 @@ def preprocess_dataset(
         df: pd.DataFrame, 
         scaler, 
         expected_features, 
-        n_data: int, 
+        # n_data: int, 
         test_size=0.2, 
         random_state=42
 ):
     
     # print("antes del normalized:", df.columns)
-    df = df.iloc[:n_data, :]
+    # df = df.iloc[:n_data, :]
     df = normalize_columns_affinity(df)
 
     # print(df)
@@ -74,6 +88,7 @@ def preprocess_dataset(
     y = df["affinity"]
 
     # Eliminar columnas con ceros totales
+    # X = align_features(X, expected_features)
     X = remove_zero_columns(X, expected_features)
     # X =  df.reindex(columns=self.expected_features, fill_value=0)
     print("\nshape de X, y:", X.shape, y.shape)
@@ -87,6 +102,7 @@ def preprocess_dataset(
     # Escalado SOLO con train
     scaler_new = StandardScaler()
     X_train_scaled = scaler_new.fit_transform(X_train)
+    # X_train_scaled = scaler.transform(X_train)
     X_test_scaled = scaler_new.transform(X_test)
 
 
@@ -110,3 +126,54 @@ def preprocess_dataset(
 
     return  X_train_scaled, X_test_scaled, y_train_trans, y_test_trans
     
+
+def preprocess_dataset_train(
+        df: pd.DataFrame, 
+        # n_data: int, 
+        test_size=0.2, 
+        random_state=42
+):
+    
+    # print("antes del normalized:", df.columns)
+    # df = df.iloc[:n_data, :]
+    df = normalize_columns_affinity(df)
+
+    # print(df)
+
+    # print("despues del normalized:", df.columns)
+
+    # X = df.drop(columns=["Unnamed: 0", "voc_id","protein_id","affinity"])
+    X = df.drop(columns=["affinity"])
+    # X = df[expected_features]
+    y = df["affinity"]
+
+    # Eliminar columnas con ceros totales
+    # X = remove_zero_columns(X, expected_features)
+    X = X.loc[:, (X != 0).any(axis=0)]
+    expected_features = X.columns.tolist()
+    # X =  df.reindex(columns=self.expected_features, fill_value=0)
+
+    # print("\nshape de X, y:", X.shape, y.shape)
+
+    # Split 80/20
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=test_size, random_state=random_state
+    )
+
+
+    # Escalado SOLO con train
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
+
+
+    # scaler_train = StandardScaler()
+    # X_train_scaled = scaler_train.fit_transform(X_train)
+    # scaler_test = StandardScaler()
+    # X_test_scaled = scaler_test.fit_transform(X_test)
+
+    # Transformación de afinidad
+    y_train_trans = transform_affinity_uM(y_train)
+    y_test_trans = transform_affinity_uM(y_test)
+
+    return  X_train_scaled, X_test_scaled, y_train_trans, y_test_trans, scaler, expected_features

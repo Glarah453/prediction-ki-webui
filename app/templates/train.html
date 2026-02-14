@@ -2,8 +2,34 @@
 {% extends "base.html" %}
 {% block content %}
 
+<style>
+.progress {
+  /* width: 100%; */
+  width: 650px;
+  background: #ddd;
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+/* .progress-bar { */
+  /* width: 100%; */
+  /* width: 650px; */
+/*   background: #ddd; */
+/*   height: 20px; */
+/*   border-radius: 10px; */
+/*   overflow: hidden; */
+/* } */
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
+}
+</style>
+
 <h2>🔬 Entrenamiento de Modelos</h2>
 
+<!-- <form method="post" action="/train/run" onsubmit="pollTask()"> -->
 <form method="post" action="/train/run">
 
   <!-- =================== -->
@@ -46,8 +72,8 @@
     <label>Métrica objetivo</label>
     <select name="scoring">
       <option value="r2">R²</option>
-      <option value="neg_rmse">RMSE</option>
-      <option value="neg_mae">MAE</option>
+      <option value="rmse">RMSE</option>
+      <option value="mae">MAE</option>
     </select>
   </fieldset>
 
@@ -58,26 +84,82 @@
   <!-- =================== -->
   <fieldset id="xgb-params">
     <legend>🔵 XGBoost – Espacio de búsqueda</legend>
+    
+    <hr>
+    <label>Cantidad de datos</label><br>
+    <input type="number" name="xgb_cant_data" value="{{count_1d_2d}}">
+    <hr>
+    <br>
 
-    <label>Max depth</label>
-    <input type="number" name="xgb_max_depth_min" value="3">
+    <label>N - Entimators</label><br>
+    <label>Minimo</label>
+    <input type="number" name="xgb_n_estimators_min" value="700">
+    <label>Maximo</label>
+    <input type="number" name="xgb_n_estimators_max" value="1500">
+    <label>Cuantización</label>
+    <input type="number" name="xgb_n_estimators_cuant" value="100">
+    <br><br>
+    
+    <label>Learning rate</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.001" name="xgb_lr_min" value="0.008">
+    <label>Maximo</label>
+    <input type="number" step="0.001" name="xgb_lr_max" value="0.03">
+    <br><br>
+    
+    <label>Max depth</label><br>
+    <label>Minimo</label>
+    <input type="number" name="xgb_max_depth_min" value="4">
+    <label>Maximo</label>
     <input type="number" name="xgb_max_depth_max" value="10">
+    <label>Cuantización</label>
+    <input type="number" name="xgb_max_depth_cuant" value="1">
+    <br><br>
 
-    <label>Learning rate</label>
-    <input type="number" step="0.01" name="xgb_lr_min" value="0.01">
-    <input type="number" step="0.01" name="xgb_lr_max" value="0.3">
+    <label>Min child weight</label><br>
+    <label>Minimo</label>
+    <input type="number" name="xgb_weight_min" value="1">
+    <label>Maximo</label>
+    <input type="number" name="xgb_weight_max" value="10">
+    <label>Cuantización</label>
+    <input type="number" name="xgb_weight_cuant" value="1">
+    <br><br>
 
-    <label>Subsample</label>
+    <label>Gamma</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.000001" name="xgb_gamma_min" value="0.00001">
+    <label>Maximo</label>
+    <input type="number" step="0.0001" name="xgb_gamma_max" value="0.001">
+    <br><br>
+
+    <label>Subsample</label><br>
+    <label>Minimo</label>
     <input type="number" step="0.05" name="xgb_subsample_min" value="0.5">
+    <label>Maximo</label>
     <input type="number" step="0.05" name="xgb_subsample_max" value="1.0">
+    <br><br>
 
-    <label>Colsample by tree</label>
+    <label>Colsample by tree</label><br>
+    <label>Minimo</label>
     <input type="number" step="0.05" name="xgb_colsample_min" value="0.5">
+    <label>Maximo</label>
     <input type="number" step="0.05" name="xgb_colsample_max" value="1.0">
+    <br><br>
+    
+    <label>Reg Alpha</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.01" name="xgb_r_alpha_min" value="0.00001">
+    <label>Maximo</label>
+    <input type="number" step="0.01" name="xgb_r_alpha_max" value="7">
+    <br><br>
+    
+    <label>Reg Lambda</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.01" name="xgb_r_lambda_min" value="0.00001">
+    <label>Maximo</label>
+    <input type="number" step="0.01" name="xgb_r_lambda_max" value="7">
+    <br><br>
 
-    <label>Gamma</label>
-    <input type="number" step="0.1" name="xgb_gamma_min" value="0">
-    <input type="number" step="0.1" name="xgb_gamma_max" value="5">
   </fieldset>
 
   <!-- =================== -->
@@ -86,21 +168,91 @@
   <fieldset id="lgbm-params" style="display:none;">
     <legend>🟢 LightGBM – Espacio de búsqueda</legend>
 
-    <label>Num leaves</label>
-    <input type="number" name="lgbm_leaves_min" value="20">
+    <hr>
+    <label>Cantidad de datos</label><br>
+    <input type="number" name="lgbm_cant_data" value="{{count_3d}}">
+    <hr>
+    <br>
+
+    <label>N - Entimators</label><br>
+    <label>Minimo</label>
+    <input type="number" name="lgbm_n_estimators_min" value="700">
+    <label>Maximo</label>
+    <input type="number" name="lgbm_n_estimators_max" value="1500">
+    <label>Cuantización</label>
+    <input type="number" name="lgbm_n_estimators_cuant" value="100">
+    <br><br>
+
+<label>Learning rate</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.001" name="lgbm_lr_min" value="0.009">
+    <label>Maximo</label>
+    <input type="number" step="0.001" name="lgbm_lr_max" value="0.03">
+    <br><br>
+
+    <label>Max depth</label><br>
+    <label>Minimo</label>
+    <input type="number" name="lgbm_depth_min" value="4">
+    <label>Maximo</label>
+    <input type="number" name="lgbm_depth_max" value="50">
+    <label>Cuantización</label>
+    <input type="number" name="lgbm_depth_cuant" value="1">
+    <br><br>
+
+    <label>Num leaves</label><br>
+    <label>Minimo</label>
+    <input type="number" name="lgbm_leaves_min" value="31">
+    <label>Maximo</label>
     <input type="number" name="lgbm_leaves_max" value="150">
+    <label>Cuantización</label>
+    <input type="number" name="lgbm_leaves_cuant" value="1">
+    <br><br>
 
-    <label>Max depth</label>
-    <input type="number" name="lgbm_depth_min" value="-1">
-    <input type="number" name="lgbm_depth_max" value="20">
+    <label>Subsample</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.05" name="lgbm_subsample_min" value="0.5">
+    <label>Maximo</label>
+    <input type="number" step="0.05" name="lgbm_subsample_max" value="1.0">
+    <br><br>
 
-    <label>Learning rate</label>
-    <input type="number" step="0.01" name="lgbm_lr_min" value="0.01">
-    <input type="number" step="0.01" name="lgbm_lr_max" value="0.3">
+    <label>Colsample by tree</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.05" name="lgbm_colsample_min" value="0.5">
+    <label>Maximo</label>
+    <input type="number" step="0.05" name="lgbm_colsample_max" value="1.0">
+    <br><br>
 
-    <label>Min child samples</label>
-    <input type="number" name="lgbm_child_min" value="5">
-    <input type="number" name="lgbm_child_max" value="50">
+    <label>Min child samples</label><br>
+    <label>Minimo</label>
+    <input type="number" name="lgbm_child_min" value="1">
+    <label>Maximo</label>
+    <input type="number" name="lgbm_child_max" value="15">
+    <label>Cuantización</label>
+    <input type="number" name="lgbm_child_cuant" value="1">
+    <br><br>
+
+    <label>Min child weight</label><br>
+    <label>Minimo</label>
+    <input type="number" name="lgbm_weight_min" value="1">
+    <label>Maximo</label>
+    <input type="number" name="lgbm_weight_max" value="20">
+    <label>Cuantización</label>
+    <input type="number" name="lgbm_weight_cuant" value="1">
+    <br><br>
+      
+    <label>Reg Alpha</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.01" name="lgbm_r_alpha_min" value="0.1">
+    <label>Maximo</label>
+    <input type="number" step="0.01" name="lgbm_r_alpha_max" value="2.0">
+    <br><br>
+    
+    <label>Reg Lambda</label><br>
+    <label>Minimo</label>
+    <input type="number" step="0.01" name="lgbm_r_lambda_min" value="0.1">
+    <label>Maximo</label>
+    <input type="number" step="0.01" name="lgbm_r_lambda_max" value="3.0">
+    <br><br>
   </fieldset>
 
   <hr>
@@ -108,6 +260,53 @@
   <button type="submit">🚀 Ejecutar entrenamiento</button>
 
 </form>
+<!-- <button type="button" onclick="cancelTask()">⛔ Cancelar</button> -->
+<button type="button" onclick="openCancelModal()">⛔ Cancelar</button>
+
+<div id="cancel-modal" style="display:none; position:fixed; top:0; left:0; 
+     width:100%; height:100%; background:rgba(0,0,0,0.5); 
+     align-items:center; justify-content:center;">
+
+  <div style="background:white; padding:20px; border-radius:10px;">
+    <p>¿Seguro que deseas cancelar el entrenamiento?</p>
+    <button onclick="confirmCancel()">Sí, cancelar</button>
+    <button onclick="closeCancelModal()">No</button>
+  </div>
+
+</div>
+
+{% if loading %}
+  <div id="loader">
+    <div class="progress mt-3">
+      <div id="progress-bar"
+           class="progress-bar"
+           role="progressbar"
+           style="width: 0%;">
+        0%
+      </div>
+    </div>
+    <p id="msg-trial"></p><p id="alert"></p><p id="end"></p>
+    <p id="time"></p>
+  </div>
+  <ul id="task-messages" class="list-group"></ul>
+{% endif %}
+
+<!-- <div class="progress mt-3"> -->
+<!--   <div id="progress-bar" -->
+<!--        class="progress-bar" -->
+<!--        role="progressbar" -->
+<!--        style="width: 0%;"> -->
+<!--     0% -->
+<!--   </div> -->
+<!-- </div> -->
+<!-- <ul id="task-messages" class="list-group"></ul> -->
+
+<!-- {% if best_params and best_value and n_trials %} -->
+<!---->
+<!--   <p><b>Mejores Parametros:</b> {{ best_params }}</p> -->
+<!--   <p><b>Mejor Valor:</b> {{ best_value }}</p> -->
+<!--   <p><b>N_trials:</b> {{ n_trials }}</p> -->
+<!-- {% endif %} -->
 
 <script>
 const xgb = document.getElementById("xgb-params");
@@ -124,6 +323,147 @@ document.querySelectorAll("input[name='model_type']").forEach(radio => {
     }
   });
 });
+
+const taskId = "{{ task_id }}";
+if (taskId) {
+  pollTask(taskId);
+  // pollTask2(taskId);
+}
+
+let pollingTimeout = null;
+let lastMessageCount = 0;
+// let isCancelled = false;
+
+async function pollTask(taskId) {
+
+    // if (isCancelled) return;
+
+    const res = await fetch(`/tasks/tasks_list/${taskId}`);
+    const data = await res.json();
+
+    const ul = document.getElementById("task-messages");
+
+    // document.getElementById("msg").innerText = data.times;
+    // if( data.times ){
+    //   const time = document.getElementById("msg");
+    //   time.textContent = data.times;
+    // }
+    // 🔥 SOLO agregar mensajes nuevos
+    if (data.messages.length > lastMessageCount) {
+        const newMessages = data.messages.slice(lastMessageCount);
+
+        newMessages.forEach(msg => {
+            const li = document.createElement("li");
+            li.className = "list-group-item";
+            li.textContent = msg.text;
+            ul.appendChild(li);
+        });
+
+        lastMessageCount = data.messages.length;
+    }
+
+    // ✅ actualizar barra
+    const bar = document.getElementById("progress-bar");
+    bar.style.width = data.progress + "%";
+    bar.innerText = data.progress + "%";
+
+    // actualizar Tiempo
+    // const time = document.getElementById("time");
+    // time.innerText = data.times.text;
+    const msg_trial = document.getElementById("msg-trial");
+    // console.log("data.time:",data.times);
+    if (msg_trial && data.message && msg_trial.innerText !== data.message) {
+    // if (data.times) {
+        msg_trial.innerText = "🔍 " + data.message;
+    }
+
+    const time = document.getElementById("time");
+
+    if (time && data.times && time.innerText !== data.times) {
+    // if (data.times) {
+        time.innerText = "⏳ " + data.times;
+    }
+
+    const alert = document.getElementById("alert");
+
+    if( alert && data.alert && alert.innerText !== data.alert ){
+        alert.innerText = data.alert;
+    }
+
+
+    const end = document.getElementById("end");
+
+    if ( end && data.end && end.innerText !== data.end ){
+        end.innerText = data.end;
+    }
+
+    // 🔴 Control de estados
+    if (data.status === "running") {
+        // pollingTimeout = setTimeout(() => pollTask(taskId), 1500);
+        pollingTimeout = setTimeout(() => pollTask(taskId), 3000);
+    }
+    else if (data.status === "done") {
+        // window.location.href = `/train/result/${taskId}`;
+        const res2 = await fetch(`/train/result/${taskId}`);
+        const data2 = await res2.json();
+      
+        const li2 = document.createElement("li");
+        li2.className = "list-group-item"; 
+        li2.textContent = data2.best_params; 
+        ul.appendChild(li2); 
+        
+        const li3 = document.createElement("li");
+        li3.className = "list-group-item"; 
+        li3.textContent = data2.best_value; 
+        ul.appendChild(li3);
+        
+        const li4 = document.createElement("li");
+        li4.className = "list-group-item"; 
+        li4.textContent = data2.n_trials; 
+        ul.appendChild(li4);
+        clearTimeout(pollingTimeout);
+        console.log("Proceso Terminado - polling detenido");
+
+    }
+    else if (data.status === "cancelled") {
+        // isCancelled = true;
+        clearTimeout(pollingTimeout);
+        console.log("Cancelado - polling detenido");
+    }
+    else if (data.status === "error") {
+        clearTimeout(pollingTimeout);
+        console.log("Error - polling detenido");
+    }
+}
+
+function openCancelModal() {
+    document.getElementById("cancel-modal").style.display = "flex";
+}
+
+function closeCancelModal() {
+    document.getElementById("cancel-modal").style.display = "none";
+}
+
+async function confirmCancel() {
+    await fetch(`/tasks/cancel/${taskId}`, { method: "POST" });
+    closeCancelModal();
+}
+
+// async function cancelTask() {
+//   const confirmCancel = confirm("¿Seguro que deseas cancelar el entrenamiento?");
+//
+//   if (!confirmCancel) {
+//       return;  // ❌ el usuario decidió no cancelar
+//   }
+//
+//   await fetch(`/tasks/cancel/${taskId}`, { method: "POST" });
+//   // Opcional: detener polling inmediatamente
+//   // if (pollingInterval) {
+//   //     clearInterval(pollingInterval);
+//   //     pollingInterval = null;
+//   // }
+// };
+
 </script>
 
 {% endblock %}

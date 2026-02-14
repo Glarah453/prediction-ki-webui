@@ -32,7 +32,7 @@ def predict_page(request: Request):
         proteins = db.query(Protein).order_by(Protein.name).all()
 
         registry = ModelRegistry()
-        models = registry.list_models()
+        models = registry.list_all_models()
 
         last_prediction = None
 
@@ -72,7 +72,7 @@ def predict_submit(
         proteins = db.query(Protein).order_by(Protein.name).all()
 
         registry = ModelRegistry()
-        models = registry.list_models()
+        models = registry.list_all_models()
 
         result = None
         error = None
@@ -182,7 +182,7 @@ def predict_ranking_obp(
     proteins = db.query(Protein).order_by(Protein.name).all()
 
     registry = ModelRegistry()
-    models = registry.list_models()
+    models = registry.list_all_models()
 
     try:
         protein = db.query(Protein).filter_by(id=protein_id).first()
@@ -313,7 +313,7 @@ def predict_ranking_voc(
     proteins = db.query(Protein).order_by(Protein.name).all()
 
     registry = ModelRegistry()
-    models = registry.list_models()
+    models = registry.list_all_models()
 
     try:
         voc = db.query(VOC).filter_by(id=voc_id).first()
@@ -478,6 +478,12 @@ def ranking_new_protein(
     db: Session = Depends(get_db)
 ):
     try:
+        registry = ModelRegistry()
+        models = registry.list_all_models()
+        print(models)
+        model_type = registry.list_by_framework("xgb")
+        print(model_type)
+        
         #predictor = model_registry.get(model_name)
         predictor = KiPredictor(db, model_name='xgb_v0')
 

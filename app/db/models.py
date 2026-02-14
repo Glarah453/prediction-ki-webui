@@ -22,8 +22,6 @@ class Protein(Base):
 
     id = Column(Integer, primary_key=True)
     name = Column(String, unique=True, index=True)
-    npn = Column(Integer, nullable=True)
-    kd = Column(Integer, nullable=True)
     sequence = Column(String, nullable=False)
     source_pdb = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
@@ -74,6 +72,9 @@ class SminaTrainingPair(Base):
     id = Column(Integer, primary_key=True)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+    npn = Column(Integer, nullable=True)
+    kd = Column(Integer, nullable=True)
+    ic50 = Column(Integer, nullable=True)
     affinity = Column(Float, nullable=False)
     feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
     features = Column(JSONB, nullable=False)
@@ -85,6 +86,9 @@ class TrainingPair(Base):
     id = Column(Integer, primary_key=True)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+    npn = Column(Integer, nullable=True)
+    kd = Column(Integer, nullable=True)
+    ic50 = Column(Integer, nullable=True)
     affinity = Column(Float, nullable=False)
 
 
