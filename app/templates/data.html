@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Busqueda de Afinidad de Proteinas o VOCs</h2>
+
+<style>
+.tab-container {
+    margin-top: 20px;
+}
+.tabs {
+    display: flex;
+    border-bottom: 2px solid #ccc;
+}
+.tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    background: #f5f5f5;
+    margin-right: 5px;
+}
+.tab.active {
+    background: #ffffff;
+    font-weight: bold;
+}
+.tab-content {
+    display: none;
+    padding: 20px;
+    border: 1px solid #ccc;
+}
+.tab-content.active {
+    display: block;
+}
+</style>
+
+
+
+<div class="tab-container">
+
+
+  {% if error %}
+  <hr>
+  <p style="color: red;">Error: {{ error }}</p>
+  {% endif %}
+
+  {% if result_obp  %}
+
+    <h4>Resultados</h4>
+    <p><b>Nombre Proteína:</b> {{ name_obp }}</p>
+    <p><b>Secuencia de aminoacidos Sin Signal Peptide:</b> {{ sequence_obp }}</p>
+    <p><b>Largo de Secuencia de aminoacidos Sin Signal Peptide:</b> {{ sequence_obp_len }}</p>
+    <div>
+        {{ pdb_view | safe }}
+    </div>
+    <br>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <!-- <th>Proteína</th> -->
+                <!-- <th>Sequence</th> -->
+                <th>VOCs</th>
+                <th>Smile</th>
+                <th>Affinity Ki (uM)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in result_obp %}
+            <tr>
+                <!-- <td>{{ row.Protein }}</td> -->
+                <!-- <td>{{ row.sequence }}</td> -->
+                <td>{{ row.VOC }}</td>
+                <td>{{ row.smile }}</td>
+                <td>{{ row.Ki_uM }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+
+
+  {% endif %}
+
+  {% if result_voc  %}
+
+    <h4>Resultados</h4>
+    <p><b>Nombre VOC:</b> {{ name_voc }}</p>
+    <p><b>Smile:</b> {{ smile_voc }}</p>
+    <p><b>Largo de Smile:</b> {{ smile_voc_len }}</p>
+    <div>
+        {{ mol2_view | safe }}
+    </div>
+    <br>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+
+                <!-- <th>VOC</th> -->
+                <!-- <th>Smile</th> -->
+                <th>Proteínas</th>
+                <th>Sequence</th>
+                <th>Affinity Ki (uM)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in result_voc %}
+            <tr>
+                <!-- <td>{{ row.VOC }}</td> -->
+                <!-- <td>{{ row.smile }}</td> -->
+                <td>{{ row.Protein }}</td>
+                <td>{{ row.sequence }}</td>
+                <td>{{ row.Ki_uM }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+
+
+  {% endif %}
+  <a href="/dataset/export?data_id={{ data_id }}"
+    class="btn btn-success mt-2">
+      <button type="button">Exportar a excel</button>
+  </a>
+
+</div>
+{% endblock %}

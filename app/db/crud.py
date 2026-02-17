@@ -1,5 +1,8 @@
+from sqlalchemy import func, literal
 from sqlalchemy.orm import Session
-from app.db.models import Protein, VOC, TrainingPair
+from app.db.database import SessionLocal
+from app.db.database import get_db
+from app.db.models import Protein, VOC, TrainingPair, SminaTrainingPair
 import pandas as pd
 
 def get_or_create_protein(db: Session, name: str, sequence: str):
@@ -41,43 +44,65 @@ def insert_pair(db: Session, protein_id: int, voc_id: int, ki: float):
 
 
 
-def proteins_ki_interactions(db: Session, protein_id: int):
+
+
+
+
+
+
+def voc_alls():
+    db: Session = SessionLocal()
+
     try:
-        protein = db.query(Protein).filter_by(id=protein_id).first()
 
-        training_rows = (
-            db.query(
-                Protein.name,
-                Protein.sequence,
-                VOC.name,
-                VOC.smile,
-                TrainingPair.affinity
-            )
-            .join(Protein)
-            .join(VOC)
-            .filter(TrainingPair.protein_id == protein_id)
-            .all()
-        )
+        vocs = db.query(VOC).order_by(VOC.name).all()
 
-        df = pd.DataFrame(
-            training_rows, 
-            columns=["Protein","sequence","VOC","smile","Ki_uM"]
-        )
-        # print(df)
-
-        # return df.to_dict(orient="records"), protein.name
-        return df, protein.name, protein.sequence
+        return vocs
 
     except Exception as e:
-        raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
-        
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
     finally:
         db.close()
 
 
+def voc_info_by_id(voc_id: int):
+    db: Session = SessionLocal()
+
+    try:
+
+        # voc = db.query(VOC).filter(VOC.name == name_voc).first()
+        voc = db.query(VOC).filter_by(id=voc_id).first()
+
+        return voc
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+
+def voc_info_by_name(name_voc: str):
+    db: Session = SessionLocal()
+
+    try:
+
+        voc = db.query(VOC).filter(VOC.name == name_voc).first()
+
+        return voc
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+
+
+
 def vocs_ki_interactions(db: Session, voc_id: int):
     try:
-        voc = db.query(VOC).filter_by(id=voc_id).first()
+        # voc = db.query(VOC).filter_by(id=voc_id).first()
+        voc = voc_info_by_id(voc_id)
 
         training_rows = (
             db.query(
@@ -100,10 +125,192 @@ def vocs_ki_interactions(db: Session, voc_id: int):
         # print(df)
 
         # return df.to_dict(orient="records"), protein.name
-        return df, voc.id, voc.name, voc.smile
+        # return df, voc.id, voc.name, voc.smile, voc.source_mol2
+        return df, voc.name, voc.smile, voc.source_mol2
 
     except Exception as e:
         raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
         
     finally:
         db.close()
+
+
+
+
+
+
+
+
+def obp_alls():
+    db: Session = SessionLocal()
+
+    try:
+
+        # vocs = db.query(VOC).order_by(VOC.name).all()
+        proteins = db.query(Protein).order_by(Protein.name).all()
+
+        return proteins
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+
+def obp_info_by_id(protein_id: int):
+    db: Session = SessionLocal()
+
+    try:
+
+        # voc = db.query(VOC).filter(VOC.name == name_voc).first()
+        protein = db.query(Protein).filter_by(id=protein_id).first()
+
+        return protein
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+
+def obp_info_by_name(name_obp: str):
+    db: Session = SessionLocal()
+
+    try:
+
+        protein = db.query(Protein).filter(Protein.name == name_obp).first()
+
+        return protein
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+
+
+
+
+
+def proteins_ki_interactions(db: Session, protein_id: int):
+    try:
+        # protein = db.query(Protein).filter_by(id=protein_id).first()
+        protein = obp_info_by_id(protein_id)
+
+        training_rows = (
+            db.query(
+                Protein.name,
+                Protein.sequence,
+                VOC.name,
+                VOC.smile,
+                TrainingPair.affinity
+            )
+            .join(Protein)
+            .join(VOC)
+            .filter(TrainingPair.protein_id == protein_id)
+            .all()
+        )
+
+        df = pd.DataFrame(
+            training_rows, 
+            columns=["Protein","sequence","VOC","smile","Ki_uM"]
+        )
+        # print(df)
+
+        # return df.to_dict(orient="records"), protein.name
+        return df, protein.name, protein.sequence, protein.source_pdb
+
+    except Exception as e:
+        raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+
+
+
+
+
+
+
+def search_items(db: Session, query: str):
+
+    # ---------- SUBQUERY PROTEIN COUNTS ----------
+
+    training_protein_sub = (
+        db.query(
+            TrainingPair.protein_id.label("protein_id"),
+            func.count(TrainingPair.id).label("training_count")
+        )
+        .group_by(TrainingPair.protein_id)
+        .subquery()
+    )
+
+    smina_protein_sub = (
+        db.query(
+            SminaTrainingPair.protein_id.label("protein_id"),
+            func.count(SminaTrainingPair.id).label("smina_count")
+        )
+        .group_by(SminaTrainingPair.protein_id)
+        .subquery()
+    )
+
+    proteins = (
+        db.query(
+            Protein.id.label("id"),
+            Protein.name.label("name"),
+            literal("protein").label("type"),
+            func.coalesce(training_protein_sub.c.training_count, 0).label("training_count"),
+            func.coalesce(smina_protein_sub.c.smina_count, 0).label("smina_count")
+        )
+        .outerjoin(training_protein_sub, Protein.id == training_protein_sub.c.protein_id)
+        .outerjoin(smina_protein_sub, Protein.id == smina_protein_sub.c.protein_id)
+        .filter(Protein.name.ilike(f"%{query}%"))
+    )
+
+    # ---------- SUBQUERY COMPOUND COUNTS ----------
+
+    training_compound_sub = (
+        db.query(
+            TrainingPair.voc_id.label("compound_id"),
+            func.count(TrainingPair.id).label("training_count")
+        )
+        .group_by(TrainingPair.voc_id)
+        .subquery()
+    )
+
+    smina_compound_sub = (
+        db.query(
+            SminaTrainingPair.voc_id.label("compound_id"),
+            func.count(SminaTrainingPair.id).label("smina_count")
+        )
+        .group_by(SminaTrainingPair.voc_id)
+        .subquery()
+    )
+
+    compounds = (
+        db.query(
+            VOC.id.label("id"),
+            VOC.name.label("name"),
+            literal("compound").label("type"),
+            func.coalesce(training_compound_sub.c.training_count, 0).label("training_count"),
+            func.coalesce(smina_compound_sub.c.smina_count, 0).label("smina_count")
+        )
+        .outerjoin(training_compound_sub, VOC.id == training_compound_sub.c.compound_id)
+        .outerjoin(smina_compound_sub, VOC.id == smina_compound_sub.c.compound_id)
+        .filter(VOC.name.ilike(f"%{query}%"))
+    )
+
+    # ---------- UNIR RESULTADOS ----------
+
+    results = proteins.union_all(compounds).limit(20).all()
+
+    return [
+        {
+            "id": r.id,
+            "name": r.name,
+            "type": r.type,
+            "training_count": r.training_count,
+            "smina_count": r.smina_count
+        }
+        for r in results
+    ]

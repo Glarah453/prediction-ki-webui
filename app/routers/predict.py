@@ -9,6 +9,7 @@ import pandas as pd
 import json
 from datetime import datetime, timedelta
 import io
+import traceback
 
 from app.db.database import get_db
 from app.db.database import SessionLocal
@@ -124,7 +125,6 @@ def predict_submit(
             # print("RESULT SENT TO TEMPLATE:", result)
 
         except Exception as e:
-            import traceback
             traceback.print_exc()
             error = str(e)
 

@@ -16,7 +16,15 @@ from app.db.database import get_db
 from app.services.excel_loader import load_excel, normalize_columns
 from app.services.feature_pipeline import ingest_dataset
 from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
-from app.db.crud import proteins_ki_interactions, vocs_ki_interactions
+from app.db.crud import (
+    voc_alls,
+    voc_info_by_name, 
+    vocs_ki_interactions, 
+    obp_alls,
+    obp_info_by_name,
+    proteins_ki_interactions, 
+)
+from app.ml.py3Dmol.view import view_voc_mol2, view_pdb
 
 
 router = APIRouter()
@@ -108,107 +116,110 @@ def upload_dataset(
         )
 
 
-@router.post("/search_data_obp", response_class=HTMLResponse)
-def search_data_obp(
-    request: Request,
-    protein_id: int = Form(...)
-):
+@router.get("/protein/{id_obp}", response_class=HTMLResponse)
+def get_data_protein(request: Request, id_obp: str):
+
     db: Session = SessionLocal()
-
     try:
-        vocs = db.query(VOC).order_by(VOC.name).all()
-        proteins = db.query(Protein).order_by(Protein.name).all()
+        # protein = db.query(Protein).order_by(Protein.name).all()
+        # real_name = name_obp.replace("_", " ")
 
-        # result = None
-        error = None
+        # print(real_name)
 
-        # if protein_id:
-        result_obp, name_obp, sequence_obp = proteins_ki_interactions(db, protein_id)
+        # protein = db.query(Protein).filter(Protein.name == real_name).first()
+
+        # print(protein.name, protein.id)
+
+        result_obp, name_obp, sequence_obp, pdb_obp = proteins_ki_interactions(db, id_obp)
+
         data_id = save_ranking(
             df=result_obp,
             title=f"data ki protein {name_obp}"
         )
 
+        estruct_2d_len = len(sequence_obp)
+
+        pdb_view = view_pdb(pdb_obp)
+
         return templates.TemplateResponse(
-            "dataset.html",
+            "data.html",
             {
                 "request": request,
-                "vocs": vocs,
-                "proteins": proteins,
                 "success": True,
                 # "result_obp": result_obp,
                 "name_obp": name_obp,
+                "sequence_obp_len": estruct_2d_len,
                 "sequence_obp": sequence_obp,
+                "pdb_view": pdb_view,
                 "result_obp": result_obp.to_dict(orient="records"),
                 # "result_voc": None,
                 # "result_voc": result_voc.to_dict(orient="records"),
                 "data_id": data_id,
-                "active_tab": "searchs_vocs_proteins"
+                # "active_tab": "searchs_vocs_proteins"
             }
         )
 
     except Exception as e:
         return templates.TemplateResponse(
-            "dataset.html",
+            "data.html",
             {
                 "request": request,
-                "vocs": vocs,
-                "proteins": proteins,
                 "error": str(e),
-                "active_tab": "searchs_vocs_proteins"
+                # "active_tab": "searchs_vocs_proteins"
             }
         )
 
-@router.post("/search_data_voc", response_class=HTMLResponse)
-def search_data_voc(
-    request: Request,
-    voc_id: int = Form(...),
-):
+
+@router.get("/compound/{id_voc}", response_class=HTMLResponse)
+def get_data_protein(request: Request, id_voc: str):
+
     db: Session = SessionLocal()
-
     try:
-        vocs = db.query(VOC).order_by(VOC.name).all()
-        proteins = db.query(Protein).order_by(Protein.name).all()
+        # protein = db.query(Protein).order_by(Protein.name).all()
+        # real_name = name_voc.replace("_", " ")
 
-        # result = None
-        error = None
+        # voc = db.query(VOC).filter(VOC.name == real_name).first()
 
-        result_voc, id_voc, name_voc, smile_voc = vocs_ki_interactions(db, voc_id)
+        result_voc, name_voc, smile_voc, mol2_voc = vocs_ki_interactions(db, id_voc)
+
         data_id = save_ranking(
             df=result_voc,
-            title=f"data ki voc {id_voc}"
+            title=f"data ki voc {name_voc}"
         )
 
+        estruct_2d_len = len(smile_voc)
+
+        mol2_view = view_voc_mol2(mol2_voc)
+
         return templates.TemplateResponse(
-            "dataset.html",
+            "data.html",
             {
                 "request": request,
-                "vocs": vocs,
-                "proteins": proteins,
                 "success": True,
+                # "result_obp": result_obp,
                 "name_voc": name_voc,
+                "smile_voc_len": estruct_2d_len,
                 "smile_voc": smile_voc,
-                "result_obp": None,
-                # "result_obp": result_obp.to_dict(orient="records"),
+                "mol2_view": mol2_view,
                 "result_voc": result_voc.to_dict(orient="records"),
+                # "result_voc": None,
+                # "result_voc": result_voc.to_dict(orient="records"),
                 "data_id": data_id,
-                "active_tab": "searchs_vocs_proteins"
+                # "active_tab": "searchs_vocs_proteins"
             }
         )
 
     except Exception as e:
         return templates.TemplateResponse(
-            "dataset.html",
+            "data.html",
             {
                 "request": request,
-                "vocs": vocs,
-                "proteins": proteins,
                 "error": str(e),
-                "active_tab": "searchs_vocs_proteins"
+                # "active_tab": "searchs_vocs_proteins"
             }
         )
 
-@router.get("/search_data/export")
+@router.get("/export")
 def export_rankings(data_id: str):
     cached = get_ranking(data_id)
 
@@ -236,4 +247,269 @@ def export_rankings(data_id: str):
         }
     )
 
+
+#
+# @router.get("/voc/{name_voc}", responsponse_class=HTMLResponse)
+# def get_data_protein(name_obp: str):
+#
+#     db: Session = SessionLocal()
+#     try:
+#         # protein = db.query(Protein).order_by(Protein.name).all()
+#
+#         voc = db.query(VOC).filter(VOC.id == voc_id).first()
+#
+#         result_obp, name_obp, sequence_obp, pdb_obp = proteins_ki_interactions(db, protein.id)
+#
+#         data_id = save_ranking(
+#             df=result_obp,
+#             title=f"data ki protein {name_obp}"
+#         )
+#
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "success": True,
+#                 # "result_obp": result_obp,
+#                 "name_obp": name_obp,
+#                 "sequence_obp": sequence_obp,
+#                 "pdb_view": pdb_view,
+#                 "result_obp": result_obp.to_dict(orient="records"),
+#                 # "result_voc": None,
+#                 # "result_voc": result_voc.to_dict(orient="records"),
+#                 "data_id": data_id,
+#                 # "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+#     except Exception as e:
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "error": str(e),
+#                 # "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+#
+#
+#
+#
+# @router.get("/voc/{name_voc}", responsponse_class=HTMLResponse)
+# def get_data_protein(name_obp: str):
+#
+#     db: Session = SessionLocal()
+#     try:
+#         # protein = db.query(Protein).order_by(Protein.name).all()
+#
+#         voc = db.query(VOC).filter(VOC.id == voc_id).first()
+#
+#         result_obp, name_obp, sequence_obp, pdb_obp = proteins_ki_interactions(db, protein.id)
+#
+#         data_id = save_ranking(
+#             df=result_obp,
+#             title=f"data ki protein {name_obp}"
+#         )
+#
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "success": True,
+#                 # "result_obp": result_obp,
+#                 "name_obp": name_obp,
+#                 "sequence_obp": sequence_obp,
+#                 "pdb_view": pdb_view,
+#                 "result_obp": result_obp.to_dict(orient="records"),
+#                 # "result_voc": None,
+#                 # "result_voc": result_voc.to_dict(orient="records"),
+#                 "data_id": data_id,
+#                 # "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+#     except Exception as e:
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "error": str(e),
+#                 # "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+#
+#
+#
+#
+# @router.get("/voc/{name_voc}", response_class=HTMLResponse)
+# def search_data_voc(
+#     request: Request,
+#     voc_id: int = Form(...),
+# ):
+#     db: Session = SessionLocal()
+#
+#     try:
+#         vocs = db.query(VOC).order_by(VOC.name).all()
+#         proteins = db.query(Protein).order_by(Protein.name).all()
+#
+#
+#         # result = None
+#         error = None
+#
+#         # result_voc, id_voc, name_voc, smile_voc = vocs_ki_interactions(db, voc_id)
+#         result_voc, id_voc, name_voc, smile_voc, mol2_voc = vocs_ki_interactions(db, voc_id)
+#         data_id = save_ranking(
+#             df=result_voc,
+#             title=f"data ki voc {id_voc}"
+#         )
+#
+#         mol2_view = view_voc_mol2(mol2_voc)
+#
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "success": True,
+#                 "name_voc": name_voc,
+#                 "smile_voc": smile_voc,
+#                 "result_obp": None,
+#                 # "result_obp": result_obp.to_dict(orient="records"),
+#                 "result_voc": result_voc.to_dict(orient="records"),
+#                 "data_id": data_id,
+#                 "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+#     except Exception as e:
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "error": str(e),
+#                 "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+#
+# @router.get("/search_data/export")
+# def export_rankings(data_id: str):
+#     cached = get_ranking(data_id)
+#
+#     if not cached:
+#         return {"error": "No hay Data para exportar"}
+#
+#     df = cached["df"]
+#     title = cached["title"]
+#
+#     output = io.BytesIO()
+#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
+#         df.to_excel(writer, sheet_name="Dataset", index=False)
+#
+#     output.seek(0)
+#
+#     filename = f"{title.replace(' ', '_')}.xlsx"
+#
+#     delete_ranking(data_id)
+#
+#     return StreamingResponse(
+#         output,
+#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#         headers={
+#             "Content-Disposition": f"attachment; filename={filename}"
+#         }
+#     )
+#
+#
+#
+# @router.post("/search_data_voc", response_class=HTMLResponse)
+# def search_data_voc(
+#     request: Request,
+#     voc_id: int = Form(...),
+# ):
+#     db: Session = SessionLocal()
+#
+#     try:
+#         vocs = db.query(VOC).order_by(VOC.name).all()
+#         proteins = db.query(Protein).order_by(Protein.name).all()
+#
+#         # result = None
+#         error = None
+#
+#         result_voc, id_voc, name_voc, smile_voc = vocs_ki_interactions(db, voc_id)
+#         data_id = save_ranking(
+#             df=result_voc,
+#             title=f"data ki voc {id_voc}"
+#         )
+#
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "success": True,
+#                 "name_voc": name_voc,
+#                 "smile_voc": smile_voc,
+#                 "result_obp": None,
+#                 # "result_obp": result_obp.to_dict(orient="records"),
+#                 "result_voc": result_voc.to_dict(orient="records"),
+#                 "data_id": data_id,
+#                 "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+#     except Exception as e:
+#         return templates.TemplateResponse(
+#             "dataset.html",
+#             {
+#                 "request": request,
+#                 "vocs": vocs,
+#                 "proteins": proteins,
+#                 "error": str(e),
+#                 "active_tab": "searchs_vocs_proteins"
+#             }
+#         )
+#
+# @router.get("/search_data/export")
+# def export_rankings(data_id: str):
+#     cached = get_ranking(data_id)
+#
+#     if not cached:
+#         return {"error": "No hay Data para exportar"}
+#
+#     df = cached["df"]
+#     title = cached["title"]
+#
+#     output = io.BytesIO()
+#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
+#         df.to_excel(writer, sheet_name="Dataset", index=False)
+#
+#     output.seek(0)
+#
+#     filename = f"{title.replace(' ', '_')}.xlsx"
+#
+#     delete_ranking(data_id)
+#
+#     return StreamingResponse(
+#         output,
+#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#         headers={
+#             "Content-Disposition": f"attachment; filename={filename}"
+#         }
+#     )
+#
 

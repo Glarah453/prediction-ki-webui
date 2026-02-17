@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Busqueda de Afinidad de Proteinas o VOCs</h2>
+
+<style>
+.tab-container {
+    margin-top: 20px;
+}
+.tabs {
+    display: flex;
+    border-bottom: 2px solid #ccc;
+}
+.tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    background: #f5f5f5;
+    margin-right: 5px;
+}
+.tab.active {
+    background: #ffffff;
+    font-weight: bold;
+}
+.tab-content {
+    display: none;
+    padding: 20px;
+    border: 1px solid #ccc;
+}
+.tab-content.active {
+    display: block;
+}
+</style>
+
+
+
+<div class="tab-container">
+
+
+    <div id="searchs_vocs_proteins" class="tab-content active">
+      <!-- <h3>Busqueda de Afinidad de Proteinas o VOCs</h3> -->
+
+        <!---->
+        <!-- <fieldset> -->
+        <!--   <legend>⚙️ Selección de Busqueda</legend> -->
+        <!---->
+        <!--   <label> -->
+        <!--     <input type="radio" name="search_type" value="obp" checked> -->
+        <!--     Proteina -->
+        <!--   </label> -->
+        <!---->
+        <!--   <label> -->
+        <!--     <input type="radio" name="search_type" value="voc"> -->
+        <!--     VOC -->
+        <!--   </label> -->
+        <!-- </fieldset> -->
+
+        <hr>
+        <input type="text" id="searchInput" placeholder="Buscar proteína o compuesto...">
+        <div id="results"></div>
+        <hr>
+
+        <!-- =================== -->
+        <!-- XGBoost -->
+        <!-- =================== -->
+        <!-- <fieldset id="obp-params"> -->
+        <!---->
+        <!--   <form action="/search/search_data_obp" method="post"> -->
+        <!--     <legend>🔵 Proteina – Espacio de búsqueda</legend> -->
+        <!---->
+        <!--     <label>Filtrado por Proteína (OBP / PBP)</label> -->
+        <!--     <input  type="text" id="proteinFilter" placeholder="Buscar proteína..." onkeyup="filterSelect('proteinFilter','protein_id')"><br> -->
+        <!---->
+        <!--     <select name="protein_id" id="protein_id" required> -->
+        <!--     {% for prot in proteins %} -->
+        <!--         <option value="{{ prot.id }}">{{ prot.name }}</option> -->
+        <!--     {% endfor %} -->
+        <!--     </select><br><br> -->
+        <!--     <button type="submit">🚀 Buscar</button> -->
+        <!--   </form> -->
+        <!---->
+        <!-- </fieldset> -->
+        <!---->
+        <!-- <!-- =================== --> -->
+        <!-- <!-- LightGBM --> -->
+        <!-- <!-- =================== --> -->
+        <!-- <fieldset id="voc-params" style="display:none;"> -->
+        <!---->
+        <!--   <form action="/search/search_data_voc" method="post"> -->
+        <!--     <legend>🟢 VOC – Espacio de búsqueda</legend> -->
+        <!---->
+        <!--     <label>Filtrado por VOC</label><br> -->
+        <!--     <input type="text" id="vocFilter" placeholder="Buscar VOC..." onkeyup="filterSelect('vocFilter','voc_id')"><br> -->
+        <!---->
+        <!--     <select name="voc_id" id="voc_id" required> -->
+        <!--         {% for voc in vocs %} -->
+        <!--             <option value="{{ voc.id }}">{{ voc.name }}</option> -->
+        <!--         {% endfor %} -->
+        <!--     </select><br><br> -->
+        <!--     <button type="submit">🚀 Buscar</button> -->
+        <!---->
+        <!--   </form> -->
+        <!---->
+        <!-- </fieldset> -->
+        <!---->
+        <!-- <hr> -->
+        <!---->
+        <!---->
+        <!-- </p> -->
+        {% if error %}
+        <hr>
+        <p style="color: red;">Error: {{ error }}</p>
+        {% endif %}
+      <!---->
+      <!--   {% if success %} -->
+      <!--     {% if result_obp  %} -->
+      <!---->
+      <!--     <h4>Resultados</h4> -->
+      <!--     <p><b>Nombre Proteína:</b> {{ name_obp }}</p> -->
+      <!--     <p><b>Secuencia de aminoacidos Sin Signal Peptide:</b> {{ sequence_obp }}</p> -->
+      <!--     <div> -->
+      <!--         {{ pdb_view | safe }} -->
+      <!--     </div> -->
+      <!--     <br> -->
+      <!--     <table border="1" cellpadding="5"> -->
+      <!--         <thead> -->
+      <!--             <tr> -->
+      <!--                 <!-- <th>Proteína</th> --> -->
+      <!--                 <!-- <th>Sequence</th> --> -->
+      <!--                 <th>VOCs</th> -->
+      <!--                 <th>Smile</th> -->
+      <!--                 <th>Affinity Ki (uM)</th> -->
+      <!--             </tr> -->
+      <!--         </thead> -->
+      <!--         <tbody> -->
+      <!--             {% for row in result_obp %} -->
+      <!--             <tr> -->
+      <!--                 <!-- <td>{{ row.Protein }}</td> --> -->
+      <!--                 <!-- <td>{{ row.sequence }}</td> --> -->
+      <!--                 <td>{{ row.VOC }}</td> -->
+      <!--                 <td>{{ row.smile }}</td> -->
+      <!--                 <td>{{ row.Ki_uM }}</td> -->
+      <!--             </tr> -->
+      <!--             {% endfor %} -->
+      <!--         </tbody> -->
+      <!--     </table> -->
+      <!---->
+      <!--     <br> -->
+      <!---->
+      <!---->
+      <!--     {% endif %} -->
+      <!--     {% if result_voc  %} -->
+      <!---->
+      <!--     <h4>Resultados</h4> -->
+      <!--     <p><b>Nombre VOC:</b> {{ name_voc }}</p> -->
+      <!--     <p><b>Smile:</b> {{ smile_voc }}</p> -->
+      <!--     <div> -->
+      <!--         {{ mol2_view | safe }} -->
+      <!--     </div> -->
+      <!--     <br> -->
+      <!--     <table border="1" cellpadding="5"> -->
+      <!--         <thead> -->
+      <!--             <tr> -->
+      <!---->
+      <!--                 <!-- <th>VOC</th> --> -->
+      <!--                 <!-- <th>Smile</th> --> -->
+      <!--                 <th>Proteínas</th> -->
+      <!--                 <th>Sequence</th> -->
+      <!--                 <th>Affinity Ki (uM)</th> -->
+      <!--             </tr> -->
+      <!--         </thead> -->
+      <!--         <tbody> -->
+      <!--             {% for row in result_voc %} -->
+      <!--             <tr> -->
+      <!--                 <!-- <td>{{ row.VOC }}</td> --> -->
+      <!--                 <!-- <td>{{ row.smile }}</td> --> -->
+      <!--                 <td>{{ row.Protein }}</td> -->
+      <!--                 <td>{{ row.sequence }}</td> -->
+      <!--                 <td>{{ row.Ki_uM }}</td> -->
+      <!--             </tr> -->
+      <!--             {% endfor %} -->
+      <!--         </tbody> -->
+      <!--     </table> -->
+      <!---->
+      <!--     <br> -->
+      <!---->
+      <!---->
+      <!--     {% endif %} -->
+      <!--     <a href="/search/search_data/export?data_id={{ data_id }}" -->
+      <!--       class="btn btn-success mt-2"> -->
+      <!--         <button type="button">Exportar a excel</button> -->
+      <!--     </a> -->
+      <!---->
+      <!--   {% endif %} -->
+      <!-- </div> -->
+
+      <!-- <div id="searchs_vocs_proteins" class="tab-content {% if active_tab == 'searchs_vocs_proteins' %}active{% endif %}"> -->
+      <!--     <h3>Ingreso de Datos 3D</h3> -->
+      <!---->
+      <!---->
+      <!--     <form action="/dataset/upload_excel" method="post" enctype="multipart/form-data"> -->
+      <!--         <input type="file" name="file" accept=".xlsx,.xls" required> -->
+      <!--         <br><br> -->
+      <!--         <button type="submit">Subir Excel</button> -->
+      <!--     </form> -->
+      <!---->
+      <!--     <p> -->
+      <!--     Formato esperado con los mismos nombres en las columnas: -->
+      <!--     <ul> -->
+      <!--         <li><b>Compound name</b></li> -->
+      <!--         <li><b>protein_name</b></li> -->
+      <!--         <li><b>Smiles</b></li> -->
+      <!--         <li><b>AA Sequence W/O signal peptide</b></li> -->
+      <!--         <li><b>Affinity</b></li> -->
+      <!--     </ul> -->
+      <!--     </p> -->
+      <!--     {% if error %} -->
+      <!--     <hr> -->
+      <!--     <p style="color: red;">Error: {{ error }}</p> -->
+      <!--     {% endif %} -->
+      <!--     {% if result %} -->
+      <!--       <hr> -->
+      <!--       <h4>Resultado</h4> -->
+      <!--       <p><b>Proteína:</b> {{ result.protein_name }}</p> -->
+      <!--       <p><b>VOC:</b> {{ result.voc_name }}</p> -->
+      <!--       <p><b>Afinidad (log):</b> {{ result.affinity_log }}</p> -->
+      <!--       <p><b>Ki estimado (nM):</b> {{ result.ki_nM }}</p> -->
+      <!--     {% endif %} -->
+      <!-- </div> -->
+  </div>
+
+
+<script>
+const input = document.getElementById("searchInput");
+const resultsDiv = document.getElementById("results");
+
+let timeout = null;
+
+input.addEventListener("input", () => {
+    clearTimeout(timeout);
+
+    timeout = setTimeout(async () => {
+        const query = input.value;
+
+        if (query.length < 2) {
+            resultsDiv.innerHTML = "";
+            return;
+        }
+        console.log("Buscando:", query);
+
+        const response = await fetch(`/search/search_all?query=${query}`);
+        const data = await response.json();
+
+        console.log("Raw response:", data);
+
+        resultsDiv.innerHTML = "";
+
+        data.forEach(item => {
+            // const safeName = item.name.replace(/\s+/g, "_");
+
+            const div = document.createElement("div");
+            div.innerHTML = `
+                <!-- <strong>${item.type.toUpperCase()}</strong> - ${item.name} -->
+                <a href="/dataset/${item.type}/${item.id}">
+                  <strong>${item.type.toUpperCase()}</strong> - ${item.name}
+                </a>
+                <br>
+                Training: ${item.training_count} | 
+                Smina: ${item.smina_count}
+                <hr>
+            `;
+            resultsDiv.appendChild(div);
+        });
+
+    }, 300); // debounce 300ms
+});
+
+
+const obp = document.getElementById("obp-params");
+const voc = document.getElementById("voc-params");
+
+document.querySelectorAll("input[name='search_type']").forEach(radio => {
+  radio.addEventListener("change", () => {
+    if (radio.value === "obp") {
+      obp.style.display = "block";
+      voc.style.display = "none";
+    } else {
+      obp.style.display = "none";
+      voc.style.display = "block";
+    }
+  });
+});
+
+
+function openTab(tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+    document.querySelector(`[onclick="openTab('${tabId}')"]`).classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+}
+
+function filterSelect(inputId, selectId) {
+    const filter = document.getElementById(inputId).value.toLowerCase();
+    const select = document.getElementById(selectId);
+    const options = select.options;
+
+    for (let i = 0; i < options.length; i++) {
+        const text = options[i].text.toLowerCase();
+        options[i].style.display = text.includes(filter) ? "" : "none";
+    }
+}
+
+
+
+
+
+
+</script>
+{% endblock %}
