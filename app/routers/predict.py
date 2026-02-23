@@ -4,17 +4,35 @@ from fastapi import APIRouter, Request, Depends, Form, Response
 from fastapi.responses import HTMLResponse, StreamingResponse
 # from fastapi.responses import StreamingResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy.orm import Session
+# from sqlalchemy.orm import Session
 import pandas as pd
 import json
 from datetime import datetime, timedelta
 import io
 import traceback
 
-from app.db.database import get_db
-from app.db.database import SessionLocal
+# from app.db.database import get_db
+# from app.db.database import SessionLocal
 # from app.db.models import VOC, Protein
-from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures
+from app.db.crud import (
+    protein_exists,
+    voc_exists,
+    voc_alls,
+    voc_info_by_id,
+    voc_info_by_name, 
+    vocs_ki_interactions, 
+    obp_alls,
+    obp_info_by_id,
+    obp_info_by_name,
+    proteins_ki_interactions, 
+    get_voc_features,
+    get_mordred_features,
+    get_protein_features,
+    get_smina_features,
+    get_all_voc_features,
+    get_all_protein_features,
+)
+# from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures
 from app.ml.prediction.predictor import KiPredictor
 from app.ml.registry.model_registry import ModelRegistry
 from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
@@ -27,10 +45,13 @@ templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/", response_class=HTMLResponse)
 def predict_page(request: Request):
-    db: Session = SessionLocal()
+    # db: Session = SessionLocal()
     try:
-        vocs = db.query(VOC).order_by(VOC.name).all()
-        proteins = db.query(Protein).order_by(Protein.name).all()
+        # vocs = db.query(VOC).order_by(VOC.name).all()
+        # proteins = db.query(Protein).order_by(Protein.name).all()
+
+        vocs = voc_alls()
+        proteins = obp_alls()
 
         registry = ModelRegistry()
         models = registry.list_all_models()
@@ -56,8 +77,18 @@ def predict_page(request: Request):
                 "active_tab": "single"
             }
         )
-    finally:
-        db.close()
+    except Exception as e:
+        return templates.TemplateResponse(
+            "predict.html",
+            {
+                "request": request,
+                "error": str(e),
+                "active_tab": "single"
+            }
+        )
+
+    # finally:
+        # db.close()
 
 
 @router.post("/", response_class=HTMLResponse)
@@ -67,10 +98,13 @@ def predict_submit(
     protein_id: int = Form(...),
     model_name: str = Form(...)
 ):
-    db: Session = SessionLocal()
+    # db: Session = SessionLocal()
     try:
-        vocs = db.query(VOC).order_by(VOC.name).all()
-        proteins = db.query(Protein).order_by(Protein.name).all()
+        # vocs = db.query(VOC).order_by(VOC.name).all()
+        # proteins = db.query(Protein).order_by(Protein.name).all()
+
+        vocs = voc_alls()
+        proteins = obp_alls()
 
         registry = ModelRegistry()
         models = registry.list_all_models()
@@ -85,13 +119,16 @@ def predict_submit(
             
             # print(model_name)
             
-            voc = db.query(VOC).filter(VOC.id == voc_id).first()
-            protein = db.query(Protein).filter(Protein.id == protein_id).first()
+            # voc = db.query(VOC).filter(VOC.id == voc_id).first()
+            # protein = db.query(Protein).filter(Protein.id == protein_id).first()
 
+            voc = voc_info_by_id(voc_id)
+            protein = obp_info_by_id(protein_id)
             # print("DEBUG FORM:", voc_id, protein_id, model_name)
             
             if model_name.startswith("xgb"):
-                predictor = KiPredictor(db, model_name=model_name)
+                # predictor = KiPredictor(db, model_name=model_name)
+                predictor = KiPredictor(model_name=model_name)
                 # print("dentro del if1 : ",model_name)
                 # print(voc.name)
                 # print(protein.name)
@@ -100,12 +137,14 @@ def predict_submit(
 
             # else: 
             elif model_name.startswith("lgbm"):
-                predictor = KiPredictor(db, model_name=model_name)
+                # predictor = KiPredictor(db, model_name=model_name)
+                predictor = KiPredictor(model_name=model_name)
                 # print("dentro del if2 : ",model_name)
                 # print(voc.name)
                 # print(protein.name)
                 # print("pasoo")
-                prediction = predictor.predict_smina(voc.name, protein.name)
+                # prediction = predictor.predict_smina(voc.name, protein.name)
+                prediction = predictor.predict_smina(voc_id, protein_id)
 
             else:
                 raise ValueError(f"Modelo no soportado: {model_name}")
@@ -125,7 +164,7 @@ def predict_submit(
             # print("RESULT SENT TO TEMPLATE:", result)
 
         except Exception as e:
-            traceback.print_exc()
+            # traceback.print_exc()
             error = str(e)
 
         # return templates.TemplateResponse(
@@ -165,8 +204,21 @@ def predict_submit(
 
         return response
 
-    finally:
-        db.close()
+    except Exception as e:
+        return templates.TemplateResponse(
+            "predict.html",
+            {
+                "request": request,
+                "vocs": vocs,
+                "proteins": proteins,
+                "models": models,
+                "error": str(e),
+                "active_tab": "single"
+            }
+        )
+
+    # finally:
+    #     db.close()
 
 
 
@@ -177,26 +229,37 @@ def predict_ranking_obp(
     top_k: int = Form(20),
     model_name: str = Form(...)
 ):
-    db = SessionLocal()
-    vocs = db.query(VOC).order_by(VOC.name).all()
-    proteins = db.query(Protein).order_by(Protein.name).all()
+    # db = SessionLocal()
+
+    # vocs = db.query(VOC).order_by(VOC.name).all()
+    # proteins = db.query(Protein).order_by(Protein.name).all()
+
+    vocs = voc_alls()
+    proteins = obp_alls()
 
     registry = ModelRegistry()
     models = registry.list_all_models()
 
     try:
-        protein = db.query(Protein).filter_by(id=protein_id).first()
+        # protein = db.query(Protein).filter_by(id=protein_id).first()
+
+        protein = obp_info_by_id(protein_id)
+        
         # predictor = KiPredictor(db)
-        predictor = KiPredictor(db, model_name=model_name)
+        # predictor = KiPredictor(db, model_name=model_name)
+        predictor = KiPredictor(model_name=model_name)
 
-        protein_features = predictor._get_protein_features(protein.id)
+        # protein_features = predictor._get_protein_features(protein.id)
+        protein_features = get_protein_features(protein.id)
 
-        voc_rows = (
-            db.query(VOC.id, VOC.name, VOCFeatures.features)
-            .join(VOCFeatures)
-            .filter(VOCFeatures.feature_set == predictor.voc_feature_set)
-            .all()
-        )
+        # voc_rows = (
+        #     db.query(VOC.id, VOC.name, VOCFeatures.features)
+        #     .join(VOCFeatures)
+        #     .filter(VOCFeatures.feature_set == predictor.voc_feature_set)
+        #     .all()
+        # )
+
+        voc_rows = get_all_voc_features(predictor.voc_feature_set)
 
         rows = []
 
@@ -295,8 +358,8 @@ def predict_ranking_obp(
             }
         )
 
-    finally:
-        db.close()
+    # finally:
+    #     db.close()
 
 
 
@@ -307,27 +370,37 @@ def predict_ranking_voc(
     top_k: int = Form(20),
     model_name: str = Form(...)
 ):
-    db = SessionLocal()
+    # db = SessionLocal()
 
-    vocs = db.query(VOC).order_by(VOC.name).all()
-    proteins = db.query(Protein).order_by(Protein.name).all()
+    # vocs = db.query(VOC).order_by(VOC.name).all()
+    # proteins = db.query(Protein).order_by(Protein.name).all()
+
+    vocs = voc_alls()
+    proteins = obp_alls()
 
     registry = ModelRegistry()
     models = registry.list_all_models()
 
     try:
-        voc = db.query(VOC).filter_by(id=voc_id).first()
+        # voc = db.query(VOC).filter_by(id=voc_id).first()
+
+        voc = voc_info_by_id(voc_id)
+
         # predictor = KiPredictor(db)
-        predictor = KiPredictor(db, model_name=model_name)
+        # predictor = KiPredictor(db, model_name=model_name)
+        predictor = KiPredictor(model_name=model_name)
 
-        vocs_features = predictor._get_voc_features(voc.id)
+        # vocs_features = predictor._get_voc_features(voc.id)
+        vocs_features = get_voc_features(voc.id)
 
-        protein_rows = (
-            db.query(Protein.id, Protein.name, ProteinFeatures.features)
-            .join(ProteinFeatures)
-            .filter(ProteinFeatures.feature_set == predictor.protein_feature_set)
-            .all()
-        )
+        # protein_rows = (
+        #     db.query(Protein.id, Protein.name, ProteinFeatures.features)
+        #     .join(ProteinFeatures)
+        #     .filter(ProteinFeatures.feature_set == predictor.protein_feature_set)
+        #     .all()
+        # )
+
+        protein_rows = get_all_protein_features(predictor.protein_feature_set)
 
         rows = []
 
@@ -435,11 +508,11 @@ def predict_ranking_voc(
             }
         )
 
-    finally:
-        db.close()
+    # finally:
+    #     db.close()
 
-@router.get("/ranking/export")
-def export_rankings(ranking_id: str):
+@router.get("/export")
+def export_results_in_excel(ranking_id: str):
     cached = get_ranking(ranking_id)
 
     if not cached:
@@ -468,6 +541,7 @@ def export_rankings(ranking_id: str):
 
 
 
+
 @router.post("/ranking_new_protein", response_class=HTMLResponse)
 def ranking_new_protein(
     request: Request,
@@ -475,7 +549,7 @@ def ranking_new_protein(
     sequence: str = Form(...),
     top_k: int = Form(20),
     # model_name: str = Form(...)
-    db: Session = Depends(get_db)
+    # db: Session = Depends(get_db)
 ):
     try:
         registry = ModelRegistry()
@@ -485,9 +559,11 @@ def ranking_new_protein(
         print(model_type)
         
         #predictor = model_registry.get(model_name)
-        predictor = KiPredictor(db, model_name='xgb_v0')
+        # predictor = KiPredictor(db, model_name='xgb_v0')
+        predictor = KiPredictor(model_name='xgb_v0')
 
-        vocs = db.query(VOC).all()
+        # vocs = db.query(VOC).all()
+        vocs = voc_alls()
 
         sequence = "".join(sequence.split())
 
@@ -559,39 +635,39 @@ def ranking_new_protein(
             }
         )
     
-    finally:
-        db.close()
+    # finally:
+    #     db.close()
 
 
 
-@router.get("/ranking_new_protein/export")
-def export_ranking_new_protein(ranking_id: str):
-    cached = get_ranking(ranking_id)
-
-    if not cached:
-        return {"error": "No hay ranking para exportar"}
-
-    df = cached["df"]
-    title = cached["title"]
-
-    output = io.BytesIO()
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        df.to_excel(writer, sheet_name="Ranking", index=False)
-
-    output.seek(0)
-
-    filename = f"{title.replace(' ', '_')}.xlsx"
-
-    # opcional: limpiar cache
-    delete_ranking(ranking_id)
-
-    return StreamingResponse(
-        output,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={
-            "Content-Disposition": f"attachment; filename={filename}"
-        }
-    )
+# @router.get("/ranking_new_protein/export")
+# def export_ranking_new_protein(ranking_id: str):
+#     cached = get_ranking(ranking_id)
+#
+#     if not cached:
+#         return {"error": "No hay ranking para exportar"}
+#
+#     df = cached["df"]
+#     title = cached["title"]
+#
+#     output = io.BytesIO()
+#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
+#         df.to_excel(writer, sheet_name="Ranking", index=False)
+#
+#     output.seek(0)
+#
+#     filename = f"{title.replace(' ', '_')}.xlsx"
+#
+#     # opcional: limpiar cache
+#     delete_ranking(ranking_id)
+#
+#     return StreamingResponse(
+#         output,
+#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#         headers={
+#             "Content-Disposition": f"attachment; filename={filename}"
+#         }
+#     )
 
     
 @router.post("/ranking_new_voc", response_class=HTMLResponse)
@@ -601,14 +677,17 @@ def ranking_new_voc(
     smile: str = Form(...),
     top_k: int = Form(20),
     # model_name: str = Form(...)
-    db: Session = Depends(get_db)
+    # db: Session = Depends(get_db)
 ):
     try:
         #predictor = model_registry.get(model_name)
-        predictor = KiPredictor(db, model_name='xgb_v0')
+        # predictor = KiPredictor(db, model_name='xgb_v0')
+        predictor = KiPredictor(model_name='xgb_v0')
 
         # vocs = db.query(VOC).all()
-        proteins = db.query(Protein).all()
+        # proteins = db.query(Protein).all()
+
+        proteins = obp_alls()
 
         smile = "".join(smile.split())
 
@@ -678,38 +757,38 @@ def ranking_new_voc(
             }
         )
     
-    finally:
-        db.close()
+    # finally:
+    #     db.close()
 
 
 
-@router.get("/ranking_new_voc/export")
-def export_ranking_new_voc(ranking_id: str):
-    cached = get_ranking(ranking_id)
-
-    if not cached:
-        return {"error": "No hay ranking para exportar"}
-
-    df = cached["df"]
-    title = cached["title"]
-
-    output = io.BytesIO()
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        df.to_excel(writer, sheet_name="Ranking", index=False)
-
-    output.seek(0)
-
-    filename = f"{title.replace(' ', '_')}.xlsx"
-
-    delete_ranking(ranking_id)
-
-    return StreamingResponse(
-        output,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={
-            "Content-Disposition": f"attachment; filename={filename}"
-        }
-    )
+# @router.get("/ranking_new_voc/export")
+# def export_ranking_new_voc(ranking_id: str):
+#     cached = get_ranking(ranking_id)
+#
+#     if not cached:
+#         return {"error": "No hay ranking para exportar"}
+#
+#     df = cached["df"]
+#     title = cached["title"]
+#
+#     output = io.BytesIO()
+#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
+#         df.to_excel(writer, sheet_name="Ranking", index=False)
+#
+#     output.seek(0)
+#
+#     filename = f"{title.replace(' ', '_')}.xlsx"
+#
+#     delete_ranking(ranking_id)
+#
+#     return StreamingResponse(
+#         output,
+#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#         headers={
+#             "Content-Disposition": f"attachment; filename={filename}"
+#         }
+#     )
 
 
 @router.get("/ranking/export/last")

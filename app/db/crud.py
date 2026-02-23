@@ -2,7 +2,15 @@ from sqlalchemy import func, literal
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
-from app.db.models import Protein, VOC, TrainingPair, SminaTrainingPair
+from app.db.models import (
+    Protein,
+    ProteinFeatures,
+    VOC,
+    VOCFeatures,
+    VOCFeaturesMordred,
+    TrainingPair,
+    SminaTrainingPair,
+)
 import pandas as pd
 
 def get_or_create_protein(db: Session, name: str, sequence: str):
@@ -98,8 +106,30 @@ def voc_info_by_name(name_voc: str):
         db.close()
 
 
+def voc_exists(voc_smile: str):
 
-def vocs_ki_interactions(db: Session, voc_id: int):
+    db: Session = SessionLocal()
+    try:
+        exists = (
+            db.query(VOC)
+            .filter_by(
+                # name=protein_name,
+                smile=voc_smile
+            )
+            .first()
+        )
+        return exists
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+        
+
+
+# def vocs_ki_interactions(db: Session, voc_id: int):
+def vocs_ki_interactions(voc_id: int):
+    db: Session = SessionLocal()
     try:
         # voc = db.query(VOC).filter_by(id=voc_id).first()
         voc = voc_info_by_id(voc_id)
@@ -135,8 +165,95 @@ def vocs_ki_interactions(db: Session, voc_id: int):
         db.close()
 
 
+def get_voc_features(voc_id: int) -> dict:
+    db: Session = SessionLocal()
+
+    try:
+        rec = (
+            db.query(VOCFeatures)
+            .filter_by(voc_id=voc_id, feature_set="padelpy_v1")
+            # .one_or_none()
+            .first()
+        )
+        if not rec:
+            raise ValueError("VOC features not found")
+        return rec.features
+    
+    except Exception as e:
+        raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
 
 
+def get_all_voc_features(voc_feature_set: str) -> dict:
+    db: Session = SessionLocal()
+
+    try:
+        voc_rows = (
+            db.query(VOC.id, VOC.name, VOCFeatures.features)
+            .join(VOCFeatures)
+            .filter(VOCFeatures.feature_set == voc_feature_set)
+            .all()
+        )
+
+        if not voc_rows:
+            raise ValueError("VOC features not found")
+        return voc_rows
+    
+    except Exception as e:
+        raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+
+
+def get_mordred_features(voc_id: int) -> dict:
+    db: Session = SessionLocal()
+
+    try:
+        rec = (
+            db.query(VOCFeaturesMordred)
+            .filter_by(voc_id=voc_id, feature_set="mordred_v1")
+            # .one_or_none()
+            .first()
+        )
+        if not rec:
+            raise ValueError("VOC features not found")
+        return rec.features
+    
+    except Exception as e:
+        raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+
+
+
+def get_smina_features(voc_id: int, protein_id: int) -> dict:
+    db: Session = SessionLocal()
+
+    try:
+        rec = (
+            db.query(SminaTrainingPair)
+            .filter_by(
+                voc_id=voc_id,
+                protein_id=protein_id,
+                feature_set="smina_v1"
+            )
+            # .one_or_none()
+            .first()
+        )
+        if not rec:
+            # raise ValueError("VOC features not found")
+            raise ValueError("No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost")
+        return rec.features
+    
+    except Exception as e:
+        raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
 
 
 
@@ -189,10 +306,29 @@ def obp_info_by_name(name_obp: str):
         db.close()
 
 
+def protein_exists(protein_name: str, protein_sequence: str):
+
+    db: Session = SessionLocal()
+    try:
+        exists = (
+            db.query(Protein)
+            .filter_by(
+                name=protein_name,
+                sequence=protein_sequence
+            )
+            .first()
+        )
+        return exists
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
 
 
-
-def proteins_ki_interactions(db: Session, protein_id: int):
+# def proteins_ki_interactions(db: Session, protein_id: int):
+def proteins_ki_interactions(protein_id: int):
+    db: Session = SessionLocal()
     try:
         # protein = db.query(Protein).filter_by(id=protein_id).first()
         protein = obp_info_by_id(protein_id)
@@ -227,9 +363,47 @@ def proteins_ki_interactions(db: Session, protein_id: int):
         db.close()
 
 
+def get_protein_features(protein_id: int) -> dict:
+    db: Session = SessionLocal()
 
+    try:
+        rec = (
+            db.query(ProteinFeatures)
+            .filter_by(
+                protein_id=protein_id,
+                feature_set="pypro3_v1"
+            )
+            .first()
+        )
+        if not rec:
+            raise ValueError("Protein features not found")
+        return rec.features
+        
+    except Exception as e:
+        raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
 
+def get_all_protein_features(protein_feature_set: str) -> dict:
+    db: Session = SessionLocal()
 
+    try:
+        protein_rows = (
+            db.query(Protein.id, Protein.name, ProteinFeatures.features)
+            .join(ProteinFeatures)
+            .filter(ProteinFeatures.feature_set == protein_feature_set)
+            .all()
+        )
+        if not protein_rows:
+            raise ValueError("Protein features not found")
+        return protein_rows
+        
+    except Exception as e:
+        raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
 
 
 def search_items(db: Session, query: str):
