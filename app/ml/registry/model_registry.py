@@ -45,11 +45,26 @@ class ModelRegistry:
 
         for framework, versions in self.metadata["models"].items():
             for version_name, info in versions.items():
+                model_info = self.get_model_info(version_name)
+                model_dir = Path(model_info["path"])
+
+                features_path = model_dir / "feature_config.json"
+                
+                with open(features_path, "r") as f:
+                    feature_config = json.load(f)
+
                 all_models.append({
                     "framework": framework,
                     "name": version_name,
+                    "metric": feature_config["metric"],
+                    "score": feature_config["score"],
+                    "n_data": feature_config["n_data"],
+                    "n_features": feature_config["n_features"],
                     **info
                 })
+
+
+        # print(all_models)
 
         return all_models
 

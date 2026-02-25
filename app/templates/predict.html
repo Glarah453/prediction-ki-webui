@@ -142,7 +142,7 @@
       <select name="model_name">
         {% for model in models %}
           <option value="{{ model.name }}">
-            {{ model.name | upper }} ({{ model.version }})
+            {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
           </option>
         {% endfor %}
       </select><br><br>
@@ -165,8 +165,8 @@
     {% if result %}
       <hr>
       <h4>Resultado</h4>
-      <p><b>Proteína:</b> {{ result.protein_name }}</p>
-      <p><b>VOC:</b> {{ result.voc_name }}</p>
+      <p><b>Proteína:</b> <a href="/dataset/protein/{{result.protein_id}}">{{ result.protein_name }}</a></p>
+      <p><b>VOC:</b> <a href="/dataset/compound/{{result.voc_id}}">{{ result.voc_name }}</a></p>
       <p><b>Afinidad (log):</b> {{ "%.3f"|format(result.Affinity_log) }}</p>
       <p><b>Ki estimado (nM):</b> {{ "%.3f"|format(result.Ki_nM) }}</p>
       <p><b>Ki estimado (uM):</b> {{ "%.7f"|format(result.Ki_uM) }}</p>
@@ -197,7 +197,7 @@
       <select name="model_name">
         {% for model in models %}
           <option value="{{ model.name }}">
-              {{ model.name | upper }} ({{ model.version }})
+            {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
           </option>
         {% endfor %}
       </select><br><br>
@@ -232,7 +232,7 @@
         <tbody>
           {% for row in ranking_obp %}
             <tr>
-              <td>{{ row.voc_name }}</td>
+              <td><a href="/dataset/compound/{{row.voc_id}}">{{ row.voc_name }}</a></td>
               <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
               <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
               <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
@@ -275,7 +275,7 @@
       <select name="model_name">
         {% for model in models %}
           <option value="{{ model.name }}">
-              {{ model.name | upper }} ({{ model.version }})
+            {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
           </option>
         {% endfor %}
       </select><br><br>
@@ -310,7 +310,7 @@
         <tbody>
           {% for row in ranking_voc %}
             <tr>
-              <td>{{ row.obp_name }}</td>
+              <td><a href="/dataset/protein/{{row.obp_id}}">{{ row.obp_name }}</a></td>
               <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
               <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
               <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
@@ -389,7 +389,7 @@
           {% for row in ranking_results_voc %}
             <tr>
               <td>{{ row.Protein }}</td>
-              <td>{{ row.VOC }}</td>
+              <td><a href="/dataset/compound/{{row.voc_id}}">{{ row.VOC }}</a></td>
               <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
               <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
               <td>{{ "%.7f"|format(row.Ki_uM) }}</td>
@@ -470,7 +470,7 @@
           {% for row in ranking_results_obp %}
             <tr>
               <td>{{ row.VOC }}</td>
-              <td>{{ row.Protein }}</td>
+              <td><a href="/dataset/protein/{{row.protein_id}}">{{ row.Protein }}</a></td>
               <td>{{ "%.3f"|format(row.Affinity_log) }}</td>
               <td>{{ "%.3f"|format(row.Ki_nM) }}</td>
               <td>{{ "%.7f"|format(row.Ki_uM) }}</td>

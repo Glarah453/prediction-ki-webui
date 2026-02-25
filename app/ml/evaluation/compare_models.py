@@ -48,7 +48,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
             )
 
             metrics = evaluate_model(model, scaler, feature_config, df)
-            print("metrics:", metrics["r2"])
+            # print("metrics:", metrics["r2"])
             results[model_name] = metrics
             configs[model_name] = feature_config
 
@@ -74,49 +74,6 @@ def compare_models(model_1: str, model_2: str, task_id: str):
 
 def run_compare_models_task(task_id, model_1, model_2):
     compare_models(model_1, model_2, task_id=task_id)
-
-
-# def compare_models(model_1: str, model_2: str):
-#     registry = ModelRegistry()
-#     db: Session = SessionLocal()
-#
-#     try:
-#         results = {}
-#         configs = {}
-#
-#         for model_name in [model_1, model_2]:
-#
-#             update_task(task_id, message=f"Cargando modelo {model_name}...", progress=10)
-#             model, scaler, feature_config = registry.get(model_name)
-#
-#             update_task(task_id, message=f"Construyendo datasets de {model_name}...", progress=30)
-#             if model_name.startswith("xgb"):
-#                 df = build_raw_dataset(db)
-#
-#             elif model_name.startswith("lgbm"):
-#                 df = build_raw_dataset_smina()
-#             else:
-#                 raise ValueError(f"Modelo no soportado: {model_name}")
-#
-#             update_task(task_id, message=f"Evaluando modelo {model_name}..", progress=60)
-#             metrics = evaluate_model(model, scaler, feature_config, df)
-#             results[model_name] = metrics
-#             configs[model_name] = feature_config
-#
-#         #return results, configs
-#         update_task(
-#             task_id,
-#             status="done",
-#             progress=100,
-#             message="Comparación finalizada",
-#             result=[results, configs]
-#         )
-#
-#     except Exception as e:
-#         fail_task(task_id, str(e))
-#
-#     finally:
-#         db.close()
 
 
 

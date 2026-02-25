@@ -4,7 +4,7 @@
   "voc_feature_set": "padelpy_v1",
   "protein_feature_set": "pypro3_v1",
   "metric": "r2",
-  "score": 0.7594,
+  "score": 0.7711,
   "n_trials": 100,
   "active": true,
   "n_data": 1459,

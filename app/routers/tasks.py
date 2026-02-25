@@ -5,6 +5,7 @@ from app.core.task_cache import (
     create_task_list,
     append_task_message,
     update_task,
+    is_task_cancelled,
     fail_task,
     # TASK_LOGS,
     TASK_CANCEL_FLAGS
@@ -56,7 +57,9 @@ def cancel_training(task_id: str):
             task_id,
             "⛔⛔⛔ Entrenamiento cancelado por el usuario, deteniendo la optimización... ⛔⛔⛔"
         )
-        # raise optuna.TrialPruned("Cancelado por el usuario")
+        # if is_task_cancelled(task_id):
+        #     raise optuna.TrialPruned("Cancelado por el usuario")
+        # optuna.TrialPruned("Cancelado por el usuario")
         return {"status": "cancelled"}
     return {"error": "task_id no encontrado"}
 

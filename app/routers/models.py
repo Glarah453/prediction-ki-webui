@@ -35,50 +35,6 @@ def models_page(request: Request):
     )
 
 
-
-# @router.post("/compare", response_class=HTMLResponse)
-# def compare_models_view(
-#     request: Request,
-#     model_1: str = Form(...),
-#     model_2: str = Form(...)
-# ):
-#     registry = ModelRegistry()
-#     models = registry.list_models()
-#
-#     try:
-#
-#         results, configs = compare_models(model_1, model_2)
-#
-#         # print(results)
-#
-#         return templates.TemplateResponse(
-#             "models.html",
-#             {
-#                 "request": request,
-#                 "results": results,
-#                 "configs": configs,
-#                 "model_1": model_1,
-#                 "model_2": model_2,
-#                 "models": models,
-#                 "active_tab": "comp_xgb_lgbm"
-#             }
-#         )
-#
-#     except Exception as e:
-#         import traceback
-#         traceback.print_exc()
-#         return templates.TemplateResponse(
-#             "models.html",
-#             {
-#                 "request": request,
-#                 "models": models,
-#                 "error": str(e),
-#                 "active_tab": "comp_xgb_lgbm"
-#             }
-#         )
-
-
-
 @router.post("/compare", response_class=HTMLResponse)
 def compare_models_view(
     request: Request,

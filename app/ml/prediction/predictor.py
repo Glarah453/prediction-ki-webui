@@ -30,24 +30,29 @@ from app.ml.features.voc_features import generate_voc_features
 class KiPredictor:
         
     # def __init__(self,  db: Session, model_name: str = None):
-    def __init__(self, model_name: str = None):
+    # def __init__(self, model_name: str = None):
+    def __init__(self, model_bundle):
         # self.db = db
-        self.registry = ModelRegistry()
+        # self.registry = ModelRegistry()
 
         # self.model = model_bundle["model"]
         # self.scaler = model_bundle["scaler"]
         # self.feature_config = model_bundle["feature_config"]
         # print(model_name)
 
-        if model_name:
-            # model_bundle = registry.get(model_name)
-            self.model, self.scaler, self.feature_config = (
-                self.registry.get(model_name)
-            )
-        else:
-            self.model, self.scaler, self.feature_config = (
-                self.registry.get_default()
-            )
+        # if model_name:
+        #     # model_bundle = registry.get(model_name)
+        #     self.model, self.scaler, self.feature_config = (
+        #         self.registry.get(model_name)
+        #     )
+        # else:
+        #     self.model, self.scaler, self.feature_config = (
+        #         self.registry.get_default()
+        #     )
+
+        self.model = model_bundle["model"]
+        self.scaler = model_bundle["scaler"]
+        self.feature_config = model_bundle["feature_config"]
 
         self.voc_feature_set = self.feature_config["voc_feature_set"]
         self.protein_feature_set = self.feature_config["protein_feature_set"]
@@ -160,6 +165,7 @@ class KiPredictor:
         prot_feat = generate_protein_features(protein_sequence)
 
         rows = []
+        voc_ids = []
         voc_names = []
 
         for voc in vocs:
@@ -177,6 +183,7 @@ class KiPredictor:
                 row[k] = v
 
             rows.append(row)
+            voc_ids.append(voc.id)
             voc_names.append(voc.name)
 
         df = pd.DataFrame(rows)
@@ -187,7 +194,7 @@ class KiPredictor:
             fill_value=0
         )
 
-        return df, voc_names
+        return df, voc_ids, voc_names
 
 
     def rank_new_protein(
@@ -198,7 +205,7 @@ class KiPredictor:
         top_k: int
     ) -> pd.DataFrame:
 
-        X, voc_names = self.build_batch_features_new_protein(
+        X, voc_ids, voc_names = self.build_batch_features_new_protein(
             vocs=vocs,
             protein_name=protein_name,
             protein_sequence=protein_sequence
@@ -212,6 +219,7 @@ class KiPredictor:
 
         df = pd.DataFrame({
             "Protein": protein_name,
+            "voc_id": voc_ids,
             "VOC": voc_names,
             "Affinity_log": y_pred,
             "Ki_nM": 10 ** (-y_pred) * 1e9,
@@ -256,6 +264,7 @@ class KiPredictor:
         voc_feat = generate_voc_features(voc_smile)
 
         rows = []
+        prot_ids = []
         prot_names = []
 
         for prot in proteins:
@@ -273,6 +282,7 @@ class KiPredictor:
                 row[k] = v
 
             rows.append(row)
+            prot_ids.append(prot.id)
             prot_names.append(prot.name)
 
         df = pd.DataFrame(rows)
@@ -283,7 +293,7 @@ class KiPredictor:
             fill_value=0
         )
 
-        return df, prot_names
+        return df, prot_ids, prot_names
 
 
     def rank_new_voc(
@@ -294,7 +304,7 @@ class KiPredictor:
         top_k: int
     ) -> pd.DataFrame:
 
-        X, protein_names = self.build_batch_features_new_voc(
+        X, protein_ids, protein_names = self.build_batch_features_new_voc(
             proteins=proteins,
             voc_name=voc_name,
             voc_smile=voc_smile
@@ -308,6 +318,7 @@ class KiPredictor:
 
         df = pd.DataFrame({
             "VOC": voc_name,
+            "protein_id": protein_ids,
             "Protein": protein_names,
             "Affinity_log": y_pred,
             "Ki_nM": 10 ** (-y_pred) * 1e9,

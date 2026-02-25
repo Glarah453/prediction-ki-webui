@@ -1,6 +1,16 @@
-from fastapi import APIRouter, Request, Depends, Form, BackgroundTasks
+from fastapi import APIRouter, Request, Depends, Form, BackgroundTasks, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
+
+# from app.db.database import SessionLocal
+# from app.db.models import (
+#     TrainingPair,
+#     SminaTrainingPair,
+# )
+
+# from sqlalchemy.orm import Session
+# from sqlalchemy import func
+from app.core.config import config
 from app.core.task_cache import (
     create_task_list,
     get_task,
@@ -10,13 +20,7 @@ from app.core.task_cache import (
     # TASK_LOGS,
     TASK_CANCEL_FLAGS
 )
-from app.db.database import SessionLocal
-from app.db.models import (
-    TrainingPair,
-    SminaTrainingPair,
-)
-from sqlalchemy.orm import Session
-from sqlalchemy import func
+from app.db.crud import count_data
 from app.ml.optimization.run_bayes_opt import run_training_opt_with_task
 # from app.db.database import SessionLocal
 # from sqlalchemy.orm import Session
@@ -34,7 +38,8 @@ from app.ml.optimization.run_bayes_opt import run_training_opt_with_task
 # from app.ml.optimization.metrics import regression_metrics
 # from app.ml.preprocessing.preprocess import preprocess_dataset_train
 
-
+if not config.ENABLE_TRAINING:
+    raise HTTPException(status_code=403, detail="Training disabled in production")
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
@@ -42,11 +47,13 @@ templates = Jinja2Templates(directory="app/templates")
 @router.get("/", response_class=HTMLResponse)
 def train_page(request: Request):
         
-    db: Session = SessionLocal()
+    # db: Session = SessionLocal()
 
-    count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
+    # count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
 
-    count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
+    # count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
+
+    count_1d_2d, count_3d = count_data()
     
 
     return templates.TemplateResponse(
@@ -74,11 +81,12 @@ async def run_training(
     # lgbm_params: str = Form(None),
 ):
     # db: Session = SessionLocal()
-    db: Session = SessionLocal()
+    # db: Session = SessionLocal()
 
-    count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
+    # count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
 
-    count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
+    # count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
+    count_1d_2d, count_3d = count_data()
 
     # =========================
     # Crear task con mensajes
@@ -128,12 +136,13 @@ async def run_training(
 def training_result(request: Request, task_id: str):
     # registry = ModelRegistry()
     # models = registry.list_models()
-    db: Session = SessionLocal()
+    # db: Session = SessionLocal()
 
-    count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
+    # count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
 
-    count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
+    # count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
 
+    count_1d_2d, count_3d = count_data()
 
     task = get_task(task_id)
 
@@ -164,40 +173,4 @@ def training_result(request: Request, task_id: str):
     )
 
 
-
-
-# @router.post("/cancel/{task_id}")
-# def cancel_training(task_id: str):
-#     if task_id in TASK_CANCEL_FLAGS:
-#         TASK_CANCEL_FLAGS[task_id].set()
-#         TASK_LOGS[task_id].append("⛔ Entrenamiento cancelado por el usuario")
-#         return {"status": "cancelled"}
-#     return {"error": "task_id no encontrado"}
-#
-#
-# @router.get("/logs/{task_id}")
-# def get_logs(task_id: str):
-#     return TASK_LOGS.get(task_id, [])
-
-
-
-
-
-# def to_optuna_param_space(raw_space: dict):
-#     """
-#     Convierte rangos simples a lambdas Optuna
-#     """
-#     space = {}
-#
-#     for name, values in raw_space.items():
-#         if len(values) == 3:
-#             low, high, step = values
-#             space[name] = lambda t, l=low, h=high, s=step: t.suggest_int(name, l, h, step=s)
-#         elif len(values) == 2:
-#             low, high = values
-#             space[name] = lambda t, l=low, h=high: t.suggest_float(name, l, h)
-#         else:
-#             raise ValueError(f"Formato inválido para {name}: {values}")
-#
-#     return space
 

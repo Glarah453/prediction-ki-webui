@@ -51,11 +51,21 @@ def insert_pair(db: Session, protein_id: int, voc_id: int, ki: float):
     db.commit()
 
 
+def count_data():
 
+    db: Session = SessionLocal()
+    try:
+        count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
 
+        count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
 
+        return count_1d_2d, count_3d
 
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
 
+    finally:
+        db.close()
 
 
 def voc_alls():
@@ -136,8 +146,10 @@ def vocs_ki_interactions(voc_id: int):
 
         training_rows = (
             db.query(
+                # VOC.id,
                 VOC.name,
                 VOC.smile,
+                Protein.id,
                 Protein.name,
                 Protein.sequence,
                 TrainingPair.affinity
@@ -150,7 +162,7 @@ def vocs_ki_interactions(voc_id: int):
 
         df = pd.DataFrame(
             training_rows, 
-            columns=["VOC","smile","Protein","sequence","Ki_uM"]
+            columns=["VOC","smile", "id_obp", "Protein","sequence","Ki_uM"]
         )
         # print(df)
 
@@ -335,8 +347,10 @@ def proteins_ki_interactions(protein_id: int):
 
         training_rows = (
             db.query(
+                # Protein.id,
                 Protein.name,
                 Protein.sequence,
+                VOC.id,
                 VOC.name,
                 VOC.smile,
                 TrainingPair.affinity
@@ -349,7 +363,7 @@ def proteins_ki_interactions(protein_id: int):
 
         df = pd.DataFrame(
             training_rows, 
-            columns=["Protein","sequence","VOC","smile","Ki_uM"]
+            columns=["Protein","sequence", "id_voc", "VOC","smile","Ki_uM"]
         )
         # print(df)
 

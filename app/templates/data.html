@@ -68,7 +68,7 @@
             <tr>
                 <!-- <td>{{ row.Protein }}</td> -->
                 <!-- <td>{{ row.sequence }}</td> -->
-                <td>{{ row.VOC }}</td>
+                <td><a href="/dataset/compound/{{row.id_voc}}">{{ row.VOC }}</a></td>
                 <td>{{ row.smile }}</td>
                 <td>{{ row.Ki_uM }}</td>
             </tr>
@@ -107,7 +107,7 @@
             <tr>
                 <!-- <td>{{ row.VOC }}</td> -->
                 <!-- <td>{{ row.smile }}</td> -->
-                <td>{{ row.Protein }}</td>
+                <td><a href="/dataset/protein/{{row.id_obp}}">{{ row.Protein }}</a></td>
                 <td>{{ row.sequence }}</td>
                 <td>{{ row.Ki_uM }}</td>
             </tr>

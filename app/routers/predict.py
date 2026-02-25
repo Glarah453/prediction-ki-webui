@@ -128,7 +128,11 @@ def predict_submit(
             
             if model_name.startswith("xgb"):
                 # predictor = KiPredictor(db, model_name=model_name)
-                predictor = KiPredictor(model_name=model_name)
+
+                model_bundle = request.app.state.model_manager.get_model(model_name)
+
+                # predictor = KiPredictor(model_name=model_name)
+                predictor = KiPredictor(model_bundle)
                 # print("dentro del if1 : ",model_name)
                 # print(voc.name)
                 # print(protein.name)
@@ -138,7 +142,9 @@ def predict_submit(
             # else: 
             elif model_name.startswith("lgbm"):
                 # predictor = KiPredictor(db, model_name=model_name)
-                predictor = KiPredictor(model_name=model_name)
+                model_bundle = request.app.state.model_manager.get_model(model_name)
+                # predictor = KiPredictor(model_name=model_name)
+                predictor = KiPredictor(model_bundle)
                 # print("dentro del if2 : ",model_name)
                 # print(voc.name)
                 # print(protein.name)
@@ -154,7 +160,9 @@ def predict_submit(
             # protein = db.query(Protein).get(protein_id)
             
             result = {
+                "voc_id": voc_id,
                 "voc_name": voc.name if voc else f"VOC id={voc_id}",
+                "protein_id": protein_id,
                 "protein_name": protein.name if protein else f"Protein id={protein_id}",
                 "Affinity_log": prediction["Affinity_log"],
                 "Ki_nM": prediction["Ki_nM"],
@@ -247,7 +255,9 @@ def predict_ranking_obp(
         
         # predictor = KiPredictor(db)
         # predictor = KiPredictor(db, model_name=model_name)
-        predictor = KiPredictor(model_name=model_name)
+        model_bundle = request.app.state.model_manager.get_model(model_name)
+        # predictor = KiPredictor(model_name=model_name)
+        predictor = KiPredictor(model_bundle)
 
         # protein_features = predictor._get_protein_features(protein.id)
         protein_features = get_protein_features(protein.id)
@@ -290,7 +300,7 @@ def predict_ranking_obp(
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
-        export_df = df_top[["voc_name", "Affinity_log", "Ki_nM"]]
+        export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_nM"]]
 
         ranking_id = save_ranking(
             df=export_df,
@@ -388,7 +398,9 @@ def predict_ranking_voc(
 
         # predictor = KiPredictor(db)
         # predictor = KiPredictor(db, model_name=model_name)
-        predictor = KiPredictor(model_name=model_name)
+        model_bundle = request.app.state.model_manager.get_model(model_name)
+        # predictor = KiPredictor(model_name=model_name)
+        predictor = KiPredictor(model_bundle)
 
         # vocs_features = predictor._get_voc_features(voc.id)
         vocs_features = get_voc_features(voc.id)
@@ -431,7 +443,7 @@ def predict_ranking_voc(
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
-        export_df = df_top[["obp_name", "Affinity_log", "Ki_nM"]]
+        export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_nM"]]
 
         ranking_id = save_ranking(
             df=export_df,
@@ -560,10 +572,13 @@ def ranking_new_protein(
         
         #predictor = model_registry.get(model_name)
         # predictor = KiPredictor(db, model_name='xgb_v0')
-        predictor = KiPredictor(model_name='xgb_v0')
+        model_bundle = request.app.state.model_manager.get_model('xgb_v0')
+        # predictor = KiPredictor(model_name='xgb_v0')
+        predictor = KiPredictor(model_bundle)
 
         # vocs = db.query(VOC).all()
         vocs = voc_alls()
+        proteins = obp_alls()
 
         sequence = "".join(sequence.split())
 
@@ -600,9 +615,9 @@ def ranking_new_protein(
             "predict.html",
             {
                 "request": request,
-                # "vocs": vocs,
-                # "proteins": proteins,
-                # "models": models,
+                "vocs": vocs,
+                "proteins": proteins,
+                "models": models,
                 "protein_name": protein_name,
                 "sequence": sequence,
                 "top_k": top_k,
@@ -630,12 +645,16 @@ def ranking_new_protein(
             "predict.html",
             {
                 "request": request,
+                "vocs": vocs,
+                "proteins": proteins,
+                "models": models,
                 "error": str(e),
                 "active_tab": "ranking_new_protein"
             }
         )
     
     # finally:
+        vocs = voc_alls()
     #     db.close()
 
 
@@ -680,13 +699,22 @@ def ranking_new_voc(
     # db: Session = Depends(get_db)
 ):
     try:
+        registry = ModelRegistry()
+        models = registry.list_all_models()
+        print(models)
+        model_type = registry.list_by_framework("xgb")
+        print(model_type)
+
         #predictor = model_registry.get(model_name)
         # predictor = KiPredictor(db, model_name='xgb_v0')
-        predictor = KiPredictor(model_name='xgb_v0')
+        model_bundle = request.app.state.model_manager.get_model('xgb_v0')
+        # predictor = KiPredictor(model_name='xgb_v0')
+        predictor = KiPredictor(model_bundle)
 
         # vocs = db.query(VOC).all()
         # proteins = db.query(Protein).all()
 
+        vocs = voc_alls()
         proteins = obp_alls()
 
         smile = "".join(smile.split())
@@ -722,9 +750,9 @@ def ranking_new_voc(
             "predict.html",
             {
                 "request": request,
-                # "vocs": vocs,
-                # "proteins": proteins,
-                # "models": models,
+                "vocs": vocs,
+                "proteins": proteins,
+                "models": models,
                 "voc_name": voc_name,
                 "smiles": smile,
                 "top_k": top_k,
@@ -752,6 +780,9 @@ def ranking_new_voc(
             "predict.html",
             {
                 "request": request,
+                "vocs": vocs,
+                "proteins": proteins,
+                "models": models,
                 "error": str(e),
                 "active_tab": "ranking_new_voc"
             }

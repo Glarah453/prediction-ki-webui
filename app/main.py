@@ -3,8 +3,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 # from app.routers import home, dataset, models, train, predict, new_protein
-from app.routers import home, search, dataset, models, train, predict, tasks
 from app.core.config import config
+from app.ml.registry.model_manager import ModelManager
+from app.routers import home, search, dataset, models, train, predict, tasks
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
@@ -13,6 +14,13 @@ app = FastAPI(
     debug=config.DEBUG,
     # version=config.api_version
 )
+
+@app.on_event("startup")
+def startup_event():
+    print("🚀 Inicializando ModelManager...")
+    app.state.model_manager = ModelManager()
+    print("✅ ModelManager listo")
+
 
 app.add_middleware(
     SessionMiddleware,

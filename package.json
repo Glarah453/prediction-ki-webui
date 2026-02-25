@@ -1,0 +1,26 @@
+{
+  "name": "14_proyecto_prediccion_ki_webui",
+  "version": "1.0.0",
+  "description": "- [Python 3.11.9](https://www.python.org/downloads/release/python-3119/)\r  - fastapi 0.124.4\r  - uvicorn 0.38.0\r  - jinja2 3.1.6\r  - python-multipart 0.0.21\r  - pandas 2.3.3\r  - scikit-learn 1.8.0\r  - xgboost 3.1.2\r  - lightgbm 4.6.0\r  - sqlalchemy 2.0.45\r  - psycopg2-binary 2.9.11\r  - openpyxl 3.1.5",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Glarah453/prediction-ki-webui.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Glarah453/prediction-ki-webui/issues"
+  },
+  "homepage": "https://github.com/Glarah453/prediction-ki-webui#readme",
+  "devDependencies": {
+    "autoprefixer": "^10.4.24",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.4"
+  }
+}

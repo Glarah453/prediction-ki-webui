@@ -90,14 +90,19 @@
             <label>Modelo 1</label>
             <select name="model_1">
               {% for model in models %}
-                <option value="{{ model.name }}">{{ model.name }}</option>
+                <option value="{{ model.name }}">
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+
+                </option>
               {% endfor %}
             </select><br><br>
 
             <label>Modelo 2</label>
             <select name="model_2">
               {% for model in models %}
-                <option value="{{ model.name }}">{{ model.name }}</option>
+                <option value="{{ model.name }}">
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                </option>
               {% endfor %}
             </select><br><br>
 
