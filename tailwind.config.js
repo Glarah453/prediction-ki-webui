@@ -14,7 +14,11 @@ module.exports = {
     "./app/templates/**/*.html",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        lusitana: ['Lusitana', 'serif'],
+      },
+    },
   },
   plugins: [],
 }
