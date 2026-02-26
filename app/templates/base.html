@@ -7,13 +7,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Lusitana:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
     <link href="{{ url_for('static', path='style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', path='css/output.css') }}" rel="stylesheet">
   </head>
   <body>
     <div class="flex h-screen flex-col md:flex-row md:overflow-hidden">
       <div class="w-full flex-none md:w-64">
-        <div class="flex h-full flex-col bg-white px-3 py-4 md:px-2">
+        <div class="flex h-full flex-col border bg-white px-3 py-4 md:px-2">
           <a
             class="mb-2 flex h-20 items-end justify-start rounded-md bg-blue-600 p-4 md:h-40"
             href="/"
@@ -92,7 +93,8 @@
         </div>
       </div>
       <hr>
-      <div class="flex-grow p-6 bg-gray-200 md:overflow-y-auto md:p-12">
+      <!-- <div class="flex-grow p-6 bg-gray-200 md:overflow-y-auto md:p-12"> -->
+      <div class="flex-grow p-4 md:overflow-y-auto md:p-8">
       <!-- <div class="flex-grow p-6 md:overflow-y-auto md:p-12"> -->
         <div class="flex flex-col min-h-screen">
 
@@ -102,13 +104,14 @@
 
 
             <!-- {/* Content */} -->
-            <main class="flex-1 bg-white p-4 rounded-md shadow-md">
-              <h2 class="font-medium mb-2">Content</h2>
-              <p class="text-sm text-gray-600">
-                Aquí va el contenido principal.  
-                Agrega suficiente texto o elementos para que se genere scroll y
-                así el footer se vea al final.
-              </p>
+            <!-- <main class="flex-1 bg-white p-4 rounded-md shadow-md"> -->
+            <main class="flex-1 bg-white p-4 rounded-md">
+              <!-- <h2 class="font-medium mb-2">Content</h2> -->
+              <!-- <p class="text-sm text-gray-600"> -->
+              <!--   Aquí va el contenido principal.   -->
+              <!--   Agrega suficiente texto o elementos para que se genere scroll y -->
+              <!--   así el footer se vea al final. -->
+              <!-- </p> -->
               {% block content %}
               {% endblock %}
             </main>

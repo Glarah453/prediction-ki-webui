@@ -1,141 +1,188 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Busqueda de Afinidad de Proteinas o VOCs</h2>
+<!-- <h2>Busqueda de Afinidad de Proteinas o VOCs</h2> -->
 
-<style>
-.tab-container {
-    margin-top: 20px;
-}
-.tabs {
-    display: flex;
-    border-bottom: 2px solid #ccc;
-}
-.tab {
-    padding: 10px 20px;
-    cursor: pointer;
-    border: 1px solid #ccc;
-    border-bottom: none;
-    background: #f5f5f5;
-    margin-right: 5px;
-}
-.tab.active {
-    background: #ffffff;
-    font-weight: bold;
-}
-.tab-content {
-    display: none;
-    padding: 20px;
-    border: 1px solid #ccc;
-}
-.tab-content.active {
-    display: block;
-}
-</style>
-
-
-
-<div class="tab-container">
-  <div id="searchs_vocs_proteins" class="tab-content active">
-      <hr>
-      <input type="text" id="searchInput" placeholder="Buscar proteína o compuesto...">
-      <div id="results"></div>
-      <hr>
-
-      {% if error %}
-      <hr>
-      <p style="color: red;">Error: {{ error }}</p>
-      {% endif %}
-
+<div class="w-full">
+  <div class="flex w-full items-center justify-between">
+    <h1 class="font-lusitana text-2xl">Busqueda de VOCs y OBPs</h1>
   </div>
-</div>
+  <div class="mt-4 flex items-center justify-between gap-2 md:mt-8">
+    <div class="relative flex flex-1 flex-shrink-0">
+      <label id="search" class="sr-only">
+        Buscar
+      </label>
+      <input
+        type="text"
+        id="searchInput"
+        class="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
+        placeholder="Buscar proteína o compuesto..."
+      >
+      <!-- <MagnifyingGlassIcon class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" /> -->
+      <img src="/static/icons/magnifying-glass.svg" class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+    </div>
+  </div>
+  <br>
+  <!-- <br> -->
+  {% if error %}
+    <hr>
+    <p class="bg-red-500 text-white p-6 rounded-xl">{{ error }}</p>
+  {% endif %}
+  <!-- {//% include "skeletons/search_table.html" %} -->
+  <div class="inline-block min-w-full align-middle">
+    <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+      <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+        <!-- <div id="results"></div> -->
+        <div id="results-mobile" class="md:hidden"></div>
 
+        <div class="overflow-x-auto rounded-lg">
+          <table class="hidden min-w-full text-gray-900 md:table">
+            <thead class="rounded-lg text-left text-sm font-normal">
+              <tr>
+                <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Tipo</th>
+                <th scope="col" class="px-3 py-5 font-medium">Nombre</th>
+                <th scope="col" class="px-3 py-5 font-medium">N° Interacciones</th>
+                <th scope="col" class="px-3 py-5 font-medium">N° Smina data</th>
+              </tr>
+            </thead>
+            <tbody id="results-desktop" class="bg-white divide-y divide-gray-100">
+              </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- <Suspense key={query + currentPage} fallback={<InvoicesTableSkeleton />}> -->
+    <!-- <Table query={query} currentPage={currentPage} /> -->
+  <!-- </Suspense> -->
+
+  <!-- <div class="mt-5 flex w-full justify-center"> -->
+    <!-- <Pagination totalPages={totalPages} /> -->
+  <!-- </div> -->
+</div>
 
 <script>
 const input = document.getElementById("searchInput");
-const resultsDiv = document.getElementById("results");
+// const resultsDiv = document.getElementById("results");
+const desktopBody = document.getElementById("results-desktop");
+const mobileContainer = document.getElementById("results-mobile");
 
 let timeout = null;
 
+// Genera 5 filas de carga para Desktop
+const desktopSkeleton = `
+    ${Array(5).fill(0).map(() => `
+        <tr class="w-full border-b border-gray-100 last-of-type:border-none animate-pulse">
+            <td class="py-3 pl-6 pr-3"><div class="h-8 w-8 bg-gray-200 rounded-full"></div></td>
+            <td class="px-3 py-3"><div class="h-4 w-32 bg-gray-200 rounded"></div></td>
+            <td class="px-3 py-3"><div class="h-4 w-12 bg-gray-200 rounded"></div></td>
+            <td class="px-3 py-3"><div class="h-4 w-12 bg-gray-200 rounded"></div></td>
+        </tr>
+    `).join('')}
+`;
+
+// Genera 3 cards de carga para Móvil
+const mobileSkeleton = `
+    ${Array(3).fill(0).map(() => `
+        <div class="mb-2 w-full rounded-md bg-white p-4 animate-pulse">
+            <div class="flex items-center justify-between border-b pb-4">
+                <div class="h-6 w-24 bg-gray-200 rounded"></div>
+            </div>
+            <div class="h-4 w-40 bg-gray-100 rounded mt-4"></div>
+        </div>
+    `).join('')}
+`;
+
+
 input.addEventListener("input", () => {
-    clearTimeout(timeout);
+  clearTimeout(timeout);
 
-    timeout = setTimeout(async () => {
-        const query = input.value;
+  timeout = setTimeout(async () => {
+    const query = input.value;
 
-        if (query.length < 2) {
-            resultsDiv.innerHTML = "";
-            return;
-        }
-        console.log("Buscando:", query);
+    if (query.length < 1) {
+      // resultsDiv.innerHTML = "";
+      desktopBody.innerHTML = "";
+      mobileContainer.innerHTML = "";
+      return;
+    }
+    // console.log("Buscando:", query);
+    
+    // --- PASO A: MOSTRAR SKELETON ---
+    desktopBody.innerHTML = desktopSkeleton;
+    mobileContainer.innerHTML = mobileSkeleton;
 
-        const response = await fetch(`/search/search_all?query=${query}`);
-        const data = await response.json();
+    try {
+      const response = await fetch(`/search/search_all?query=${query}`);
+      const data = await response.json();
 
-        console.log("Raw response:", data);
+      console.log("Raw response:", data);
 
-        resultsDiv.innerHTML = "";
+      // resultsDiv.innerHTML = "";
+      desktopBody.innerHTML = "";
+      mobileContainer.innerHTML = "";
 
-        data.forEach(item => {
-            // const safeName = item.name.replace(/\s+/g, "_");
+      if (data.length === 0) {
+        desktopBody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-gray-500">No se encontraron resultados</td></tr>';
+        mobileContainer.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-gray-500">No se encontraron resultados</td></tr>';
+        return;
+      }
 
-            const div = document.createElement("div");
-            div.innerHTML = `
-                <!-- <strong>${item.type.toUpperCase()}</strong> - ${item.name} -->
-                <a href="/dataset/${item.type}/${item.id}">
-                  <strong>${item.type.toUpperCase()}</strong> - ${item.name}
+      data.forEach(item => {
+        // const safeName = item.name.replace(/\s+/g, "_");
+        // 1. Lógica para el Avatar según el tipo
+        let bgColor = "64748b";
+        let initial = item.type.charAt(0).toUpperCase();
+        if (item.type.toLowerCase() === "compound") { bgColor = "22c55e"; initial = "C"; }
+        else if (item.type.toLowerCase() === "protein") { bgColor = "a855f7"; initial = "P"; }
+
+        const avatarUrl = `https://ui-avatars.com/api/?name=${initial}&size=128&background=${bgColor}&color=fff`;
+
+        // --- RENDER MÓVIL ---
+        const mobileCard = document.createElement("div");
+        mobileCard.className = "mb-2 w-full rounded-md bg-white p-4";
+        mobileCard.innerHTML = `
+            <div class="flex items-center justify-between border-b pb-4">
+                <div class="flex items-center">
+                    <img src="${avatarUrl}" class="mr-2 rounded-full" width="28" height="28">
+                    <p class="font-bold">${item.type.toUpperCase()}</p>
+                </div>
+            </div>
+            <div class="flex w-full items-center justify-between pt-4">
+                <div>
+                    <a href="/dataset/${item.type}/${item.id}" class="text-blue-600 font-medium">${item.name}</a>
+                    <p class="text-xs text-gray-500">I: ${item.training_count} | S: ${item.smina_count}</p>
+                </div>
+            </div>`;
+        mobileContainer.appendChild(mobileCard);
+
+        // --- RENDER DESKTOP (TR) ---
+        const row = document.createElement("tr");
+        row.className = "w-full border-b py-3 text-sm last-of-type:border-none [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg";
+        row.innerHTML = `
+            <td class="whitespace-nowrap py-3 pl-6 pr-3">
+                <div class="flex items-center gap-3">
+                    <img src="${avatarUrl}" class="rounded-full" width="28" height="28">
+                    <p class="font-medium">${item.type.toUpperCase()}</p>
+                </div>
+            </td>
+            <td class="whitespace-nowrap px-3 py-3">
+                <a href="/dataset/${item.type}/${item.id}" class="hover:underline text-blue-600">
+                    ${item.name}
                 </a>
-                <br>
-                Training: ${item.training_count} | 
-                Smina: ${item.smina_count}
-                <hr>
-            `;
-            resultsDiv.appendChild(div);
-        });
-
-    }, 300); // debounce 300ms
-});
-
-
-const obp = document.getElementById("obp-params");
-const voc = document.getElementById("voc-params");
-
-document.querySelectorAll("input[name='search_type']").forEach(radio => {
-  radio.addEventListener("change", () => {
-    if (radio.value === "obp") {
-      obp.style.display = "block";
-      voc.style.display = "none";
-    } else {
-      obp.style.display = "none";
-      voc.style.display = "block";
+            </td>
+            <td class="whitespace-nowrap px-3 py-3">${item.training_count}</td>
+            <td class="whitespace-nowrap px-3 py-3">${item.smina_count}</td>
+        `;
+        desktopBody.appendChild(row);
+      });
+    } catch (error) {
+        console.error("Error en la búsqueda:", error);
+        desktopBody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-red-500">Error al cargar datos</td></tr>';
+        mobileContainer.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-red-500">Error al cargar datos</td></tr>';
     }
-  });
+  }, 300); // debounce 300ms
 });
-
-
-function openTab(tabId) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-    document.querySelector(`[onclick="openTab('${tabId}')"]`).classList.add('active');
-    document.getElementById(tabId).classList.add('active');
-}
-
-function filterSelect(inputId, selectId) {
-    const filter = document.getElementById(inputId).value.toLowerCase();
-    const select = document.getElementById(selectId);
-    const options = select.options;
-
-    for (let i = 0; i < options.length; i++) {
-        const text = options[i].text.toLowerCase();
-        options[i].style.display = text.includes(filter) ? "" : "none";
-    }
-}
-
-
-
-
-
 
 </script>
 {% endblock %}

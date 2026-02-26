@@ -1,8 +1,10 @@
+from fastapi import Request
 from sqlalchemy import func, literal
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
 from app.db.models import (
+    User,
     Protein,
     ProteinFeatures,
     VOC,
@@ -49,6 +51,24 @@ def insert_pair(db: Session, protein_id: int, voc_id: int, ki: float):
 
     db.add(pair)
     db.commit()
+
+
+def get_current_user(request: Request):
+    db: Session = SessionLocal()
+
+    try:
+        user_id = request.session.get("user_id")
+
+        if not user_id:
+            return None
+
+        return db.query(User).filter(User.id == user_id).first()
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+
 
 
 def count_data():

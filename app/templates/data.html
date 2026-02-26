@@ -1,128 +1,183 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Busqueda de Afinidad de Proteinas o VOCs</h2>
-
-<style>
-.tab-container {
-    margin-top: 20px;
-}
-.tabs {
-    display: flex;
-    border-bottom: 2px solid #ccc;
-}
-.tab {
-    padding: 10px 20px;
-    cursor: pointer;
-    border: 1px solid #ccc;
-    border-bottom: none;
-    background: #f5f5f5;
-    margin-right: 5px;
-}
-.tab.active {
-    background: #ffffff;
-    font-weight: bold;
-}
-.tab-content {
-    display: none;
-    padding: 20px;
-    border: 1px solid #ccc;
-}
-.tab-content.active {
-    display: block;
-}
-</style>
-
-
-
-<div class="tab-container">
-
-
+<!-- <h2>Busqueda de Afinidad de Proteinas o VOCs</h2> -->
+<div class="w-full">
+  <!-- <div class="flex-1 flex flex-col p-4 md:p-8 bg-gray-50 min-h-screen"> -->
+  <div class="flex-1 flex flex-col md:p-1 min-h-screen">
   {% if error %}
   <hr>
-  <p style="color: red;">Error: {{ error }}</p>
+  <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p>
   {% endif %}
-
   {% if result_obp  %}
-
-    <h4>Resultados</h4>
-    <p><b>Nombre Proteína:</b> {{ name_obp }}</p>
-    <p><b>Secuencia de aminoacidos Sin Signal Peptide:</b> {{ sequence_obp }}</p>
-    <p><b>Largo de Secuencia de aminoacidos Sin Signal Peptide:</b> {{ sequence_obp_len }}</p>
-    <div>
-        {{ pdb_view | safe }}
+    <div class="w-full mx-auto bg-white rounded-xl p-3">
+      <h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
+          Proteína {{ name_obp }}
+      </h1>
+      
+      <div class="space-y-6">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Secuencia de aminoácidos Sin Signal Peptide:</h3>
+          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
+              {{ sequence_obp }}
+          </p>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Secuencia de aminoácidos Sin Signal Peptide:</h3>
+          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
+              {{ sequence_obp_len }}
+          </p>
+        </div>
+        <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-6">
+          <div id="viewport" class="w-full h-[400px] md:h-[550px] bg-transparent">
+            {{ pdb_view | safe }}
+          </div>
+        </div>
+      </div>
     </div>
     <br>
-    <table border="1" cellpadding="5">
-        <thead>
-            <tr>
-                <!-- <th>Proteína</th> -->
-                <!-- <th>Sequence</th> -->
-                <th>VOCs</th>
-                <th>Smile</th>
-                <th>Affinity Ki (uM)</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in result_obp %}
-            <tr>
-                <!-- <td>{{ row.Protein }}</td> -->
-                <!-- <td>{{ row.sequence }}</td> -->
-                <td><a href="/dataset/compound/{{row.id_voc}}">{{ row.VOC }}</a></td>
-                <td>{{ row.smile }}</td>
-                <td>{{ row.Ki_uM }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
+    <div class="mt-6 flex justify-end gap-4">
+      <a href="/dataset/export?data_id={{ data_id }}"
+        class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="button">Exportar a excel</button>
+      </a>
+    </div>
     <br>
-
-
+    <div class="inline-block min-w-full align-middle">
+      <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+        <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+          <h3 class="text-lg font-semibold mb-3 mt-3 md:mt-0">Compuestos Relacionados</h3>
+          <div id="results-mobile" class="md:hidden mb-2 w-full rounded-md bg-white p-4">
+            {% for row in result_obp %}
+              <div class="flex items-center justify-between pt-2">
+                <div class="flex items-center">
+                  <p class="font-bold pr-2">Nombre VOC:</p>
+                  <!-- <p> </p> -->
+                  <a href="/dataset/compound/{{row.id_voc}}" class="text-blue-600 font-medium">{{ row.VOC }}</a>
+                </div>
+              </div>
+              <div class="flex w-full items-center justify-between border-b pb-4">
+                <div>
+                  <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
+                  <p class="text-xs text-gray-500">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="overflow-x-auto rounded-lg">
+            <table class="hidden min-w-full text-gray-900 md:table">
+              <thead class="rounded-lg text-left text-sm font-normal">
+                <tr>
+                  <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOCs</th>
+                  <!-- <th scope="col" class="px-3 py-5 font-medium">Smile</th> -->
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-100">
+                {% for row in result_obp %}
+                <tr>
+                  <td class="whitespace-nowrap px-3 py-3">
+                    <a href="/dataset/compound/{{row.id_voc}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
+                  </td>
+                  <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.smile }}</td> -->
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
   {% endif %}
 
   {% if result_voc  %}
-
-    <h4>Resultados</h4>
-    <p><b>Nombre VOC:</b> {{ name_voc }}</p>
-    <p><b>Smile:</b> {{ smile_voc }}</p>
-    <p><b>Largo de Smile:</b> {{ smile_voc_len }}</p>
-    <div>
-        {{ mol2_view | safe }}
+    <div class="w-full mx-auto bg-white rounded-xl p-3">
+      <h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
+          Compuesto {{ name_voc }}
+      </h1>
+      
+      <div class="space-y-6">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Cadena de Smile:</h3>
+          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
+              {{ smile_voc }}
+          </p>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Cadena de Smile:</h3>
+          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
+              {{ smile_voc_len }}
+          </p>
+        </div>
+        <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-6">
+          <div id="viewport" class="w-full h-[400px] md:h-[550px] bg-transparent">
+            {{ mol2_view | safe }}
+          </div>
+        </div>
+      </div>
     </div>
     <br>
-    <table border="1" cellpadding="5">
-        <thead>
-            <tr>
-
-                <!-- <th>VOC</th> -->
-                <!-- <th>Smile</th> -->
-                <th>Proteínas</th>
-                <th>Sequence</th>
-                <th>Affinity Ki (uM)</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in result_voc %}
-            <tr>
-                <!-- <td>{{ row.VOC }}</td> -->
-                <!-- <td>{{ row.smile }}</td> -->
-                <td><a href="/dataset/protein/{{row.id_obp}}">{{ row.Protein }}</a></td>
-                <td>{{ row.sequence }}</td>
-                <td>{{ row.Ki_uM }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
+    <div class="mt-6 flex justify-end gap-4">
+      <a href="/dataset/export?data_id={{ data_id }}"
+        class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="button">Exportar a excel</button>
+      </a>
+    </div>
     <br>
-
-
+    <div class="inline-block min-w-full align-middle">
+      <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+        <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+          <h3 class="text-lg font-semibold mb-3 pt-4 md:pt-0">Proteínas Relacionadas</h3>
+          <div id="results-mobile" class="md:hidden mb-2 w-full rounded-md bg-white p-4">
+            {% for row in result_voc %}
+              <div class="flex items-center justify-between pt-2">
+                <div class="flex items-center">
+                  <p class="font-bold pr-2">Nombre Proteina:</p>
+                  <!-- <p> </p> -->
+                  <a href="/dataset/protein/{{row.id_obp}}" class="text-blue-600 font-medium">{{ row.Protein }}</a>
+                </div>
+              </div>
+              <div class="flex w-full items-center justify-between border-b pb-4">
+                <div>
+                  <!-- <p class="font-medium">Sequence: {{ row.sequence }}</p> -->
+                  <p class="text-xs text-gray-500">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="overflow-x-auto border border-gray-100 rounded-lg shadow-sm">
+            <table class="hidden min-w-full text-gray-900 md:table">
+              <thead class="rounded-lg text-left text-sm font-normal">
+                <tr>
+                  <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteínas</th>
+                  <!-- <th scope="col" class="px-3 py-5 font-medium">Sequence</th> -->
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-100">
+                {% for row in result_voc %}
+                <tr>
+                  <td class="whitespace-nowrap px-3 py-3">
+                    <a href="/dataset/protein/{{row.id_obp}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>
+                  </td>
+                  <!-- <td class="whitespace-nowrap px-3 py-3 text-xs break-all min-w-[300px]"> -->
+                    <!-- <p class="break-all font-mono text-xs  p-4 rounded-md "> -->
+                      <!-- {{ row.sequence }} -->
+                    <!-- </p> -->
+                  <!-- </td> -->
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
   {% endif %}
-  <a href="/dataset/export?data_id={{ data_id }}"
-    class="btn btn-success mt-2">
-      <button type="button">Exportar a excel</button>
-  </a>
-
+  </div>
 </div>
 {% endblock %}

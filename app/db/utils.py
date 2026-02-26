@@ -19,6 +19,7 @@ REQUIRED_COLUMNS = {
 }
 
 
+
 def load_excel(file_path: str) -> pd.DataFrame:
     df = pd.read_excel(file_path)
 
