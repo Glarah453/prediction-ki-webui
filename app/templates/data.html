@@ -18,13 +18,31 @@
       <div class="space-y-6">
         <div>
           <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Secuencia de aminoácidos Sin Signal Peptide:</h3>
-          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
-              {{ sequence_obp }}
-          </p>
+          <!-- <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
+          <!--     {{ sequence_obp }} -->
+          <!-- </p> -->
+          <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <button 
+                onclick="copyToClipboard('protein-sequence')"
+                class="absolute right-2 top-2 p-2 rounded-md bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-all"
+                title="Copiar secuencia"
+            >
+              <!-- <img id="copy-icon" src="/static/icons/copy.svg" class="w-4 h-4 opacity-60"> -->
+              <svg id="copy-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 opacity-60">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+              </svg>
+
+              <span id="copy-feedback" class="hidden text-[10px] font-bold text-green-600">¡Copiado!</span>
+            </button>
+
+            <p id="protein-sequence" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8">
+                {{ sequence_obp }}
+            </p>
+          </div>
         </div>
         <div>
           <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Secuencia de aminoácidos Sin Signal Peptide:</h3>
-          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
+          <p id="protein-sequence" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
               {{ sequence_obp_len }}
           </p>
         </div>
@@ -38,7 +56,7 @@
     <br>
     <div class="mt-6 flex justify-end gap-4">
       <a href="/dataset/export?data_id={{ data_id }}"
-        class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+        class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
           <button type="button">Exportar a excel</button>
       </a>
     </div>
@@ -101,9 +119,26 @@
       <div class="space-y-6">
         <div>
           <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Cadena de Smile:</h3>
-          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
-              {{ smile_voc }}
-          </p>
+          <!-- <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
+          <!--     {{ smile_voc }} -->
+          <!-- </p> -->
+          <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <button 
+                onclick="copyToClipboard('smile-voc')"
+                class="absolute right-2 top-2 p-2 rounded-md bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-all"
+                title="Copiar smile"
+            >
+              <!-- <img id="copy-icon" src="/static/icons/copy.svg" class="w-4 h-4 opacity-60"> -->
+              <svg id="copy-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 opacity-60">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+              </svg>
+
+              <span id="copy-feedback" class="hidden text-[10px] font-bold text-green-600">¡Copiado!</span>
+            </button>
+
+            <p id="smile-voc" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8">
+                {{ smile_voc }}
+            </p>
         </div>
         <div>
           <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Cadena de Smile:</h3>
@@ -121,7 +156,7 @@
     <br>
     <div class="mt-6 flex justify-end gap-4">
       <a href="/dataset/export?data_id={{ data_id }}"
-        class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+        class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
           <button type="button">Exportar a excel</button>
       </a>
     </div>
@@ -180,4 +215,26 @@
   {% endif %}
   </div>
 </div>
+<script>
+
+function copyToClipboard(elementId) {
+  const text = document.getElementById(elementId).innerText;
+  const icon = document.querySelector('#copy-icon');
+  const feedback = document.querySelector('#copy-feedback');
+
+  navigator.clipboard.writeText(text).then(() => {
+      // Feedback visual
+      icon.classList.add('hidden');
+      feedback.classList.remove('hidden');
+
+      // Volver al estado original después de 2 segundos
+      setTimeout(() => {
+          icon.classList.remove('hidden');
+          feedback.classList.add('hidden');
+      }, 2000);
+  }).catch(err => {
+      console.error('Error al copiar: ', err);
+  });
+}
+</script> 
 {% endblock %}

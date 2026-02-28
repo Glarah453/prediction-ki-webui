@@ -88,6 +88,31 @@ def count_data():
         db.close()
 
 
+def count_total_vocs():
+    db: Session = SessionLocal()
+    try:
+        count_vocs = db.query(func.count()).select_from(VOC).scalar()
+
+        # print(count_vocs)
+        return count_vocs
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+def count_total_obps():
+    db: Session = SessionLocal()
+    try:
+        count_obps = db.query(func.count()).select_from(Protein).scalar()
+
+        return count_obps
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+
+
 def voc_alls():
     db: Session = SessionLocal()
 

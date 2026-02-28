@@ -7,14 +7,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Lusitana:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/style.css">
-    <link href="{{ url_for('static', path='style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', path='css/output.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', path='style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
   </head>
   <body>
     <div class="flex h-screen flex-col md:flex-row md:overflow-hidden">
       <div class="w-full flex-none md:w-64">
-        <div class="flex h-full flex-col border bg-white px-3 py-4 md:px-2">
+        <div class="flex h-full flex-col border border-gray-200 shadow-md bg-white px-3 py-4 md:px-2">
           <a
             class="mb-2 flex h-20 items-end justify-start rounded-md bg-blue-600 p-4 md:h-40"
             href="/"

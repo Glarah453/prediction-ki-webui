@@ -1,20 +1,14 @@
 
-
-
-
 .font-lusitana {
     font-family: 'Lusitana', serif;
 }
-
-
-
 
 .tab-container {
     margin-top: 20px;
 }
 .tabs {
     display: flex;
-    border-bottom: 2px solid #ccc;
+    /* border-bottom: 2px solid #ccc; */
 }
 .tab {
     padding: 10px 20px;
@@ -31,10 +25,12 @@
 .tab-content {
     display: none;
     padding: 20px;
-    border: 1px solid #ccc;
+    border: none !important; /* El !important confirmará si hay otra regla ganando */
+    outline: none !important;
 }
 .tab-content.active {
-    display: block;
+    /* display: block; */
+    display: block !important; /* Visible cuando tiene la clase */
 }
 .input-new-obp {
   width: 300px;
@@ -50,12 +46,13 @@
 }
 
 .progress {
-  /* width: 100%; */
-  width: 650px;
+  width: 100%;
+  /* width: 650px; */
   background: #ddd;
   height: 20px;
   border-radius: 10px;
   overflow: hidden;
+  margin: 5px 0;    /* Un poco de espacio para que no pegue con el texto */
 }
 
 #progress-bar-s {
@@ -87,4 +84,19 @@
   width: 0%;
   background: #4CAF50;
   transition: width 0.5s;
+}
+
+
+@media (min-width: 768px) and (max-width: 1278px) {
+    /* Forzamos que el contenedor sea el que mande */
+    .overflow-x-auto {
+        display: block !important;
+        width: 100% !important;
+    }
+    
+    /* Forzamos que la tabla tenga un ancho mínimo para que aparezca el scroll */
+    table.md:table {
+        min-width: 900px !important; /* Ajusta este valor según lo ancho de tus columnas */
+        display: table !important;
+    }
 }

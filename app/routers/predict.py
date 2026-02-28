@@ -15,6 +15,8 @@ import traceback
 # from app.db.database import SessionLocal
 # from app.db.models import VOC, Protein
 from app.db.crud import (
+    count_total_vocs,
+    count_total_obps,
     protein_exists,
     voc_exists,
     voc_alls,
@@ -52,6 +54,10 @@ def predict_page(request: Request):
 
         vocs = voc_alls()
         proteins = obp_alls()
+        count_vocs = count_total_vocs()
+        count_obps = count_total_obps()
+
+        # print(count_obps)
 
         registry = ModelRegistry()
         models = registry.list_all_models()
@@ -71,6 +77,8 @@ def predict_page(request: Request):
                 "result": last_prediction,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "result": None,
                 "error": None,
@@ -105,6 +113,8 @@ def predict_submit(
 
         vocs = voc_alls()
         proteins = obp_alls()
+        count_vocs = count_total_vocs()
+        count_obps = count_total_obps()
 
         registry = ModelRegistry()
         models = registry.list_all_models()
@@ -194,6 +204,8 @@ def predict_submit(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "result": result,
                 "error": error,
@@ -219,6 +231,8 @@ def predict_submit(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "error": str(e),
                 "active_tab": "single"
@@ -244,6 +258,8 @@ def predict_ranking_obp(
 
     vocs = voc_alls()
     proteins = obp_alls()
+    count_vocs = count_total_vocs()
+    count_obps = count_total_obps()
 
     registry = ModelRegistry()
     models = registry.list_all_models()
@@ -335,6 +351,8 @@ def predict_ranking_obp(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "ranking_obp": df_top.to_dict(orient="records"),
                 "ranking_protein_id": protein.id,
@@ -362,6 +380,8 @@ def predict_ranking_obp(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "error": str(e),
                 "active_tab": "ranking_obp_x_vocs"
@@ -387,6 +407,8 @@ def predict_ranking_voc(
 
     vocs = voc_alls()
     proteins = obp_alls()
+    count_vocs = count_total_vocs()
+    count_obps = count_total_obps()
 
     registry = ModelRegistry()
     models = registry.list_all_models()
@@ -487,6 +509,8 @@ def predict_ranking_voc(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "ranking_voc": df_top.to_dict(orient="records"),
                 "ranking_voc_id": voc.id,
@@ -514,6 +538,8 @@ def predict_ranking_voc(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "error": str(e),
                 "active_tab": "ranking_voc_x_obps"
@@ -579,6 +605,8 @@ def ranking_new_protein(
         # vocs = db.query(VOC).all()
         vocs = voc_alls()
         proteins = obp_alls()
+        count_vocs = count_total_vocs()
+        count_obps = count_total_obps()
 
         sequence = "".join(sequence.split())
 
@@ -617,6 +645,8 @@ def ranking_new_protein(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "protein_name": protein_name,
                 "sequence": sequence,
@@ -647,6 +677,8 @@ def ranking_new_protein(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "error": str(e),
                 "active_tab": "ranking_new_protein"
@@ -654,7 +686,6 @@ def ranking_new_protein(
         )
     
     # finally:
-        vocs = voc_alls()
     #     db.close()
 
 
@@ -716,6 +747,8 @@ def ranking_new_voc(
 
         vocs = voc_alls()
         proteins = obp_alls()
+        count_vocs = count_total_vocs()
+        count_obps = count_total_obps()
 
         smile = "".join(smile.split())
 
@@ -752,6 +785,8 @@ def ranking_new_voc(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "voc_name": voc_name,
                 "smiles": smile,
@@ -782,6 +817,8 @@ def ranking_new_voc(
                 "request": request,
                 "vocs": vocs,
                 "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
                 "models": models,
                 "error": str(e),
                 "active_tab": "ranking_new_voc"
