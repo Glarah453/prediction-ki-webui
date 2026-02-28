@@ -32,17 +32,47 @@
     /* display: block; */
     display: block !important; /* Visible cuando tiene la clase */
 }
-.input-new-obp {
-  width: 300px;
+/* .input-new-obp { */
+/*   width: 300px; */
+/* } */
+/* .input-new-voc { */
+/*   width: 300px; */
+/* } */
+/* .textarea-new-obp { */
+/*   width: 500px; */
+/* } */
+/* .textarea-new-voc { */
+/*   width: 500px; */
+/* } */
+
+
+/* .content-graphics { */
+/*   width: 650px; */
+/*   height: 500px; */
+/* } */
+/* .contenedor { */
+/*   display: flex; */
+/*   width: 650px; */
+/*   gap: 15px;  */ 
+/* } */
+
+/* .columna { */
+/*   flex: 1; */ 
+/* } */
+.bar {
+  width: 100%;
+  /* width: 650px; */
+  background: #ddd;
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
 }
-.input-new-voc {
-  width: 300px;
-}
-.textarea-new-obp {
-  width: 500px;
-}
-.textarea-new-voc {
-  width: 500px;
+
+#progress {
+  height: 100%;
+  width: 0%;
+  background: #4CAF50;
+  transition: width 0.5s;
 }
 
 .progress {
