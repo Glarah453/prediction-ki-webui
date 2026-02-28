@@ -659,6 +659,33 @@
             <!-- <br> -->
           </div>
         </div>
+        <div class="mb-4">
+          <label for="model_name" class="mb-2 block text-sm font-medium">
+            Modelo
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <select 
+              name="model_name"
+              id="model_name" 
+              class="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+              required
+            >
+              <option value="" selected disabled>
+                Selecciona un Modelo
+              </option>
+              {% for model in models %}
+                <option value="{{ model.name }}">
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                </option>
+              {% endfor %}
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12H12m-8.25 5.25h16.5" />
+            </svg>
+            <!-- <br><br> -->
+          </div>
+        </div>
         <div class="mt-6 flex justify-end gap-4">
           {% if ranking_results_voc %}
           <a href="/predict/export?ranking_id={{ ranking_id }}"
@@ -828,6 +855,33 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" />
             </svg>
             <!-- <br> -->
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="model_name" class="mb-2 block text-sm font-medium">
+            Modelo
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <select 
+              name="model_name"
+              id="model_name" 
+              class="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+              required
+            >
+              <option value="" selected disabled>
+                Selecciona un Modelo
+              </option>
+              {% for model in models %}
+                <option value="{{ model.name }}">
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                </option>
+              {% endfor %}
+            </select>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12H12m-8.25 5.25h16.5" />
+            </svg>
+            <!-- <br><br> -->
           </div>
         </div>
         <div class="mt-6 flex justify-end gap-4">

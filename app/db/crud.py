@@ -265,6 +265,29 @@ def get_all_voc_features(voc_feature_set: str) -> dict:
         db.close()
 
 
+def get_all_voc_mordred_features(voc_feature_set: str) -> dict:
+    db: Session = SessionLocal()
+
+    try:
+        voc_rows = (
+            db.query(VOC.id, VOC.name, VOCFeaturesMordred.features)
+            .join(VOCFeaturesMordred)
+            .filter(VOCFeaturesMordred.feature_set == voc_feature_set)
+            .all()
+        )
+
+        if not voc_rows:
+            raise ValueError("VOC features not found")
+        return voc_rows
+    
+    except Exception as e:
+        raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+        
+
+
 def get_mordred_features(voc_id: int) -> dict:
     db: Session = SessionLocal()
 

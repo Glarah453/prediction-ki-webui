@@ -33,6 +33,7 @@ from app.db.crud import (
     get_smina_features,
     get_all_voc_features,
     get_all_protein_features,
+    get_all_voc_mordred_features,
 )
 # from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures
 from app.ml.prediction.predictor import KiPredictor
@@ -278,14 +279,8 @@ def predict_ranking_obp(
         # protein_features = predictor._get_protein_features(protein.id)
         protein_features = get_protein_features(protein.id)
 
-        # voc_rows = (
-        #     db.query(VOC.id, VOC.name, VOCFeatures.features)
-        #     .join(VOCFeatures)
-        #     .filter(VOCFeatures.feature_set == predictor.voc_feature_set)
-        #     .all()
-        # )
-
         voc_rows = get_all_voc_features(predictor.voc_feature_set)
+        # voc_rows_mordred = get_all_voc_mordred_features(predictor.voc_feature_mordred_set)
 
         rows = []
 
@@ -426,13 +421,8 @@ def predict_ranking_voc(
 
         # vocs_features = predictor._get_voc_features(voc.id)
         vocs_features = get_voc_features(voc.id)
+        # vocs_features_mordred = get_mordred_features(voc.id)
 
-        # protein_rows = (
-        #     db.query(Protein.id, Protein.name, ProteinFeatures.features)
-        #     .join(ProteinFeatures)
-        #     .filter(ProteinFeatures.feature_set == predictor.protein_feature_set)
-        #     .all()
-        # )
 
         protein_rows = get_all_protein_features(predictor.protein_feature_set)
 
@@ -586,44 +576,67 @@ def ranking_new_protein(
     protein_name: str = Form(...),
     sequence: str = Form(...),
     top_k: int = Form(20),
-    # model_name: str = Form(...)
+    model_name: str = Form(...)
     # db: Session = Depends(get_db)
 ):
     try:
-        registry = ModelRegistry()
-        models = registry.list_all_models()
-        print(models)
-        model_type = registry.list_by_framework("xgb")
-        print(model_type)
-        
-        #predictor = model_registry.get(model_name)
-        # predictor = KiPredictor(db, model_name='xgb_v0')
-        model_bundle = request.app.state.model_manager.get_model('xgb_v0')
-        # predictor = KiPredictor(model_name='xgb_v0')
-        predictor = KiPredictor(model_bundle)
-
-        # vocs = db.query(VOC).all()
         vocs = voc_alls()
         proteins = obp_alls()
         count_vocs = count_total_vocs()
         count_obps = count_total_obps()
 
-        sequence = "".join(sequence.split())
+        registry = ModelRegistry()
+        models = registry.list_all_models()
+        print(models)
+        model_xgb = registry.list_by_framework("xgb")
+        print(model_xgb)
 
-        df_top = predictor.rank_new_protein(
-            protein_name=protein_name,
-            protein_sequence=sequence,
-            vocs=vocs,
-            top_k=top_k
-        )
+        # sequence = "".join(sequence.split())
+        sequence = "".join(str(sequence or "").split()).upper()
+        
+        #predictor = model_registry.get(model_name)
+        # predictor = KiPredictor(db, model_name='xgb_v0')
+        
+        if model_name.startswith("xgb"):
+            model_bundle = request.app.state.model_manager.get_model(model_name)
+            # predictor = KiPredictor(model_name='xgb_v0')
+            predictor = KiPredictor(model_bundle)
 
-        # request.session["ranking_df_obp"] = df_top.to_dict("records")
-        # request.session["ranking_title_obp"] = f"Ranking proteína nueva: {protein_name}"
+            df_top = predictor.rank_new_protein(
+                protein_name=protein_name,
+                protein_sequence=sequence,
+                vocs=vocs,
+                top_k=top_k
+            )
+            # request.session["ranking_df_voc"] = df_top.to_dict("records")
+            # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
 
-        ranking_id = save_ranking(
-            df=df_top,
-            title=f"Ranking proteína nueva: {protein_name}"
-        )
+            ranking_id = save_ranking(
+                df=df_top,
+                title=f"Ranking proteína nueva: {protein_name}"
+            )
+
+        elif model_name.startswith("lgbm"):
+            model_bundle = request.app.state.model_manager.get_model('xgb_v0')
+            # predictor = KiPredictor(model_name='xgb_v0')
+            predictor = KiPredictor(model_bundle)
+
+            df_top = predictor.rank_new_protein(
+                protein_name=protein_name,
+                protein_sequence=sequence,
+                vocs=vocs,
+                top_k=top_k
+            )
+            # request.session["ranking_df_voc"] = df_top.to_dict("records")
+            # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
+
+            ranking_id = save_ranking(
+                df=df_top,
+                title=f"Ranking proteína nueva: {protein_name}"
+            )
+
+        else:
+            raise ValueError(f"Modelo no soportado: {model_name}")
 
 
         # return templates.TemplateResponse(
@@ -685,40 +698,6 @@ def ranking_new_protein(
             }
         )
     
-    # finally:
-    #     db.close()
-
-
-
-# @router.get("/ranking_new_protein/export")
-# def export_ranking_new_protein(ranking_id: str):
-#     cached = get_ranking(ranking_id)
-#
-#     if not cached:
-#         return {"error": "No hay ranking para exportar"}
-#
-#     df = cached["df"]
-#     title = cached["title"]
-#
-#     output = io.BytesIO()
-#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-#         df.to_excel(writer, sheet_name="Ranking", index=False)
-#
-#     output.seek(0)
-#
-#     filename = f"{title.replace(' ', '_')}.xlsx"
-#
-#     # opcional: limpiar cache
-#     delete_ranking(ranking_id)
-#
-#     return StreamingResponse(
-#         output,
-#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-#         headers={
-#             "Content-Disposition": f"attachment; filename={filename}"
-#         }
-#     )
-
     
 @router.post("/ranking_new_voc", response_class=HTMLResponse)
 def ranking_new_voc(
@@ -726,45 +705,66 @@ def ranking_new_voc(
     voc_name: str = Form(...),
     smile: str = Form(...),
     top_k: int = Form(20),
-    # model_name: str = Form(...)
+    model_name: str = Form(...)
     # db: Session = Depends(get_db)
 ):
     try:
+        vocs = voc_alls()
+        proteins = obp_alls()
+        count_vocs = count_total_vocs()
+        count_obps = count_total_obps()
+
         registry = ModelRegistry()
         models = registry.list_all_models()
         print(models)
         model_type = registry.list_by_framework("xgb")
         print(model_type)
 
+        # smile = "".join(smile.split())
+        smile = "".join(str(smile or "").split()).upper()
+
         #predictor = model_registry.get(model_name)
         # predictor = KiPredictor(db, model_name='xgb_v0')
-        model_bundle = request.app.state.model_manager.get_model('xgb_v0')
-        # predictor = KiPredictor(model_name='xgb_v0')
-        predictor = KiPredictor(model_bundle)
+        if model_name.startswith("xgb"):
+            model_bundle = request.app.state.model_manager.get_model(model_name)
+            # predictor = KiPredictor(model_name='xgb_v0')
+            predictor = KiPredictor(model_bundle)
 
-        # vocs = db.query(VOC).all()
-        # proteins = db.query(Protein).all()
+            df_top = predictor.rank_new_voc(
+                voc_name=voc_name,
+                voc_smile=smile,
+                proteins=proteins,
+                top_k=top_k
+            )
+            # request.session["ranking_df_voc"] = df_top.to_dict("records")
+            # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
 
-        vocs = voc_alls()
-        proteins = obp_alls()
-        count_vocs = count_total_vocs()
-        count_obps = count_total_obps()
+            ranking_id = save_ranking(
+                df=df_top,
+                title=f"Ranking VOC nuevo: {voc_name}"
+            )
 
-        smile = "".join(smile.split())
+        elif model_name.startswith("lgbm"):
+            model_bundle = request.app.state.model_manager.get_model('xgb_v0')
+            # predictor = KiPredictor(model_name='xgb_v0')
+            predictor = KiPredictor(model_bundle)
 
-        df_top = predictor.rank_new_voc(
-            voc_name=voc_name,
-            voc_smile=smile,
-            proteins=proteins,
-            top_k=top_k
-        )
-        # request.session["ranking_df_voc"] = df_top.to_dict("records")
-        # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
+            df_top = predictor.rank_new_voc(
+                voc_name=voc_name,
+                voc_smile=smile,
+                proteins=proteins,
+                top_k=top_k
+            )
+            # request.session["ranking_df_voc"] = df_top.to_dict("records")
+            # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
 
-        ranking_id = save_ranking(
-            df=df_top,
-            title=f"Ranking VOC nuevo: {voc_name}"
-        )
+            ranking_id = save_ranking(
+                df=df_top,
+                title=f"Ranking VOC nuevo: {voc_name}"
+            )
+
+        else:
+            raise ValueError(f"Modelo no soportado: {model_name}")
 
         # return templates.TemplateResponse(
         #     "predict.html",
@@ -825,10 +825,6 @@ def ranking_new_voc(
             }
         )
     
-    # finally:
-    #     db.close()
-
-
 
 # @router.get("/ranking_new_voc/export")
 # def export_ranking_new_voc(ranking_id: str):

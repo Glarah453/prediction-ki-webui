@@ -56,6 +56,7 @@ class KiPredictor:
 
         self.voc_feature_set = self.feature_config["voc_feature_set"]
         self.protein_feature_set = self.feature_config["protein_feature_set"]
+        self.voc_feature_mordred_set = "mordred_v1"
         self.n_data_set = self.feature_config['n_data']
         self.expected_features = self.feature_config["features"]
 
@@ -93,22 +94,6 @@ class KiPredictor:
             prot_feat = get_protein_features(protein_id)
             smina_feat = get_smina_features(voc_id, protein_id)
 
-            # self.df_smina = pd.read_excel("original_data/dataset_smina - 1458x3057.xlsx")
-            # df_smina = self.df_smina
-            #
-            # filtro = (
-            #     (df_smina['Compound name'] == voc_name) &
-            #     (df_smina['proteina'] == protein_name)
-            # )
-
-            # resultado = df_smina[filtro]
-
-            # if resultado.empty:
-            # if smina_feat.empty:
-                # return "La combinación no existe"
-                # raise ValueError("No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost")
-
-            # dataset_predictivo = resultado.drop(['Compound name', 'proteina', 'Binding_Affinity'], axis=1)
             row = {}
 
             for k, v in voc_mordred_feat.items():
@@ -161,16 +146,20 @@ class KiPredictor:
             # continue
 
 
-        # proteína UNA VEZ
+        # proteína features UNA VEZ
         prot_feat = generate_protein_features(protein_sequence)
+
+        # Todos los features de VOCs
+        voc_rows = get_all_voc_features(self.voc_feature_set)
 
         rows = []
         voc_ids = []
         voc_names = []
 
-        for voc in vocs:
+        # for voc in vocs:
+        for voc_id, voc_name, voc_feat in voc_rows:
             # voc_feat = self._get_voc_features(voc.id)
-            voc_feat = get_voc_features(voc.id)
+            # voc_feat = get_voc_features(voc.id)
 
             row = {}
 
@@ -182,11 +171,14 @@ class KiPredictor:
             for k, v in prot_feat.items():
                 row[k] = v
 
+            # row["voc_id"] = voc_id
+            # row["voc_name"] = voc_name
             rows.append(row)
-            voc_ids.append(voc.id)
-            voc_names.append(voc.name)
+            voc_ids.append(voc_id)
+            voc_names.append(voc_name)
 
         df = pd.DataFrame(rows)
+        # df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
 
         # alineación estricta (CLAVE)
         df = df.reindex(
@@ -260,16 +252,20 @@ class KiPredictor:
 
         # print("smile: ", voc_smile)
 
-        # VOC UNA VEZ
+        # VOC Features UNA VEZ
         voc_feat = generate_voc_features(voc_smile)
+
+        # todos los features de proteins
+        protein_rows = get_all_protein_features(self.protein_feature_set)
 
         rows = []
         prot_ids = []
         prot_names = []
 
-        for prot in proteins:
+        # for prot in proteins:
+        for prot_id, prot_name, prot_feat in protein_rows:
             # prot_feat = self._get_protein_features(prot.id)
-            prot_feat = get_protein_features(prot.id)
+            # prot_feat = get_protein_features(prot.id)
 
             row = {}
 
@@ -282,10 +278,11 @@ class KiPredictor:
                 row[k] = v
 
             rows.append(row)
-            prot_ids.append(prot.id)
-            prot_names.append(prot.name)
+            prot_ids.append(prot_id)
+            prot_names.append(prot_name)
 
         df = pd.DataFrame(rows)
+        # df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
 
         # alineación estricta (CLAVE)
         df = df.reindex(
