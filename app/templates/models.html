@@ -118,8 +118,13 @@
       </div>
     </form>
     {% if error %}
-      <hr>
-      <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p>
+      <!-- <hr> -->
+      <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+      <div id="state-error" aria-live="polite" aria-atomic="true">
+        <p className="mt-2 text-sm text-red-500">
+          {{ error }}
+        </p>
+      </div>
     {% endif %}
           
     {% if results and configs %}
@@ -167,8 +172,6 @@
         <h3 class="text-lg font-semibold mb-4 mt-3 md:pt-0">Comparación de Entrenamiento de Modelos</h3>
         
         <div class="w-full max-w-none">
-          <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full px-2"> -->
-          <!-- <div class="grid grid-cols-2 md:grid-cols-1 gap-6 w-full"> -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <!-- <div class="grid gap-4 w-full" style="grid-template-columns: 1fr;" id="models-grid"> -->
             {% for m in [model_1, model_2] %}
@@ -185,9 +188,12 @@
                 <p class="text-sm text-gray-600"><b>Data size:</b> <span class="text-gray-900 font-mono">{{ configs[m].n_data }}</span></p>
                 <p class="text-sm text-gray-600"><b>Feature size:</b> <span class="text-gray-900 font-mono">{{ configs[m].n_features }}</span></p>
                 <p class="text-sm text-gray-600"><b>Target Transform:</b> <span class="text-gray-900">{{ configs[m].target_transform }}</span></p>
-                <p class="text-sm text-gray-600"><b>N° Trials:</b> <span class="text-gray-900">{{ configs[m].n_trials }}</span></p>
+                <p class="text-sm text-gray-600"><b>N° de Trials:</b> <span class="text-gray-900">{{ configs[m].n_trials }}</span></p>
                 <p class="text-sm text-gray-600"><b>Scaler:</b> <span class="text-gray-900">{{ configs[m].scaler }}</span></p>
+                <p class="text-sm text-gray-600"><b>Random State:</b> <span class="text-gray-900">{{ configs[m].random_state }}</span></p>
                 <p class="text-sm text-gray-600"><b>Metrica:</b> <span class="text-blue-600 font-bold uppercase">{{ configs[m].metric }}</span></p>
+                <p class="text-sm text-gray-600"><b>Cross Validate:</b> <span class="text-blue-600 font-bold uppercase">{{ configs[m].cv }}</span></p>
+                <p class="text-sm text-gray-600"><b>N° de Folds:</b> <span class="text-blue-600 font-bold uppercase">{{ configs[m].cv_folds }}</span></p>
                 <p class="text-sm text-gray-600"><b>Train/Test size:</b> <span class="text-gray-900">{{ configs[m].train_size }} / {{ configs[m].test_size }}</span></p>
               </div>
 

@@ -88,7 +88,7 @@ class OptunaNoCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} - Tiempo Estimado = {time_estimed} - Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
                 # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['r2']:.4f}"
             )
             append_task_message(
@@ -106,7 +106,7 @@ class OptunaNoCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} - Tiempo Estimado = {time_estimed} - Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
                 # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['rmse']:.4f}"
             )
             append_task_message(
@@ -123,7 +123,7 @@ class OptunaNoCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} - Tiempo Estimado = {time_estimed} - Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
                 # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['mae']:.4f}"
             )
             append_task_message(
@@ -220,7 +220,7 @@ class OptunaCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} - Tiempo Estimado = {time_estimed} - Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
                 message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 con CV - Scores: {float(np.mean(r2_scores)):.4f}"
             )
             append_task_message(
@@ -234,7 +234,7 @@ class OptunaCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} - Tiempo Estimado = {time_estimed} - Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
                 message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 con CV - Scores: {float(np.mean(rmse_scores)):.4f}"
             )
             append_task_message(
@@ -248,7 +248,7 @@ class OptunaCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} - Tiempo Estimado = {time_estimed} - Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
                 message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 con CV - Scores: {float(np.mean(mae_scores)):.4f}"
             )
             append_task_message(

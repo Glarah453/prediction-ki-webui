@@ -76,15 +76,15 @@
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div>
-                  <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
                   <p class="text-xs text-gray-500">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
                 </div>
               </div>
             {% endfor %}
           </div>
-          <div class="overflow-x-auto rounded-lg">
+          <!-- <div class="overflow-x-auto rounded-lg"> -->
+          <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2">
             <table class="hidden min-w-full text-gray-900 md:table">
-              <thead class="rounded-lg text-left text-sm font-normal">
+              <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOCs</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Smile</th> -->
@@ -97,7 +97,6 @@
                   <td class="whitespace-nowrap px-3 py-3">
                     <a href="/dataset/compound/{{row.id_voc}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
                   </td>
-                  <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.smile }}</td> -->
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
                 </tr>
                 {% endfor %}
@@ -119,9 +118,7 @@
       <div class="space-y-6">
         <div>
           <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Cadena de Smile:</h3>
-          <!-- <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
-          <!--     {{ smile_voc }} -->
-          <!-- </p> -->
+
           <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
             <button 
                 onclick="copyToClipboard('smile-voc')"
@@ -176,15 +173,15 @@
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div>
-                  <!-- <p class="font-medium">Sequence: {{ row.sequence }}</p> -->
                   <p class="text-xs text-gray-500">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
                 </div>
               </div>
             {% endfor %}
           </div>
-          <div class="overflow-x-auto border border-gray-100 rounded-lg shadow-sm">
+          <!-- <div class="overflow-x-auto border border-gray-100 rounded-lg shadow-sm"> -->
+          <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2">
             <table class="hidden min-w-full text-gray-900 md:table">
-              <thead class="rounded-lg text-left text-sm font-normal">
+              <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteínas</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Sequence</th> -->
@@ -197,11 +194,7 @@
                   <td class="whitespace-nowrap px-3 py-3">
                     <a href="/dataset/protein/{{row.id_obp}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>
                   </td>
-                  <!-- <td class="whitespace-nowrap px-3 py-3 text-xs break-all min-w-[300px]"> -->
-                    <!-- <p class="break-all font-mono text-xs  p-4 rounded-md "> -->
-                      <!-- {{ row.sequence }} -->
-                    <!-- </p> -->
-                  <!-- </td> -->
+
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
                 </tr>
                 {% endfor %}

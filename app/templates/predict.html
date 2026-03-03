@@ -169,8 +169,13 @@
     </form>
 
     {% if error %}
-      <hr>
-      <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p>
+      <!-- <hr> -->
+      <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+      <div id="state-error" aria-live="polite" aria-atomic="true">
+        <p className="mt-2 text-sm text-red-500">
+          {{ error }}
+        </p>
+      </div>
     {% endif %}
 
     {% if result %}
@@ -328,8 +333,13 @@
     </form>
 
     {% if error %}
-      <hr>
-      <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p>
+      <!-- <hr> -->
+      <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+      <div id="state-error" aria-live="polite" aria-atomic="true">
+        <p className="mt-2 text-sm text-red-500">
+          {{ error }}
+        </p>
+      </div>
     {% endif %}
 
     {% if ranking_obp %}
@@ -357,9 +367,10 @@
               </div>
             {% endfor %}
           </div>
-          <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide">
+          <!-- <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide"> -->
+          <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
             <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
-              <thead class="rounded-lg text-left text-sm font-normal">
+              <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOC</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
@@ -370,7 +381,8 @@
               <tbody class="bg-white divide-y divide-gray-100">
                 {% for row in ranking_obp %}
                 <tr>
-                  <td class="whitespace-nowrap px-3 py-3">
+                  <!-- <td class="whitespace-nowrap px-3 py-3"> -->
+                  <td class="px-3 py-3">
                     <a href="/dataset/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
@@ -508,8 +520,13 @@
     </form>
 
     {% if error %}
-      <hr>
-      <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p>
+      <!-- <hr> -->
+      <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+      <div id="state-error" aria-live="polite" aria-atomic="true">
+        <p className="mt-2 text-sm text-red-500">
+          {{ error }}
+        </p>
+      </div>
     {% endif %}
 
     {% if ranking_voc %}
@@ -537,9 +554,10 @@
               </div>
             {% endfor %}
           </div>
-          <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide">
+          <!-- <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide"> -->
+          <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
             <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
-              <thead class="rounded-lg text-left text-sm font-normal">
+              <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteína</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
@@ -708,8 +726,13 @@
       </div>
     </form>
     {% if error %}
-      <hr>
-      <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p>
+      <!-- <hr> -->
+      <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+      <div id="state-error" aria-live="polite" aria-atomic="true">
+        <p className="mt-2 text-sm text-red-500">
+          {{ error }}
+        </p>
+      </div>
     {% endif %}
 
     {% if ranking_results_voc %}
@@ -736,9 +759,10 @@
               </div>
             {% endfor %}
           </div>
-          <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide">
+          <!-- <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide"> -->
+          <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
             <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
-              <thead class="rounded-lg text-left text-sm font-normal">
+              <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOC</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
@@ -907,8 +931,13 @@
     </form>
     
     {% if error %}
-      <hr>
-      <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p>
+      <!-- <hr> -->
+      <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+      <div id="state-error" aria-live="polite" aria-atomic="true">
+        <p className="mt-2 text-sm text-red-500">
+          {{ error }}
+        </p>
+      </div>
     {% endif %}
 
     {% if ranking_results_obp %}
@@ -936,9 +965,10 @@
               </div>
             {% endfor %}
           </div>
-          <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide">
+          <!-- <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide"> -->
+          <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
             <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
-              <thead class="rounded-lg text-left text-sm font-normal">
+              <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteína</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>

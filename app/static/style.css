@@ -116,6 +116,20 @@
   transition: width 0.5s;
 }
 
+.fade-in-fast {
+  animation: fadeInQuick 0.3s ease-out forwards;
+}
+
+@keyframes fadeInQuick {
+  from {
+    opacity: 0;
+    transform: translateY(-5px); /* Movimiento mínimo para que no tarde */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 @media (min-width: 768px) and (max-width: 1278px) {
     /* Forzamos que el contenedor sea el que mande */

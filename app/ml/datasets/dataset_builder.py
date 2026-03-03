@@ -65,11 +65,6 @@ def build_raw_dataset(db: Session, n_data=None) -> pd.DataFrame:
         axis=1
     )
 
-    # prefijo para evitar colisiones
-    # df_voc = df_voc.rename(
-    #     columns=lambda c: f"voc_{c}" if c not in ["voc_id"] else c
-    # )
-
     # -----------------------------
     # 3️⃣ Protein features
     # -----------------------------
@@ -87,10 +82,6 @@ def build_raw_dataset(db: Session, n_data=None) -> pd.DataFrame:
         axis=1
     )
 
-    # df_prot = df_prot.rename(
-    #     columns=lambda c: f"prot_{c}" if c not in ["protein_id"] else c
-    # )
-
     # -----------------------------
     # 4️⃣ Merge final
     # -----------------------------
@@ -101,16 +92,15 @@ def build_raw_dataset(db: Session, n_data=None) -> pd.DataFrame:
     )
 
 
-    # df = pd.read_excel("original_data/dataset_cov_obps_4 - 1459x3427.xlsx")
-    # df = df.drop(['Compound name', 'protein_name','Smiles','AA Sequence W/O signal peptide'], axis=1)
-    # df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
     if n_data is None:
-        df = df.drop(["voc_id","protein_id"], axis=1)
+        # df = df.drop(["voc_id","protein_id"], axis=1)
+        df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
 
         return df
     else:
         df = df.iloc[:n_data, :]
-        df = df.drop(["voc_id","protein_id"], axis=1)
+        # df = df.drop(["voc_id","protein_id"], axis=1)
+        df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
 
         return df
 
@@ -139,6 +129,15 @@ def build_raw_dataset_smina(db: Session, n_data=None) -> pd.DataFrame:
         SminaTrainingPair.affinity,
         SminaTrainingPair.features
     ).all()
+
+    # pairs_smina = db.query(
+    #     TrainingPair.voc_id,
+    #     TrainingPair.protein_id,
+    #     TrainingPair.affinity,
+    #     SminaTrainingPair.features
+    # )
+    # .join(SminaTrainingPair)
+    # .all()
 
     if not pairs:
         return pd.DataFrame()
@@ -208,12 +207,14 @@ def build_raw_dataset_smina(db: Session, n_data=None) -> pd.DataFrame:
 
 
     if n_data is None:
-        df = df.drop(["voc_id","protein_id"], axis=1)
+        # df = df.drop(["voc_id","protein_id"], axis=1)
+        df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
 
         return df
     else:
         df = df.iloc[:n_data, :]
-        df = df.drop(["voc_id","protein_id"], axis=1)
+        # df = df.drop(["voc_id","protein_id"], axis=1)
+        df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
 
         return df
 

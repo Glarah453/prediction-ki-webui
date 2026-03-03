@@ -30,8 +30,6 @@ from app.ml.registry.model_registry import ModelRegistry
 
 
 
-
-
 def run_training_opt_with_task(
     model_type: str,
     cv_folds: int,
@@ -48,7 +46,7 @@ def run_training_opt_with_task(
     try:
         db: Session = SessionLocal()
 
-        append_task_message(task_id, "🔍⚒️ Iniciando Optimización de Hiperparametros ⚒️🔍")
+        append_task_message(task_id, "\t🔍🔍🔍🔍🔍⚒️ Iniciando Optimización de Hiperparametros ⚒️🔍🔍🔍🔍🔍")
         # append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['']} - Scoring: {scoring}⚙️ ")
 
 
@@ -57,7 +55,7 @@ def run_training_opt_with_task(
         # =========================
         if model_type == "xgb":
             
-            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['xgb_cant_data']} - Scoring: {scoring}⚙️ ")
+            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['cant_data']} - Scoring: {scoring}⚙️ ")
             model_class = XGBModel
             # param_space = eval(xgb_params)
 
@@ -75,8 +73,9 @@ def run_training_opt_with_task(
             # =========================
             # Dataset
             # =========================
-            dataset = build_raw_dataset(db, n_data=int(form["xgb_cant_data"]))
-            append_task_message(task_id, f"📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....📥")
+            # dataset = build_raw_dataset(db, n_data=int(form["xgb_cant_data"]))
+            dataset = build_raw_dataset(db, n_data=int(form["cant_data"]))
+            append_task_message(task_id, f"📥📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....📥📥")
             
             # print("datos:", dataset)
             # print("datos columns:", dataset.columns)
@@ -92,7 +91,7 @@ def run_training_opt_with_task(
                 # target=model_bundle["target"]
             )
             porcent_1, porcent_2 = ratio_string(test_size)
-            append_task_message(task_id, f"✂️✂️ Split {porcent_1} para entrenamiento y {porcent_2} para testeo realizado...✂️✂️")
+            append_task_message(task_id, f"\t✂️✂️✂️✂️ Split {porcent_1} para entrenamiento y {porcent_2} para testeo realizado...✂️✂️✂️✂️")
             append_task_message(task_id, f"Train size: X = ({X_train_scaled.shape[0]}) filas, ({X_train_scaled.shape[1]}) Columnas,  Y = ({y_train_trans.shape[0]}) filas")
             append_task_message(task_id, f"Test size: X = ({X_test_scaled.shape[0]}) filas, ({X_test_scaled.shape[1]}) Columnas,  Y = ({y_test_trans.shape[0]}) filas")
             # append_task_message(task_id, f"Train size Y: ({y_train_trans.shape[0]}) filas")
@@ -104,7 +103,7 @@ def run_training_opt_with_task(
 
         elif model_type == "lgbm":
 
-            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['lgbm_cant_data']} - Scoring: {scoring}⚙️ ")
+            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['cant_data']} - Scoring: {scoring}⚙️ ")
             model_class = LGBMModel
             # param_space = eval(lgbm_params)
 
@@ -120,8 +119,9 @@ def run_training_opt_with_task(
             # =========================
             # Dataset
             # =========================
-            dataset = build_raw_dataset_smina(db, n_data=int(form["lgbm_cant_data"]))
-            append_task_message(task_id, f"📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....")
+            # dataset = build_raw_dataset_smina(db, n_data=int(form["lgbm_cant_data"]))
+            dataset = build_raw_dataset_smina(db, n_data=int(form["cant_data"]))
+            append_task_message(task_id, f"📥📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....📥📥")
 
             # print("datos:", dataset)
 
@@ -135,7 +135,7 @@ def run_training_opt_with_task(
                 # target=model_bundle["target"]
             )
             porcent_1, porcent_2 = ratio_string(test_size)
-            append_task_message(task_id, f"✂️✂️ Split {porcent_1} para entrenamiento y {porcent_2} para testeo realizado...✂️✂️")
+            append_task_message(task_id, f"\t✂️✂️✂️✂️ Split {porcent_1} para entrenamiento y {porcent_2} para testeo realizado...✂️✂️✂️✂️")
             append_task_message(task_id, f"Train size: X = ({X_train_scaled.shape[0]}) filas, ({X_train_scaled.shape[1]}) Columnas,  Y = ({y_train_trans.shape[0]}) filas")
             append_task_message(task_id, f"Test size: X = ({X_test_scaled.shape[0]}) filas, ({X_test_scaled.shape[1]}) Columnas,  Y = ({y_test_trans.shape[0]}) filas")
             # append_task_message(task_id, f"Train size Y: ({y_train_trans.shape[0]}) filas")
@@ -163,7 +163,7 @@ def run_training_opt_with_task(
 
         append_task_message(
             task_id,
-            f"🧷🧷🧷 Optimización con CV de {cv_folds}.....🧷🧷🧷" if cv_folds > 1 else "🧷🧷🧷 Optimización sin CV.....🧷🧷🧷"
+            f"\t🧷🧷🧷🧷🧷🧷 Optimización con CV de {cv_folds}.....🧷🧷🧷🧷🧷🧷" if cv_folds > 1 else "\t🧷🧷🧷🧷🧷🧷 Optimización sin CV.....🧷🧷🧷🧷🧷🧷"
         )      
         # append_task_message(task_id, f"🧷 Invervalo de Busqueda de Parametros: {param_space}...")
 
@@ -191,7 +191,7 @@ def run_training_opt_with_task(
 
         if is_task_cancelled(task_id):
             update_task(task_id, status="cancelled", progress=100)
-            append_task_message(task_id, "⛔⛔⛔ Proceso cancelado por el usuario ⛔⛔⛔")
+            append_task_message(task_id, "\t⛔⛔⛔ Proceso cancelado por el usuario ⛔⛔⛔")
             append_task_message(task_id, f"🔧 Mejores Parametros: {result['best_params']}")
             append_task_message(task_id, f"📉 Mejor Valor de Metrica: {result['best_value']:.4f}")
             append_task_message(task_id, f"📋 Total de Trials: {result['n_trials']}")
@@ -200,7 +200,7 @@ def run_training_opt_with_task(
 
         update_task(task_id, alert="✅✅✅ Optimización finalizada ✅✅✅")
         update_task(task_id, end=f"📦 Construyendo Modelo {model_type} con mejores parametros para guardarlo...")
-        append_task_message(task_id, "✅✅✅ Optimización finalizada ✅✅✅")
+        append_task_message(task_id, "\t✅✅✅✅✅✅ Optimización finalizada ✅✅✅✅✅✅")
         append_task_message(task_id, f"🔧 Mejores Parametros: {result['best_params']}")
         append_task_message(task_id, f"📈 Mejor Valor de Metrica: {result['best_value']:.4f}")
         append_task_message(task_id, f"📋 Total de Trials: {result['n_trials']}")
@@ -238,7 +238,7 @@ def run_training_opt_with_task(
         final_model.feature_names = features
 
         append_task_message(task_id, f"🛠️⚙️ Entrenando el Modelo {model_type} con mejores parametros")
-        update_task(task_id, end=f"📦⚙️ Entrenando el Modelo {model_type} con mejores parametros para guardarlo...")
+        update_task(task_id, end=f"📦⚙️ Entrenando el Modelo {model_type} con mejores parametros para guardar en PKL...")
 
         final_model.train(X_train_scaled, y_train_trans)
         y_preds = final_model.predict(X_test_scaled)
@@ -247,15 +247,15 @@ def run_training_opt_with_task(
 
         if scoring == "r2":
             best_metric = f"{metrics['r2']:.4f}"
-            append_task_message(task_id, f"📊 Metrica obtenida con mejores parametros: {best_metric}")
+            append_task_message(task_id, f"📊 Metrica obtenida con mejores parametros: {best_metric} 📊")
 
         elif scoring == "rmse":
-            best_metric = metrics["rmse"]
-            append_task_message(task_id, f"📊 Metrica obtenida con mejores parametros: {best_metric}")
+            best_metric = f"{metrics['rmse']:.4f}"
+            append_task_message(task_id, f"📊 Metrica obtenida con mejores parametros: {best_metric} 📊")
 
         elif scoring == "mae":
-            best_metric = metrics["mae"]
-            append_task_message(task_id, f"📊 Metrica obtenida con mejores parametros: {best_metric}")
+            best_metric = f"{metrics['mae']:.4f}"
+            append_task_message(task_id, f"📊 Metrica obtenida con mejores parametros: {best_metric} 📊")
 
         feature_metadata = {
             "model": model_type,
@@ -285,8 +285,8 @@ def run_training_opt_with_task(
             metadata=feature_metadata
         )
 
-        update_task(task_id, end=f"📦🗂️📦 Modelo Guardado con nombre {version_name}📦🗂️📦")
-        append_task_message(task_id, f"📦🗂️📦 Modelo Guardado con nombre {version_name}📦🗂️📦")
+        update_task(task_id, end=f"📦🗂️🗂️📦 Modelo Guardado con nombre {version_name}📦🗂️🗂️📦")
+        append_task_message(task_id, f"\t📦🗂️🗂️🗂️🗂️📦 Modelo Guardado con nombre {version_name}📦🗂️🗂️🗂️🗂️📦")
         update_task(task_id, status="done", result=result, progress=100)
 
     except Exception as e:
