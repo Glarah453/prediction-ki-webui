@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/filled/boxicons-filled.min.css" rel="stylesheet">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/brands/boxicons-brands.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lusitana:wght@400;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', path='css/output.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', path='style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body class="body-auth font-dm-sans transition-colors duration-300">
+
+    <!-- Theme toggle -->
+    <!-- <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema"> -->
+    <!--   <span class="toggle-icon icon-sun">☀️</span> -->
+    <!--   <div class="toggle-track"> -->
+    <!--     <div class="toggle-knob"></div> -->
+    <!--   </div> -->
+    <!--   <span class="toggle-icon icon-moon">🌙</span> -->
+    <!-- </button> -->
+
+    <div class="container">
+
+      <!-- Login form -->
+      <div class="form-box login">
+        <form action="/auth/login" method="POST">
+          <h1>Iniciar Sesión</h1>
+          <div class="input-box">
+            <input type="text" name="email" placeholder="Username o Email" required>
+            <i class='bx bxs-user'></i>
+          </div>
+          <div class="input-box">
+            <input type="password" name="password" placeholder="Contraseña" required>
+            <i class='bx bxs-lock-alt'></i>
+          </div>
+          <input type="hidden" name="next" value="{{ next or '/' }}" />
+          <div class="forgot-link">
+            <a href="/auth/forgot-password">¿Has olvidado tu contraseña?</a>
+          </div>
+
+          {% if error %}
+          <p style="color:#ef4444; font-size:13px; margin: -10px 0 10px;">{{ error }}</p>
+          {% endif %}
+          {% if message %}
+          <p style="color:#22c55e; font-size:13px; margin: -10px 0 10px;">{{ message }}</p>
+          {% endif %}
+
+          <button type="submit" class="btn">Iniciar</button>
+        </form>
+      </div>
+
+      <!-- Register form -->
+      <div class="form-box register">
+        <form action="/auth/register" method="POST">
+          <h1>Registro de Usuario</h1>
+          <div class="input-box-register">
+            <label class="label text-xs font-medium uppercase tracking-wider mb-2">
+              Username
+            </label>
+            <input type="text" name="username" placeholder="Username" required>
+            <i class='bx bxs-user'></i>
+          </div>
+          <div class="input-box-register">
+            <label class="label text-xs font-medium uppercase tracking-wider mb-2">
+              Email
+            </label>
+            <input type="text" name="email" placeholder="Email" required>
+            <i class='bx bxs-envelope'></i>
+          </div>
+          <div class="input-box-register">
+            <label class="label text-xs font-medium uppercase tracking-wider mb-2">
+              Pais
+            </label>
+            <input type="text" name="country" placeholder="País de residencia" required>
+            <i class='bx bxs-envelope'></i>
+          </div>
+          <div class="input-box-register">
+            <label class="label text-xs font-medium uppercase tracking-wider mb-2">
+              Instituto o Empresa
+            </label>
+            <input type="text" name="institute" placeholder="Intituto o Empresa" required>
+            <i class='bx bxs-envelope'></i>
+          </div>
+          <div class="input-box-register">
+            <!-- <input type="password" name="password" placeholder="Contraseña" required> -->
+            <!-- <i class='bx bxs-lock-alt'></i> -->
+            <label class="label text-xs font-medium uppercase tracking-wider mb-2">
+              Nueva contraseña
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                name="password"
+                id="passwordInput"
+                required
+                placeholder="Mínimo 8 caracteres"
+                class="input-field"
+                oninput="checkStrength(this.value)"
+              />
+              <button type="button" onclick="togglePass('passwordInput', this)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 hint text-lg">
+                <!-- <i class="bx bxs-eye" ></i> -->
+                <img src="/static/icons/eye.svg" class="pr-2 text-[#333]">
+              </button>
+            </div>
+
+            <!-- Barra de fuerza -->
+            <div class="mt-2 h-1 rounded-full overflow-hidden" style="background: #e5e3de;">
+              <div class="strength-bar" id="strengthBar" style="width:0%; background:#e5e3de;"></div>
+            </div>
+            <p class="hint text-xs mt-1" id="strengthLabel" style="font-size:13px; margin-top: 2px; margin-bottom: 5px;">.</p>
+          </div>
+          <div class="input-box-register">
+            <!-- <input type="password" name="password" placeholder="Contraseña" required> -->
+            <!-- <i class='bx bxs-lock-alt'></i> -->
+            <label class="label text-xs font-medium uppercase tracking-wider mb-2">
+              Confirmar contraseña
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                name="confirm"
+                id="confirmInput"
+                required
+                placeholder="Repite la contraseña"
+                class="input-field"
+              />
+              <button type="button" onclick="togglePass('confirmInput', this)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 hint text-lg">
+                <!-- <i class="bx bxs-eye"></i> -->
+                <img src="/static/icons/eye.svg" class="pr-2 text-[#333]">
+              </button>
+            </div>
+          </div>
+          <input type="hidden" name="next" value="{{ next or '/' }}" />
+
+          {% if error %}
+          <p style="color:#ef4444; font-size:13px; margin: -10px 0 10px;">{{ error }}</p>
+          {% endif %}
+
+          <button type="submit" class="btn mt-2">Registrar</button>
+        </form>
+      </div>
+
+      <!-- Toggle panels -->
+      <div class="toggle-box">
+        <div class="toggle-panel toggle-left">
+          <h1>Hola, Bienvenido!</h1>
+          <p>¿No tienes una cuenta?</p>
+          <button class="btn register-btn">Registro</button>
+        </div>
+        <div class="toggle-panel toggle-right">
+          <h1>¡Bienvenido de nuevo!</h1>
+          <p>¿Ya tienes una cuenta?</p>
+          <button class="btn login-btn">Iniciar</button>
+        </div>
+      </div>
+
+    </div>
+
+
+    <script>
+      // ── Dark mode ────────────────────────────────────────
+      const html = document.documentElement;
+
+      // Aplicar tema guardado al cargar
+      const saved = localStorage.getItem('theme') || 'light';
+      html.className = saved;
+
+      function toggleTheme() {
+        const next = html.className === 'light' ? 'dark' : 'light';
+        html.className = next;
+        localStorage.setItem('theme', next);
+      }
+
+      // ── Login / Register toggle ──────────────────────────
+      const container   = document.querySelector('.container');
+      const registerBtn = document.querySelector('.register-btn');
+      const loginBtn    = document.querySelector('.login-btn');
+
+      registerBtn.addEventListener('click', () => container.classList.add('active'));
+      loginBtn.addEventListener('click',    () => container.classList.remove('active'));
+
+
+       // ── Password strength ──────────────────────────────────
+      function checkStrength(val) {
+        const bar   = document.getElementById('strengthBar');
+        const label = document.getElementById('strengthLabel');
+        if (!bar) return;
+
+        let score = 0;
+        if (val.length >= 8)              score++;
+        if (/[A-Z]/.test(val))            score++;
+        if (/[0-9]/.test(val))            score++;
+        if (/[^A-Za-z0-9]/.test(val))     score++;
+
+        const levels = [
+          { w: '0%',   color: '#e5e3de', text: '...' },
+          { w: '25%',  color: '#ef4444', text: 'Muy débil' },
+          { w: '50%',  color: '#f97316', text: 'Débil' },
+          { w: '75%',  color: '#eab308', text: 'Buena' },
+          { w: '100%', color: '#22c55e', text: 'Fuerte' },
+        ];
+
+        bar.style.width      = levels[score].w;
+        bar.style.background = levels[score].color;
+        label.textContent    = levels[score].text;
+        label.style.color    = levels[score].color;
+      }
+
+      // ── Toggle password visibility ─────────────────────────
+      function togglePass(id, btn) {
+        const input = document.getElementById(id);
+        input.type  = input.type === 'password' ? 'text' : 'password';
+        // btn.textContent = input.type === 'password' ? '👁' : '🙈';
+        btn.innerHTML  = input.type === 'password' 
+          ? '<img src="/static/icons/eye.svg" class="pr-2 text-[#333]">' 
+          : '<img src="/static/icons/eye-slash.svg" class="pr-2 text-[#333]">';
+      }
+
+    </script>
+    <style>
+      /* ── Dark mode overrides ─────────────────────────────── */
+      html.dark .body-auth {
+        background: linear-gradient(90deg, #1a1a2e, #16213e);
+      }
+
+      html.dark .container {
+        background: #1e1e2e;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+      }
+
+      html.dark .form-box {
+        background: #1e1e2e;
+        color: #e2e8f0;
+      }
+
+      html.dark .container.active .form-box {
+        background: #1e1e2e;
+      }
+
+      html.dark .input-box input {
+        background: #2a2a3e;
+        color: #e2e8f0;
+        border: 1px solid #3a3a5e;
+      }
+
+      html.dark .input-box input::placeholder {
+        color: #666;
+      }
+
+      html.dark .input-box i {
+        color: #aaa;
+      }
+
+      html.dark .forgot-link a {
+        color: #6b7280;
+      }
+
+      html.dark .forgot-link a:hover {
+        color: #93c5fd;
+      }
+
+      html.dark .container h1 {
+        color: #e2e8f0;
+      }
+
+      html.dark .container p {
+        color: #94a3b8;
+      }
+
+      html.dark .toggle-box::before {
+        background-color: #1d4ed8;
+      }
+
+      /* ── Toggle button ───────────────────────────────────── */
+      .theme-toggle {
+        position: fixed;
+        top: 1.2rem;
+        right: 1.2rem;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(255,255,255,0.15);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.25);
+        border-radius: 9999px;
+        padding: 0.35rem 0.75rem;
+        cursor: pointer;
+        transition: background 0.2s, border 0.2s;
+        user-select: none;
+      }
+
+      html.dark .theme-toggle {
+        background: rgba(0,0,0,0.3);
+        border-color: rgba(255,255,255,0.1);
+      }
+
+      .theme-toggle:hover {
+        background: rgba(255,255,255,0.25);
+      }
+
+      html.dark .theme-toggle:hover {
+        background: rgba(255,255,255,0.08);
+      }
+
+      .toggle-track {
+        width: 2.2rem;
+        height: 1.2rem;
+        border-radius: 9999px;
+        background: #cbd5e1;
+        position: relative;
+        transition: background 0.25s;
+      }
+
+      html.dark .toggle-track {
+        background: #3b82f6;
+      }
+
+      .toggle-knob {
+        width: 0.9rem;
+        height: 0.9rem;
+        background: white;
+        border-radius: 9999px;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%) translateX(2px);
+        transition: transform 0.25s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      }
+
+      html.dark .toggle-knob {
+        transform: translateY(-50%) translateX(calc(2.2rem - 0.9rem - 2px));
+      }
+
+      /* ── Fix: separar transición de slide vs color ───────── */
+      /* Por defecto la transición de color es instantánea     */
+      .form-box {
+        transition: right 0.6s ease-in-out 1.2s,
+                    background-color 0s,
+                    color 0s !important;
+      }
+      /* Cuando cambia el tema, aplicar color sin delay        */
+      html.theme-changing .form-box {
+        transition: background-color 0.25s ease, color 0.25s ease !important;
+      }
+
+      .toggle-icon {
+        font-size: 0.85rem;
+        line-height: 1;
+        transition: opacity 0.2s;
+      }
+
+      .icon-sun  { opacity: 1; }
+      .icon-moon { opacity: 0.4; }
+
+      html.dark .icon-sun  { opacity: 0.4; }
+      html.dark .icon-moon { opacity: 1; }
+    </style>
+  </body>
+</html>

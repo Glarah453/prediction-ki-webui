@@ -42,11 +42,11 @@
                 <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Tipo</th>
                 <th scope="col" class="px-3 py-5 font-medium">Nombre</th>
                 <th scope="col" class="px-3 py-5 font-medium">N° Interacciones</th>
-                <th scope="col" class="px-3 py-5 font-medium">N° Smina data</th>
+                <!-- <th scope="col" class="px-3 py-5 font-medium">N° Smina data</th> -->
               </tr>
             </thead>
             <tbody id="results-desktop" class="bg-white divide-y divide-gray-100">
-              </tbody>
+            </tbody>
           </table>
         </div>
       </div>
@@ -161,12 +161,12 @@ input.addEventListener("input", () => {
                 </div>
             </td>
             <td class="whitespace-nowrap px-3 py-3">
-                <a href="/dataset/${item.type}/${item.id}" class="hover:underline text-blue-600">
+                <a href="/data/${item.type}/${item.id}" class="hover:underline text-blue-600">
                     ${item.name}
                 </a>
             </td>
             <td class="whitespace-nowrap px-3 py-3">${item.training_count}</td>
-            <td class="whitespace-nowrap px-3 py-3">${item.smina_count}</td>
+            <!-- <td class="whitespace-nowrap px-3 py-3">${item.smina_count}</td> -->
         `;
         desktopBody.appendChild(row);
       });

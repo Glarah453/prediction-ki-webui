@@ -32,9 +32,22 @@ class Config:
     PORT = int(os.getenv("PORT", "8000"))
     ENABLE_TRAINING = os.getenv("ENABLE_TRAINING", "False").lower() == "true"
 
+    # Mail
+    MAIL_USERNAME    = os.getenv("MAIL_USERNAME")
+    MAIL_PASSWORD    = os.getenv("MAIL_PASSWORD")
+    MAIL_FROM        = os.getenv("MAIL_FROM")
+    MAIL_SERVER      = os.getenv("MAIL_SERVER", "smtp.gmail.com")
+    MAIL_PORT        = int(os.getenv("MAIL_PORT", "587"))
+
     @staticmethod
     def validate():
-        required_vars = ["DATABASE_URL", "SECRET_KEY"]
+        required_vars = [
+            "DATABASE_URL", 
+            "SECRET_KEY",
+            "MAIL_USERNAME",
+            "MAIL_PASSWORD",
+            "MAIL_FROM"
+        ]
         missing = [var for var in required_vars if not os.getenv(var)]
         if missing:
             raise ValueError(f"Faltan variables de entorno: {missing}")

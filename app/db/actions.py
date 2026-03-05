@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
 from app.db.models import (
+    User,
     VOC,
     Protein,
     TrainingPair,
@@ -15,6 +16,7 @@ from app.db.models import (
 from app.ml.features.voc_features import generate_voc_features
 from app.ml.features.protein_features import generate_protein_features
 import pandas as pd
+from datetime import datetime, timedelta
 
 def get_or_create_protein(db: Session, name: str, sequence: str):
     protein = db.query(Protein).filter_by(name=name).first()
@@ -84,6 +86,9 @@ def insert_voc_features(
     )
 
     db.add(row)
+
+
+
 
 
 def ingest_dataset(

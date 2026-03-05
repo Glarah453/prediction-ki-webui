@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, Depends, Form, BackgroundTasks, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
+from app.core.templates import templates
 
 # from app.db.database import SessionLocal
 # from app.db.models import (
@@ -42,7 +43,7 @@ if not config.ENABLE_TRAINING:
     raise HTTPException(status_code=403, detail="Training disabled in production")
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
+# templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/", response_class=HTMLResponse)
 def train_page(request: Request):

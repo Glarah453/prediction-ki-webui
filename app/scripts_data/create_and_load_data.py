@@ -4,6 +4,7 @@ from app.db.models import Base
 import pandas as pd
 from sqlalchemy.orm import Session
 from app.db.models import (
+    User,
     VOC, 
     Protein, 
     VOCFeatures, 
@@ -42,6 +43,20 @@ VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered.xlsx"
 def create_tables():
     Base.metadata.create_all(bind=engine)
     print("✔ Tablas creadas correctamente")
+
+
+def insert_user_zero(db: Session) -> User:
+    user = User(
+        username="user_zero", 
+        email="soporte.ki.prediction@gmail.com", 
+        password_hash="$2b$12$L4dSXayh.T3mu2dWsQUTHeX9wuBDGSrG21qrgeY7SREjxH5kQhylC", 
+        photo_url="https://ui-avatars.com/api/?name=user_zero&size=128&background=64748b&color=fff", 
+        country="Chile",
+        institute="UCM",
+        role="admin"
+    )
+    db.add(user)
+    db.commit()
 
 # ==============================
 # HELPERS
@@ -88,13 +103,13 @@ def load_vocs(db: Session):
             row["ligand_pdbqt"]
         )
 
-        exists = (
-            db.query(VOCFeatures)
-            .filter_by(voc_id=voc.id, feature_set=VOC_FEATURE_SET)
-            .first()
-        )
-        if exists:
-            continue
+        # exists = (
+        #     db.query(VOCFeatures)
+        #     .filter_by(voc_id=voc.id, feature_set=VOC_FEATURE_SET)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
 
         # features = row[descriptor_cols].dropna().to_dict()
         # features = row[descriptor_cols].fillna(0).to_dict()
@@ -132,16 +147,16 @@ def load_proteins(db: Session):
             row["protein_pdbqt"]
         )
 
-        exists = (
-            db.query(ProteinFeatures)
-            .filter_by(
-                protein_id=protein.id,
-                feature_set=PROTEIN_FEATURE_SET
-            )
-            .first()
-        )
-        if exists:
-            continue
+        # exists = (
+        #     db.query(ProteinFeatures)
+        #     .filter_by(
+        #         protein_id=protein.id,
+        #         feature_set=PROTEIN_FEATURE_SET
+        #     )
+        #     .first()
+        # )
+        # if exists:
+        #     continue
 
         # features = row[descriptor_cols].dropna().to_dict()
         # features = row[descriptor_cols].fillna(0).to_dict()
@@ -171,13 +186,13 @@ def load_vocs_features_mordred(db: Session):
         # voc = get_or_create_voc(db, row["Compound name"])
         voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
 
-        exists = (
-            db.query(VOCFeaturesMordred)
-            .filter_by(voc_id=voc.id, feature_set=VOC_FEATURE_MORDRED_SET)
-            .first()
-        )
-        if exists:
-            continue
+        # exists = (
+        #     db.query(VOCFeaturesMordred)
+        #     .filter_by(voc_id=voc.id, feature_set=VOC_FEATURE_MORDRED_SET)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
 
         # features = row[descriptor_cols].dropna().to_dict()
         # features = row[descriptor_cols].fillna(0).to_dict()
@@ -193,43 +208,6 @@ def load_vocs_features_mordred(db: Session):
 
     db.commit()
     print(f"✔  {count} Descriptores de Mordred cargados")
-
-
-
-# ==============================
-# LOAD TRAINING PAIRS
-# ==============================
-def load_training_pairs(db: Session):
-    df = pd.read_excel(TRAIN_EXCEL)
-
-    count = 0
-    for _, row in df.iterrows():
-        voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
-        protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
-
-        if not voc or not protein:
-            print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
-            continue
-
-        exists = (
-            db.query(TrainingPair)
-            .filter_by(voc_id=voc.id, protein_id=protein.id)
-            .first()
-        )
-        if exists:
-            continue
-
-        pair = TrainingPair(
-            voc_id=voc.id,
-            protein_id=protein.id,
-            affinity=row["affinity"]
-        )
-        db.add(pair)
-        count += 1
-
-    db.commit()
-    print(f"✔  {count} Pairs de entrenamiento cargados")
-
 
 
 # ==============================
@@ -253,13 +231,13 @@ def load_smina_training_pairs(db: Session):
             print(f"No se encuentra este VOC {row['Compound name']} o Proteina {protein_name}")
             continue
 
-        exists = (
-            db.query(SminaTrainingPair)
-            .filter_by(voc_id=voc.id, protein_id=protein.id, feature_set=SMINA_FEATURE_SET)
-            .first()
-        )
-        if exists:
-            continue
+        # exists = (
+        #     db.query(SminaTrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id, feature_set=SMINA_FEATURE_SET)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
 
         # features = row[descriptor_cols].dropna().to_dict()
         features = row[descriptor_cols].to_dict()
@@ -267,7 +245,7 @@ def load_smina_training_pairs(db: Session):
         pair = SminaTrainingPair(
             voc_id=voc.id,
             protein_id=protein.id,
-            affinity=row["affinity"],
+            # affinity=row["affinity"],
             feature_set=SMINA_FEATURE_SET,
             features=features
         )
@@ -276,6 +254,44 @@ def load_smina_training_pairs(db: Session):
 
     db.commit()
     print(f"✔  {count} SminaPairs de entrenamiento cargados")
+
+
+
+# ==============================
+# LOAD TRAINING PAIRS
+# ==============================
+def load_training_pairs(db: Session):
+    df = pd.read_excel(TRAIN_EXCEL)
+
+    count = 0
+    for _, row in df.iterrows():
+        voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
+
+        if not voc or not protein:
+            print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
+            continue
+
+        # exists = (
+        #     db.query(TrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        pair = TrainingPair(
+            voc_id=voc.id,
+            protein_id=protein.id,
+            affinity=row["affinity"]
+        )
+        db.add(pair)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} Pairs de entrenamiento cargados")
+
+
 
 
 
@@ -289,11 +305,12 @@ def main():
     db = SessionLocal()
     try:
         create_tables()
+        insert_user_zero(db)
         load_vocs(db)
         load_proteins(db)
         load_vocs_features_mordred(db)
-        load_training_pairs(db)
         load_smina_training_pairs(db)
+        load_training_pairs(db)
     finally:
         db.close()
 

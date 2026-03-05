@@ -2,6 +2,7 @@ from fastapi import APIRouter, Request, Depends, Form, BackgroundTasks
 from fastapi.responses import HTMLResponse, StreamingResponse
 
 from fastapi.templating import Jinja2Templates
+from app.core.templates import templates
 from sqlalchemy.orm import Session
 import pandas as pd
 import io
@@ -17,7 +18,7 @@ from app.ml.evaluation.compare_models import compare_models, run_compare_models_
 # from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
+# templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/", response_class=HTMLResponse)
 def models_page(request: Request):

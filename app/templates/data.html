@@ -71,11 +71,14 @@
                 <div class="flex items-center">
                   <p class="font-bold pr-2">Nombre VOC:</p>
                   <!-- <p> </p> -->
-                  <a href="/dataset/compound/{{row.id_voc}}" class="text-blue-600 font-medium">{{ row.VOC }}</a>
+                  <a href="/data/compound/{{row.id_voc}}" class="text-blue-600 font-medium">{{ row.VOC }}</a>
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div>
+                  <p class="text-xs text-gray-500">NPN:  {{ row.NPN }}</p>
+                  <p class="text-xs text-gray-500">Kd:  {{ row.Kd }}</p>
+                  <p class="text-xs text-gray-500">IC50:  {{ row.IC50 }}</p>
                   <p class="text-xs text-gray-500">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
                 </div>
               </div>
@@ -88,15 +91,22 @@
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOCs</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Smile</th> -->
+                  <th scope="col" class="px-3 py-5 font-medium">NPN</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Kd</th>
+                  <th scope="col" class="px-3 py-5 font-medium">IC50</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
                 {% for row in result_obp %}
                 <tr>
-                  <td class="whitespace-nowrap px-3 py-3">
-                    <a href="/dataset/compound/{{row.id_voc}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
+                  <!-- <td class="whitespace-nowrap px-3 py-3"> -->
+                  <td class="px-3 py-3">
+                    <a href="/data/compound/{{row.id_voc}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
                   </td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.NPN }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.Kd }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.IC50 }}</td>
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
                 </tr>
                 {% endfor %}
@@ -168,11 +178,14 @@
                 <div class="flex items-center">
                   <p class="font-bold pr-2">Nombre Proteina:</p>
                   <!-- <p> </p> -->
-                  <a href="/dataset/protein/{{row.id_obp}}" class="text-blue-600 font-medium">{{ row.Protein }}</a>
+                  <a href="/data/protein/{{row.id_obp}}" class="text-blue-600 font-medium">{{ row.Protein }}</a>
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div>
+                  <p class="text-xs text-gray-500">NPN:  {{ row.Ki_uM }}</p>
+                  <p class="text-xs text-gray-500">Kd:  {{ row.Ki_uM }}</p>
+                  <p class="text-xs text-gray-500">IC50:  {{ row.Ki_uM }}</p>
                   <p class="text-xs text-gray-500">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
                 </div>
               </div>
@@ -185,6 +198,9 @@
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteínas</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Sequence</th> -->
+                  <th scope="col" class="px-3 py-5 font-medium">NPN</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Kd</th>
+                  <th scope="col" class="px-3 py-5 font-medium">IC50</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
                 </tr>
               </thead>
@@ -192,9 +208,12 @@
                 {% for row in result_voc %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
-                    <a href="/dataset/protein/{{row.id_obp}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>
+                    <a href="/data/protein/{{row.id_obp}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>
                   </td>
 
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.NPN }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.Kd }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.IC50 }}</td>
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
                 </tr>
                 {% endfor %}

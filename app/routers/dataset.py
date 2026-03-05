@@ -1,6 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, Form, Request, Depends
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
+from app.core.templates import templates
 
 # import shutil
 import uuid
@@ -30,7 +31,7 @@ from app.ml.py3Dmol.view import view_voc_mol2, view_pdb
 
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
+# templates = Jinja2Templates(directory="app/templates")
 
 UPLOAD_DIR = "uploaded_excels"
 os.makedirs(UPLOAD_DIR, exist_ok=True)

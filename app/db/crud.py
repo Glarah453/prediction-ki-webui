@@ -1,4 +1,4 @@
-from fastapi import Request
+# from fastapi import Request
 from sqlalchemy import func, literal
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
@@ -53,22 +53,59 @@ def insert_pair(db: Session, protein_id: int, voc_id: int, ki: float):
     db.commit()
 
 
-def get_current_user(request: Request):
+# def get_current_user(request: Request):
+#     db: Session = SessionLocal()
+#
+#     try:
+#         user_id = request.session.get("user_id")
+#
+#         if not user_id:
+#             return None
+#
+#         return db.query(User).filter(User.id == user_id).first()
+#     except Exception as e:
+#         raise ValueError("No se puede obtener los datos de la db...", e)
+#
+#     finally:
+#         db.close()
+
+
+
+def get_user_info_by_email(email):
+
     db: Session = SessionLocal()
-
     try:
-        user_id = request.session.get("user_id")
+        user_info= db.query(User).filter(User.email == email).first()
 
-        if not user_id:
+        if not user_info:
             return None
 
-        return db.query(User).filter(User.id == user_id).first()
+        return user_info
     except Exception as e:
         raise ValueError("No se puede obtener los datos de la db...", e)
 
     finally:
         db.close()
 
+
+
+def get_user_info_by_username_or_email(username_email):
+
+    db: Session = SessionLocal()
+    try:
+        user_info= db.query(User).filter(
+            (User.email == username_email) | (User.username == username_email)
+        ).first()
+
+        if not user_info:
+            return None
+
+        return user_info
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
 
 
 def count_data():
@@ -88,6 +125,7 @@ def count_data():
         db.close()
 
 
+
 def count_total_vocs():
     db: Session = SessionLocal()
     try:
@@ -99,6 +137,8 @@ def count_total_vocs():
         raise ValueError("No se puede obtener los datos de la db...", e)
     finally:
         db.close()
+
+
 
 def count_total_obps():
     db: Session = SessionLocal()
@@ -197,6 +237,9 @@ def vocs_ki_interactions(voc_id: int):
                 Protein.id,
                 Protein.name,
                 Protein.sequence,
+                TrainingPair.npn,
+                TrainingPair.kd,
+                TrainingPair.ic50,
                 TrainingPair.affinity
             )
             .join(VOC)
@@ -207,7 +250,7 @@ def vocs_ki_interactions(voc_id: int):
 
         df = pd.DataFrame(
             training_rows, 
-            columns=["VOC","smile", "id_obp", "Protein","sequence","Ki_uM"]
+            columns=["VOC","smile", "id_obp", "Protein","sequence","NPN","Kd","IC50","Ki_uM"]
         )
         # print(df)
 
@@ -421,6 +464,9 @@ def proteins_ki_interactions(protein_id: int):
                 VOC.id,
                 VOC.name,
                 VOC.smile,
+                TrainingPair.npn,
+                TrainingPair.kd,
+                TrainingPair.ic50,
                 TrainingPair.affinity
             )
             .join(Protein)
@@ -431,7 +477,7 @@ def proteins_ki_interactions(protein_id: int):
 
         df = pd.DataFrame(
             training_rows, 
-            columns=["Protein","sequence", "id_voc", "VOC","smile","Ki_uM"]
+            columns=["Protein","sequence", "id_voc", "VOC","smile","NPN","Kd","IC50","Ki_uM"]
         )
         # print(df)
 

@@ -1,9 +1,10 @@
 from sqlalchemy import (
     Column, Integer, String, Boolean, Float,
-    ForeignKey, UniqueConstraint
+    ForeignKey, UniqueConstraint, DateTime, CheckConstraint
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from app.db.database import Base
+from datetime import datetime
 
 
 class User(Base):
@@ -13,44 +14,100 @@ class User(Base):
     username = Column(String, unique=True, nullable=False)
     email = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
+    photo_url = Column(String, nullable=False)
+    country = Column(String, nullable=False)
+    institute = Column(String, nullable=False)
     role = Column(String, default="user")
     is_verified = Column(Boolean, default=False)
     verification_code = Column(String, nullable=True) 
+    code_expires_at  = Column(DateTime, nullable=True)  # ← nuevo
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(role.in_(['user', 'trainer', 'admin']), name='check_roles_values'),
+    )
     # valores posibles:
     # "user"
     # "admin"
     # "trainer"
+    
+
+class Sessions(Base):
+    __tablename__ = "sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    # access_token = Column(String, nullable=False)
+    status = Column(String, default="activa")
+    login_session = Column(DateTime, default=datetime.utcnow, nullable=False)
+    logout_session = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(status.in_(['active', 'closed']), name='check_status_values'),
+    )
+    # valores posibles:
+
+class ChangeDataInteractions(Base):
+    __tablename__ = "change_data_interactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    training_pair_id = Column(Integer, ForeignKey("training_pairs.id"), nullable=False)
+    npn = Column(String, default="-")
+    kd = Column(String, default="-")
+    ic50 = Column(String, default="-")
+    affinity = Column(String, default="-")
+    date_edit = Column(DateTime, nullable=True)
+    is_new = Column(Boolean, default=False)
+    
+    __table_args__ = (
+        CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
+        CheckConstraint(kd.in_(['-', 'Yes']), name='check_kd_values'),
+        CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
+        CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
+    )
+
 
 
 class VOC(Base):
     __tablename__ = "vocs"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     name = Column(String, unique=True, index=True)
     smile = Column(String, nullable=False)
     source_pdb = Column(String, nullable=False)
     source_mol2 = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
 
 
 class Protein(Base):
     __tablename__ = "proteins"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     name = Column(String, unique=True, index=True)
     sequence = Column(String, nullable=False)
     source_pdb = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
-    # is_new = Column(Boolean, default=False)
+    is_new = Column(Boolean, default=False)
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
 
 
 class VOCFeatures(Base):
     __tablename__ = "voc_features"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     feature_set = Column(String, nullable=False)  # ej: padelpy_v1_nozeros
     features = Column(JSONB, nullable=False)
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
         UniqueConstraint("voc_id", "feature_set", name="uq_voc_feature_set"),
@@ -60,9 +117,12 @@ class VOCFeaturesMordred(Base):
     __tablename__ = "voc_features_mordred"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     feature_set = Column(String, nullable=False)  # ej: padelpy_v1_nozeros
     features = Column(JSONB, nullable=False)
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
         UniqueConstraint("voc_id", "feature_set", name="uq_voc_feature_mordred_set"),
@@ -73,9 +133,12 @@ class ProteinFeatures(Base):
     __tablename__ = "protein_features"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
     feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
     features = Column(JSONB, nullable=False)
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
         UniqueConstraint("protein_id", "feature_set", name="uq_protein_feature_set"),
@@ -86,25 +149,29 @@ class SminaTrainingPair(Base):
     __tablename__ = "smina_training_pairs"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-    npn = Column(Integer, nullable=True)
-    kd = Column(Integer, nullable=True)
-    ic50 = Column(Integer, nullable=True)
-    affinity = Column(Float, nullable=False)
     feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
     features = Column(JSONB, nullable=False)
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
 
 
 class TrainingPair(Base):
     __tablename__ = "training_pairs"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
     npn = Column(Integer, nullable=True)
     kd = Column(Integer, nullable=True)
     ic50 = Column(Integer, nullable=True)
     affinity = Column(Float, nullable=False)
+    version_set = Column(String, default="v1", nullable=False)  # ej: pypro3_v1_nozeros
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
+
 
 

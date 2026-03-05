@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request, Depends, Form, Response
 from fastapi.responses import HTMLResponse, StreamingResponse
 # from fastapi.responses import StreamingResponse
 from fastapi.templating import Jinja2Templates
+from app.core.templates import templates
 # from sqlalchemy.orm import Session
 import pandas as pd
 import json
@@ -42,7 +43,7 @@ from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
 # from app.core.ranking_cache import get_ranking, delete_ranking
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
+# templates = Jinja2Templates(directory="app/templates")
 
 
 
@@ -351,6 +352,7 @@ def predict_ranking_obp(
                 "models": models,
                 "ranking_obp": df_top.to_dict(orient="records"),
                 "ranking_protein_id": protein.id,
+                "ranking_protein_name": protein.name,
                 "ranking_obp_top_k": top_k,
                 "ranking_obp_model_name": model_name,
                 "ranking_id": ranking_id,
@@ -504,6 +506,7 @@ def predict_ranking_voc(
                 "models": models,
                 "ranking_voc": df_top.to_dict(orient="records"),
                 "ranking_voc_id": voc.id,
+                "ranking_voc_name": voc.name,
                 "ranking_voc_top_k": top_k,
                 "ranking_voc_model_name": model_name,
                 "ranking_id": ranking_id,
@@ -632,7 +635,7 @@ def ranking_new_protein(
 
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking proteína nueva: {protein_name}"
+                title=f"Ranking proteína nueva: {protein_name} best top {top_k}"
             )
 
         else:
@@ -760,7 +763,7 @@ def ranking_new_voc(
 
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking VOC nuevo: {voc_name}"
+                title=f"Ranking VOC nuevo: {voc_name} best top {top_k}"
             )
 
         else:
