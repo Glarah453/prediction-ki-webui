@@ -196,3 +196,30 @@ def ingest_dataset(
 
     finally:
         db.close()
+
+
+def insert_interaction(session, p_id, v_id, aff_value):
+    # Buscamos si existe alguna versión previa de esta interacción
+    last_version = (
+        session.query(TrainingPair.version_set)
+        .filter_by(protein_id=p_id, voc_id=v_id)
+        .order_by(desc(TrainingPair.version_set))
+        .first()
+    )
+
+    if last_version:
+        # Extraemos el número después de la 'v' y sumamos 1
+        current_num = int(last_version[0].replace('v', ''))
+        new_version = f"v{current_num + 1}"
+    else:
+        new_version = "v1"
+
+    new_entry = TrainingPair(
+        protein_id=p_id,
+        voc_id=v_id,
+        affinity=aff_value,
+        version_set=new_version
+    )
+    
+    session.add(new_entry)
+    session.commit()

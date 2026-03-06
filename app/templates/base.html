@@ -96,24 +96,28 @@
               <img src="/static/icons/table-cells.svg" class="w-6">
               <p class="hidden md:block">Predicciones</p>
             </a>
+            {% if user and user.role in ["admin"] %}
             <a 
               href="/dashboard"
               class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/dashboard') %}
                   bg-sky-100 text-blue-600
               {% endif %}">
-              <img src="/static/icons/table-cells.svg" class="w-6">
+              <img src="/static/icons/user-group.svg" class="w-6">
               <p class="hidden md:block">Dashboard</p>
             </a>
+            {% endif %}
+            {% if user %}
             <a 
               href="/profile"
               class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/profile') %}
                   bg-sky-100 text-blue-600
               {% endif %}">
-              <img src="/static/icons/table-cells.svg" class="w-6">
+              <img src="/static/icons/user-circle.svg" class="w-6">
               <p class="hidden md:block">Perfil</p>
             </a>
+            {% endif %}
               <!-- <a href="/new-protein">Proteína Nueva</a> -->
             <div class="hidden h-auto w-full grow rounded-md bg-gray-50 md:block"></div>
             {% if user %}

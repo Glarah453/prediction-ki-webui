@@ -48,22 +48,42 @@ class Sessions(Base):
     )
     # valores posibles:
 
-class ChangeDataInteractions(Base):
-    __tablename__ = "change_data_interactions"
+class ChangeDataProtein(Base):
+    __tablename__ = "change_data_protein"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    training_pair_id = Column(Integer, ForeignKey("training_pairs.id"), nullable=False)
-    npn = Column(String, default="-")
-    kd = Column(String, default="-")
-    ic50 = Column(String, default="-")
-    affinity = Column(String, default="-")
+    protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+    kd_npn = Column(String, default="-")
+    old_value = Column(Float, nullable=True)
+    new_value = Column(Float, nullable=True)
     date_edit = Column(DateTime, nullable=True)
     is_new = Column(Boolean, default=False)
     
     __table_args__ = (
-        CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
-        CheckConstraint(kd.in_(['-', 'Yes']), name='check_kd_values'),
+        # CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
+        CheckConstraint(kd_npn.in_(['-', 'Yes']), name='check_kd_npn_values'),
+        # CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
+        # CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
+    )
+
+    
+class ChangeDataTrainingPairs(Base):
+    __tablename__ = "change_data_training_pairs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    training_pair_id = Column(Integer, ForeignKey("training_pairs.id"), nullable=False)
+    npn_concentration = Column(String, default="-")
+    ic50 = Column(String, default="-")
+    affinity = Column(String, default="-")
+    old_value = Column(Float, nullable=True)
+    new_value = Column(Float, nullable=True)
+    date_edit = Column(DateTime, nullable=True)
+    is_new = Column(Boolean, default=False)
+    
+    __table_args__ = (
+        CheckConstraint(npn_concentration.in_(['-', 'Yes']), name='check_npn_concentration_values'),
         CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
         CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
     )
@@ -90,6 +110,7 @@ class Protein(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     name = Column(String, unique=True, index=True)
+    kd_npn = Column(Float, nullable=True)
     sequence = Column(String, nullable=False)
     source_pdb = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
@@ -165,9 +186,8 @@ class TrainingPair(Base):
     user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-    npn = Column(Integer, nullable=True)
-    kd = Column(Integer, nullable=True)
-    ic50 = Column(Integer, nullable=True)
+    npn_concentration = Column(Float, nullable=True)
+    ic50 = Column(Float, nullable=True)
     affinity = Column(Float, nullable=False)
     version_set = Column(String, default="v1", nullable=False)  # ej: pypro3_v1_nozeros
     created_it = Column(DateTime, default=datetime.utcnow, nullable=False)

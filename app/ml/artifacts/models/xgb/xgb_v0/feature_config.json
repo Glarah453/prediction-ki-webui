@@ -9,6 +9,7 @@
   "active": true,
   "n_data": 1459,
   "n_features": 3047,
+  "dataset_versions_used": ["v1"],
   "random_state": 42,
   "cv": true,
   "cv_folds": 10,

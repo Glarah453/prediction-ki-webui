@@ -1,6 +1,7 @@
 
 import pandas as pd
 import numpy as np
+from sqlalchemy import func, desc, select, cast, Integer
 from sqlalchemy.orm import Session
 
 from app.db.database import SessionLocal
@@ -219,3 +220,61 @@ def build_raw_dataset_smina(db: Session, n_data=None) -> pd.DataFrame:
         return df
 
     
+
+def get_latest_training_data_auto(session):
+    # Subconsulta para clasificar versiones por interacción automáticamente
+    # Usamos cast y substring para ordenar v10 después de v2 correctamente
+    version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
+
+    subq = (
+        select(
+            TrainingPair.voc_id,
+            TrainingPair.protein_id,
+            TrainingPair.affinity,
+            TrainingPair.version_set,
+            func.row_number().over(
+                partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+                order_by=desc(version_num) # Orden numérico: v10, v9... v1
+            ).label("rn")
+        )
+        # Ya no filtramos por una lista; toma todas las filas de la tabla
+        .subquery()
+    )
+
+    # Seleccionamos el registro más nuevo (rn=1) de cada interacción
+    query = select(
+        subq.c.voc_id, 
+        subq.c.protein_id, 
+        subq.c.affinity, 
+        subq.c.version_set
+    ).where(subq.c.rn == 1)
+
+    return session.execute(query).all()
+
+
+def get_training_data(session, versions_list):
+    # Subconsulta para clasificar versiones por interacción
+    subq = (
+        select(
+            TrainingPair.voc_id,
+            TrainingPair.protein_id,
+            TrainingPair.affinity,
+            TrainingPair.version_set,
+            func.row_number().over(
+                partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+                order_by=desc(TrainingPair.version_set) # v2 > v1
+            ).label("rn")
+        )
+        .filter(TrainingPair.version_set.in_(versions_list))
+        .subquery()
+    )
+
+    # Seleccionamos solo el registro con rn=1 (el más nuevo de cada par)
+    query = select(
+        subq.c.voc_id, 
+        subq.c.protein_id, 
+        subq.c.affinity, 
+        subq.c.version_set
+    ).where(subq.c.rn == 1)
+    
+    return session.execute(query).all()

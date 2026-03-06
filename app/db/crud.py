@@ -237,8 +237,8 @@ def vocs_ki_interactions(voc_id: int):
                 Protein.id,
                 Protein.name,
                 Protein.sequence,
-                TrainingPair.npn,
-                TrainingPair.kd,
+                TrainingPair.npn_concentration,
+                Protein.kd_npn,
                 TrainingPair.ic50,
                 TrainingPair.affinity
             )
@@ -464,8 +464,8 @@ def proteins_ki_interactions(protein_id: int):
                 VOC.id,
                 VOC.name,
                 VOC.smile,
-                TrainingPair.npn,
-                TrainingPair.kd,
+                TrainingPair.npn_concentration,
+                Protein.kd_npn,
                 TrainingPair.ic50,
                 TrainingPair.affinity
             )
@@ -518,7 +518,7 @@ def get_all_protein_features(protein_feature_set: str) -> dict:
 
     try:
         protein_rows = (
-            db.query(Protein.id, Protein.name, ProteinFeatures.features)
+            db.query(Protein.id, Protein.name, Protein.kd_npn, ProteinFeatures.features)
             .join(ProteinFeatures)
             .filter(ProteinFeatures.feature_set == protein_feature_set)
             .all()

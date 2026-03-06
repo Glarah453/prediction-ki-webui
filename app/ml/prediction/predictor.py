@@ -194,7 +194,9 @@ class KiPredictor:
         protein_name: str,
         protein_sequence: str,
         vocs: list,
-        top_k: int
+        kd: float | None = None,
+        npn: float | None = None,
+        top_k: int | None = None
     ) -> pd.DataFrame:
 
         X, voc_ids, voc_names = self.build_batch_features_new_protein(
@@ -209,13 +211,29 @@ class KiPredictor:
         # predecir UNA VEZ
         y_pred = self.model.predict(X_scaled)
 
+        ki_nM = 10 ** (-y_pred) * 1e9
+        ki_uM = 10 ** (-y_pred) * 1e6
+
+        # reemplazar None por 0
+        kd = kd or 0
+        npn = npn or 0
+
+        # evitar división por 0
+        if kd == 0:
+            ic50_uM = ki_uM
+        else:
+            ic50_uM = ki_uM * (1 + (npn / kd))
+        # ki_nM = 10**(9 - y_pred)
+
+
         df = pd.DataFrame({
             "Protein": protein_name,
             "voc_id": voc_ids,
             "VOC": voc_names,
             "Affinity_log": y_pred,
-            "Ki_nM": 10 ** (-y_pred) * 1e9,
-            "Ki_uM": 10 ** (-y_pred) * 1e6
+            "Ki_nM": ki_nM,
+            "Ki_uM": ki_uM,
+            "ic50_uM": ic50_uM
         })
 
         return df.sort_values(
@@ -261,9 +279,10 @@ class KiPredictor:
         rows = []
         prot_ids = []
         prot_names = []
+        prot_kds = []
 
         # for prot in proteins:
-        for prot_id, prot_name, prot_feat in protein_rows:
+        for prot_id, prot_name, prot_kd, prot_feat in protein_rows:
             # prot_feat = self._get_protein_features(prot.id)
             # prot_feat = get_protein_features(prot.id)
 
@@ -280,6 +299,7 @@ class KiPredictor:
             rows.append(row)
             prot_ids.append(prot_id)
             prot_names.append(prot_name)
+            prot_kds.append(prot_kd)
 
         df = pd.DataFrame(rows)
         # df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
@@ -290,7 +310,7 @@ class KiPredictor:
             fill_value=0
         )
 
-        return df, prot_ids, prot_names
+        return df, prot_ids, prot_names, prot_kds
 
 
     def rank_new_voc(
@@ -298,10 +318,11 @@ class KiPredictor:
         voc_name: str,
         voc_smile: str,
         proteins: list,
-        top_k: int
+        npn: float | None = None,
+        top_k: int | None = None
     ) -> pd.DataFrame:
 
-        X, protein_ids, protein_names = self.build_batch_features_new_voc(
+        X, protein_ids, protein_names, protein_kds = self.build_batch_features_new_voc(
             proteins=proteins,
             voc_name=voc_name,
             voc_smile=voc_smile
@@ -313,13 +334,33 @@ class KiPredictor:
         # predecir UNA VEZ
         y_pred = self.model.predict(X_scaled)
 
+        ki_nM = 10 ** (-y_pred) * 1e9
+        ki_uM = 10 ** (-y_pred) * 1e6
+
+        # reemplazar None por 0
+        # kd = kd or 0
+        npn = npn or 0
+
+        # protein_kds = np.array(protein_kds)  # 🔑 convertir lista a array
+        protein_kds = np.array([kd if kd is not None else 0 for kd in protein_kds])
+
+        # evitar división por 0
+        if npn == 0:
+            ic50_uM = ki_uM
+        else:
+            # ic50_uM = ki_uM * (1 + (npn / protein_kds))
+            ic50_uM = ki_uM * (1 + np.divide(npn, protein_kds, out=np.zeros_like(protein_kds, dtype=float), where=protein_kds!=0))
+        # ki_nM = 10**(9 - y_pred)
+
+
         df = pd.DataFrame({
             "VOC": voc_name,
             "protein_id": protein_ids,
             "Protein": protein_names,
             "Affinity_log": y_pred,
-            "Ki_nM": 10 ** (-y_pred) * 1e9,
-            "Ki_uM": 10 ** (-y_pred) * 1e6
+            "Ki_nM": ki_nM,
+            "Ki_uM": ki_uM,
+            "ic50_uM": ic50_uM
         })
 
         return df.sort_values(
@@ -328,7 +369,13 @@ class KiPredictor:
         ).head(top_k)
 
 
-    def predict(self, voc_id: int, protein_id: int):
+    def predict(
+        self,
+        voc_id: int,
+        protein_id: int,
+        kd: float | None = None,
+        npn: float | None = None
+    ):
         X = self.build_feature_vector(voc_id, protein_id)
         X_scaled = self.scaler.transform(X)
 
@@ -341,16 +388,33 @@ class KiPredictor:
         # inversa del log si quieres Ki real
         ki_nM = 10 ** (-y_pred) * 1e9
         ki_uM = 10 ** (-y_pred) * 1e6
+
+        # reemplazar None por 0
+        kd = kd or 0
+        npn = npn or 0
+
+        # evitar división por 0
+        if kd == 0:
+            ic50_uM = ki_uM
+        else:
+            ic50_uM = ki_uM * (1 + (npn / kd))
         # ki_nM = 10**(9 - y_pred)
 
         return {
             "Affinity_log": float(y_pred[0]),
             "Ki_nM": float(ki_nM[0]),
+            "ic50_uM": float(ic50_uM[0]),
             "Ki_uM": float(ki_uM[0])
         }
 
     # def predict_smina(self, voc_name: str, protein_name: str):
-    def predict_smina(self, voc_id: int, protein_id: int):
+    def predict_smina(
+        self,
+        voc_id: int,
+        protein_id: int,
+        kd: float | None = None,
+        npn: float | None = None
+    ):
         # X = self.build_smina_feature_vector(voc_name, protein_name)
         X = self.build_smina_feature_vector(voc_id, protein_id)
 
@@ -372,11 +436,22 @@ class KiPredictor:
         # inversa del log si quieres Ki real
         ki_nM = 10 ** (-y_pred) * 1e9
         ki_uM = 10 ** (-y_pred) * 1e6
+
+        # reemplazar None por 0
+        kd = kd or 0
+        npn = npn or 0
+
+        # evitar división por 0
+        if kd == 0:
+            ic50_uM = ki_uM
+        else:
+            ic50_uM = ki_uM * (1 + (npn / kd))
         # ki_nM = 10**(9 - y_pred)
 
         return {
             "Affinity_log": float(y_pred[0]),
             "Ki_nM": float(ki_nM[0]),
+            "ic50_uM": float(ic50_uM[0]),
             "Ki_uM": float(ki_uM[0])
         }
 

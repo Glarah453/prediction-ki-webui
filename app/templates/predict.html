@@ -75,7 +75,7 @@
                 Selecciona una Proteína
               </option>
               {% for prot in proteins %}
-                <option value="{{ prot.id }}">{{ prot.name }}</option>
+                <option value="{{ prot.id }}" data-kd="{{ prot.kd_npn }}">{{ prot.name }}</option>
               {% endfor %}
             </select>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
@@ -123,8 +123,51 @@
           </div>
         </div>
         <!-- <br><br> -->
+        <div class="mb-4">
+          <label for="kd_input_single" class="mb-2 block text-sm font-medium">
+            Kd
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="kd_input_single" 
+              name="kd"
+              step="0.01"
+              placeholder="KD (µM)"
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg> 
+            <!-- <br> -->
+          </div>
+        </div>
 
-
+        <div class="mb-4">
+          <label for="c_npn_s" class="mb-2 block text-sm font-medium">
+            Concentración NPN
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="c_npn_s" 
+              name="npn"
+              value="2"
+              step="0.1"
+              min="0.1"
+              max="20"
+              placeholder="Ingrese NPN Experimental" 
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 0 0 3 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 0 1 1.105.402l2.402 7.206a.75.75 0 0 0 1.104.401l1.445-.889m-8.25.75.213.09a1.687 1.687 0 0 0 2.062-.617l4.45-6.676a1.688 1.688 0 0 1 2.062-.618l.213.09" />
+            </svg>
+            <!-- <br> -->
+          </div>
+        </div>
         <div class="mb-4">
           <label for="model_name" class="mb-2 block text-sm font-medium">
             Modelo
@@ -201,11 +244,12 @@
           </div>
           <br>
           <div class="flex w-full items-center justify-between border-b pb-4">
-            <div>
+            <!-- <div> -->
               <p class="font-bold pb-4">Affinity Ki (log10):  {{ '%.3f'|format(result.Affinity_log) }}</p>
-              <p class="font-bold pb-4">Affinity Ki (nM):  {{ '%.3f'|format(result.Ki_nM) }}</p>
-              <p class="font-bold pb-4">Affinity Ki (uM):  {{ '%.7f'|format(result.Ki_uM) }}</p>
-            </div>
+              {##<p class="font-bold pb-4">Affinity Ki (nM):  {{ '%.3f'|format(result.Ki_nM) }}</p>#}
+              <p class="font-bold pb-4">Affinity Ki (uM):  {{ '%.3f'|format(result.Ki_uM) }}</p>
+              <p class="font-bold pb-4">IC50 (uM) Estimated:  {{ '%.3f'|format(result.ic50_uM) }}</p>
+            <!-- </div> -->
           </div>
         </div>
       </div>
@@ -252,7 +296,7 @@
                 Selecciona una Proteína
               </option>
               {% for prot in proteins %}
-                <option value="{{ prot.id }}">{{ prot.name }}</option>
+                <option value="{{ prot.id }}" data-kd="{{ prot.kd_npn }}">{{ prot.name }}</option>
               {% endfor %}
             </select>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
@@ -261,14 +305,59 @@
           </div>
         </div>
         <div class="mb-4">
-          <label for="top_k_rvp" class="mb-2 block text-sm font-medium">
+          <label for="kd_input" class="mb-2 block text-sm font-medium">
+            Kd
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="kd_input_r_obp_v" 
+              name="kd"
+              step="0.01"
+              placeholder="KD (µM)"
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg> 
+            <!-- <br> -->
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="c_npn_rov" class="mb-2 block text-sm font-medium">
+            Concentración NPN
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="c_npn_rov" 
+              name="npn"
+              value="2"
+              step="0.1"
+              min="0.1"
+              max="20"
+              placeholder="Ingrese NPN Experimental" 
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 0 0 3 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 0 1 1.105.402l2.402 7.206a.75.75 0 0 0 1.104.401l1.445-.889m-8.25.75.213.09a1.687 1.687 0 0 0 2.062-.617l4.45-6.676a1.688 1.688 0 0 1 2.062-.618l.213.09" />
+            </svg>
+            <!-- <br> -->
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="top_k_rov" class="mb-2 block text-sm font-medium">
             N° de Top de Mejores Resultados
           </label>
           <!-- <br> -->
           <div class="relative">
             <input 
               type="number" 
-              id="top_k_rvp" 
+              id="top_k_rov" 
               name="top_k"
               value="20"
               min="10"
@@ -360,12 +449,13 @@
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
-                <div>
+                <!-- <div> -->
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
-                  <p class="text-xs text-gray-500">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
-                  <p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>
-                  <p class="font-medium">Affinity Ki (uM):  {{ "%.7f"|format(row.Ki_uM) }}</p>
-                </div>
+                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
+                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">IC50 (uM) Estimated:  {{ "%.3f"|format(row.ic50_uM) }}</p>
+                <!-- </div> -->
               </div>
             {% endfor %}
           </div>
@@ -376,8 +466,9 @@
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOC</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th>
+                  <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) Estimated</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -388,8 +479,9 @@
                     <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.7f"|format(row.Ki_uM) }}</td>
+                  {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_uM) }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.ic50_uM) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -447,6 +539,29 @@
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12H12m-8.25 5.25h16.5" />
             </svg>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="c_npn_rvo" class="mb-2 block text-sm font-medium">
+            Concentración NPN
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="c_npn_rvo" 
+              name="npn"
+              value="2"
+              step="0.1"
+              min="0.1"
+              max="20"
+              placeholder="Ingrese NPN Experimental" 
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 0 0 3 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 0 1 1.105.402l2.402 7.206a.75.75 0 0 0 1.104.401l1.445-.889m-8.25.75.213.09a1.687 1.687 0 0 0 2.062-.617l4.45-6.676a1.688 1.688 0 0 1 2.062-.618l.213.09" />
+            </svg>
+            <!-- <br> -->
           </div>
         </div>
         <div class="mb-4">
@@ -549,12 +664,13 @@
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
-                <div>
+                <!-- <div> -->
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
-                  <p class="text-xs text-gray-500">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
-                  <p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>
-                  <p class="font-medium">Affinity Ki (uM):  {{ "%.7f"|format(row.Ki_uM) }}</p>
-                </div>
+                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
+                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">IC50 (uM) Estimated:  {{ "%.3f"|format(row.ic50_uM) }}</p>
+                <!-- </div> -->
               </div>
             {% endfor %}
           </div>
@@ -565,8 +681,9 @@
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteína</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th>
+                  <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) Estimated</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -576,8 +693,9 @@
                     <a href="/data/protein/{{row.obp_id}}" class="hover:underline text-blue-600">{{ row.obp_name }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.7f"|format(row.Ki_uM) }}</td>
+                  {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_uM) }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.ic50_uM) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -624,18 +742,6 @@
             Secuencia Aminoácidos Sin Signal Peptide
           </label>
           <div class="relative group w-full">
-            <!-- <textarea  -->
-            <!--   type="text"  -->
-            <!--   id="sequence"  -->
-            <!--   name="sequence" -->
-            <!--   placeholder="Ingrese secuencia aminoacídica completa..."  -->
-            <!--   class="peer block w-full rounded-md border border-gray-200 py-3 pl-10 pr-6 break-all leading-relaxed font-mono text-sm outline-2 placeholder:text-gray-500 overflow-hidden resize-none" -->
-            <!--   style="height: auto; min-height: 55px;" -->
-            <!--   rows="1" -->
-            <!--   oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" -->
-            <!--   required -->
-            <!-- ></textarea>           -->
-            <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
             </svg>
@@ -655,6 +761,51 @@
               class="absolute opacity-0 pointer-events-none" 
               style="bottom: 0; left: 50%; width: 1px; height: 1px;"
             >
+            <!-- <br> -->
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="kd_input_r_nobp_v" class="mb-2 block text-sm font-medium">
+            Kd
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="kd_input_r_nobp_v" 
+              name="kd"
+              step="0.01"
+              placeholder="KD (µM)"
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg> 
+            <!-- <br> -->
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="c_npn_rov" class="mb-2 block text-sm font-medium">
+            Concentración NPN
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="c_npn_nrov" 
+              name="npn"
+              value="2"
+              step="0.1"
+              min="0.1"
+              max="20"
+              placeholder="Ingrese NPN Experimental" 
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 0 0 3 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 0 1 1.105.402l2.402 7.206a.75.75 0 0 0 1.104.401l1.445-.889m-8.25.75.213.09a1.687 1.687 0 0 0 2.062-.617l4.45-6.676a1.688 1.688 0 0 1 2.062-.618l.213.09" />
+            </svg>
             <!-- <br> -->
           </div>
         </div>
@@ -756,9 +907,10 @@
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div>
-                  <p class="text-xs text-gray-500">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
-                  <p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>
-                  <p class="font-medium">Affinity Ki (uM):  {{ "%.7f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  {##<p class="text-sm text-gray-700">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
+                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">IC50 (uM) Estimated:  {{ "%.3f"|format(row.ic50_uM) }}</p>
                 </div>
               </div>
             {% endfor %}
@@ -770,8 +922,9 @@
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOC</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th>
+                  <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) Estimated</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -781,8 +934,9 @@
                     <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.7f"|format(row.Ki_uM) }}</td>
+                  {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_uM) }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.ic50_uM) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -828,18 +982,6 @@
             Cadena de SMILES
           </label>
           <div class="relative group w-full">
-            <!-- <textarea  -->
-            <!--   type="text"  -->
-            <!--   id="smile"  -->
-            <!--   name="smile" -->
-            <!--   placeholder="Ingrese Cadena de SMILE completa..."  -->
-            <!--   class="peer block w-full rounded-md border border-gray-200 py-3 pl-10 pr-6 break-all leading-relaxed font-mono text-sm outline-2 placeholder:text-gray-500 overflow-hidden resize-none" -->
-            <!--   style="height: auto; min-height: 55px;" -->
-            <!--   rows="1" -->
-            <!--   oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" -->
-            <!--   required -->
-            <!-- ></textarea>           -->
-            <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
             </svg>
@@ -859,6 +1001,29 @@
               class="absolute opacity-0 pointer-events-none" 
               style="bottom: 0; left: 50%; width: 1px; height: 1px;"
             >
+            <!-- <br> -->
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="c_npn_rnvo" class="mb-2 block text-sm font-medium">
+            Concentración NPN
+          </label>
+          <!-- <br> -->
+          <div class="relative">
+            <input 
+              type="number" 
+              id="c_npn_rnvo" 
+              name="npn"
+              value="2"
+              step="0.1"
+              min="0.1"
+              max="20"
+              placeholder="Ingrese NPN Experimental" 
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 0 0 3 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 0 1 1.105.402l2.402 7.206a.75.75 0 0 0 1.104.401l1.445-.889m-8.25.75.213.09a1.687 1.687 0 0 0 2.062-.617l4.45-6.676a1.688 1.688 0 0 1 2.062-.618l.213.09" />
+            </svg>
             <!-- <br> -->
           </div>
         </div>
@@ -962,9 +1127,10 @@
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div>
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
-                  <p class="text-xs text-gray-500">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
-                  <p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>
-                  <p class="font-medium">Affinity Ki (uM):  {{ "%.7f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  {##<p class="text-sm text-gray-700">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
+                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">IC50 (uM) Estimated:  {{ "%.3f"|format(row.ic50_uM) }}</p>
                 </div>
               </div>
             {% endfor %}
@@ -976,8 +1142,9 @@
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteína</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th>
+                  <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) Estimated</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -987,8 +1154,9 @@
                     <a href="/data/protein/{{row.protein_id}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.7f"|format(row.Ki_uM) }}</td>
+                  {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_uM) }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.ic50_uM) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -1049,7 +1217,31 @@ function filterSelect(inputId, selectId) {
     }
 }
 
+const proteinSelect_single = document.getElementById("protein_id");
+const kdInputSingle = document.getElementById("kd_input_single");
 
+proteinSelect_single.addEventListener("change", function () {
+
+    const selectedOption = proteinSelect_single.options[proteinSelect_single.selectedIndex];
+
+    const kd = selectedOption.dataset.kd;
+
+    kdInputSingle.value = kd;
+
+});
+
+const proteinSelect_rOBP_v = document.getElementById("protein_id_ranking");
+const kdInputOBPv = document.getElementById("kd_input_r_obp_v");
+
+proteinSelect_single.addEventListener("change", function () {
+
+    const selectedOption = proteinSelect_single.options[proteinSelect_single.selectedIndex];
+
+    const kd = selectedOption.dataset.kd;
+
+    kdInputOBPv.value = kd;
+
+});
 
 // 1. Definimos una función que conecta CUALQUIER div con su input oculto
 function syncEditable(divId, hiddenId) {

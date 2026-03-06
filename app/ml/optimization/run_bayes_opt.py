@@ -74,9 +74,12 @@ def run_training_opt_with_task(
             # Dataset
             # =========================
             # dataset = build_raw_dataset(db, n_data=int(form["xgb_cant_data"]))
-            dataset = build_raw_dataset(db, n_data=int(form["cant_data"]))
-            append_task_message(task_id, f"📥📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....📥📥")
+            dataset_original = build_raw_dataset(db, n_data=int(form["cant_data"]))
+            versiones_finales = sorted(dataset_original['version_set'].unique().tolist(), 
+                           key=lambda x: int(x.replace('v', '')))
             
+            dataset = dataset_original.drop(["version_set"], axis=1)
+            append_task_message(task_id, f"📥📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....📥📥")
             # print("datos:", dataset)
             # print("datos columns:", dataset.columns)
             # print("dato Unnamed:", dataset['Unnamed: 0'])
@@ -120,9 +123,13 @@ def run_training_opt_with_task(
             # Dataset
             # =========================
             # dataset = build_raw_dataset_smina(db, n_data=int(form["lgbm_cant_data"]))
-            dataset = build_raw_dataset_smina(db, n_data=int(form["cant_data"]))
-            append_task_message(task_id, f"📥📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....📥📥")
+            dataset_original = build_raw_dataset_smina(db, n_data=int(form["cant_data"]))
 
+            versiones_finales = sorted(dataset_original['version_set'].unique().tolist(), 
+                           key=lambda x: int(x.replace('v', '')))
+            
+            dataset = dataset_original.drop(["version_set"], axis=1)
+            append_task_message(task_id, f"📥📥 Cargando dataset, n° de filas {dataset.shape[0]}, n° de Columnas {dataset.shape[1]}....📥📥")
             # print("datos:", dataset)
 
             X_train_scaled, X_test_scaled, y_train_trans, y_test_trans, scaler, features = preprocess_dataset_train(
@@ -268,6 +275,7 @@ def run_training_opt_with_task(
             "active": True,
             "n_data": len(dataset),
             "n_features": X_train_scaled.shape[1],
+            "dataset_versions_used": versiones_finales,
             "random_state": random_state,
             "cv": True if cv_folds > 1 else False,
             "cv_folds": cv_folds,

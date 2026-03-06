@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from app.core.templates import templates
 # from sqlalchemy.orm import Session
+import numpy as np
 import pandas as pd
 import json
 from datetime import datetime, timedelta
@@ -106,6 +107,8 @@ def predict_submit(
     request: Request,
     voc_id: int = Form(...),
     protein_id: int = Form(...),
+    kd: float = Form(...),
+    npn: float = Form(...),
     model_name: str = Form(...)
 ):
     # db: Session = SessionLocal()
@@ -149,7 +152,7 @@ def predict_submit(
                 # print(voc.name)
                 # print(protein.name)
                 # print("pasoo")
-                prediction = predictor.predict(voc_id, protein_id)
+                prediction = predictor.predict(voc_id, protein_id, kd, npn)
 
             # else: 
             elif model_name.startswith("lgbm"):
@@ -162,7 +165,7 @@ def predict_submit(
                 # print(protein.name)
                 # print("pasoo")
                 # prediction = predictor.predict_smina(voc.name, protein.name)
-                prediction = predictor.predict_smina(voc_id, protein_id)
+                prediction = predictor.predict_smina(voc_id, protein_id, kd, npn)
 
             else:
                 raise ValueError(f"Modelo no soportado: {model_name}")
@@ -178,6 +181,7 @@ def predict_submit(
                 "protein_name": protein.name if protein else f"Protein id={protein_id}",
                 "Affinity_log": prediction["Affinity_log"],
                 "Ki_nM": prediction["Ki_nM"],
+                "ic50_uM": prediction["ic50_uM"],
                 "Ki_uM": prediction["Ki_uM"]
             }
                     
@@ -250,7 +254,9 @@ def predict_submit(
 def predict_ranking_obp(
     request: Request,
     protein_id: int = Form(...),
-    top_k: int = Form(20),
+    kd: int = Form(...),
+    npn: int = Form(...),
+    top_k: int = Form(...),
     model_name: str = Form(...)
 ):
     # db = SessionLocal()
@@ -306,13 +312,23 @@ def predict_ranking_obp(
         y_pred = predictor.model.predict(X_scaled)
 
         df["Affinity_log"] = y_pred
-        df["Ki_nM"] = 10 ** (-y_pred) * 1e9
+        # df["Ki_nM"] = 10 ** (-y_pred) * 1e9
         df["Ki_uM"] = 10 ** (-y_pred) * 1e6
+
+        # reemplazar None por 0
+        kd = kd or 0
+        npn = npn or 0
+
+        # evitar división por 0
+        if kd == 0:
+            df["ic50_uM"] = df["Ki_uM"]
+        else:
+            df["ic50_uM"] = df["Ki_uM"] * (1 + (npn / kd))
 
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
-        export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_nM"]]
+        export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
 
         ranking_id = save_ranking(
             df=export_df,
@@ -394,7 +410,8 @@ def predict_ranking_obp(
 def predict_ranking_voc(
     request: Request,
     voc_id: int = Form(...),
-    top_k: int = Form(20),
+    npn: int = Form(...),
+    top_k: int = Form(...),
     model_name: str = Form(...)
 ):
     # db = SessionLocal()
@@ -430,7 +447,7 @@ def predict_ranking_voc(
 
         rows = []
 
-        for prot_id, prot_name, prot_feat in protein_rows:
+        for prot_id, prot_name, prot_kd, prot_feat in protein_rows:
             row = {}
 
             for k, v in prot_feat.items():
@@ -442,22 +459,37 @@ def predict_ranking_voc(
 
             row["obp_id"] = prot_id
             row["obp_name"] = prot_name
+            row["obp_kd"] = prot_kd
             rows.append(row)
 
-        df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
+        df = pd.DataFrame(rows).set_index(["obp_id", "obp_name", "obp_kd"])
         df = df.reindex(columns=predictor.expected_features, fill_value=0)
 
         X_scaled = predictor.scaler.transform(df)
         y_pred = predictor.model.predict(X_scaled)
 
         df["Affinity_log"] = y_pred
-        df["Ki_nM"] = 10 ** (-y_pred) * 1e9
+        # df["Ki_nM"] = 10 ** (-y_pred) * 1e9
         df["Ki_uM"] = 10 ** (-y_pred) * 1e6
+
+        
+        # calcular IC50
+        npn = npn or 0
+        kds = pd.Series(df.index.get_level_values("obp_kd")).fillna(0).to_numpy()
+
+        if npn == 0:
+            df["ic50_uM"] = df["Ki_uM"]
+        else:
+            # df["ic50_uM"] = df["Ki_uM"] * (1 + (npn / df.index.get_level_values("obp_kd")))
+            df["ic50_uM"] = df["Ki_uM"] * (
+                1 + np.divide(npn, kds, out=np.zeros_like(kds, dtype=float), where=kds!=0)
+            )
+
 
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
-        export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_nM"]]
+        export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
 
         ranking_id = save_ranking(
             df=export_df,
@@ -578,7 +610,9 @@ def ranking_new_protein(
     request: Request,
     protein_name: str = Form(...),
     sequence: str = Form(...),
-    top_k: int = Form(20),
+    kd: int = Form(...),
+    npn: int = Form(...),
+    top_k: int = Form(...),
     model_name: str = Form(...)
     # db: Session = Depends(get_db)
 ):
@@ -609,6 +643,8 @@ def ranking_new_protein(
                 protein_name=protein_name,
                 protein_sequence=sequence,
                 vocs=vocs,
+                kd=kd,
+                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -616,7 +652,7 @@ def ranking_new_protein(
 
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking proteína nueva: {protein_name}"
+                title=f"Ranking proteína nueva {protein_name} best top {top_k}"
             )
 
         elif model_name.startswith("lgbm"):
@@ -628,6 +664,8 @@ def ranking_new_protein(
                 protein_name=protein_name,
                 protein_sequence=sequence,
                 vocs=vocs,
+                kd=kd,
+                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -635,7 +673,7 @@ def ranking_new_protein(
 
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking proteína nueva: {protein_name} best top {top_k}"
+                title=f"Ranking proteína nueva {protein_name} best top {top_k}"
             )
 
         else:
@@ -707,7 +745,8 @@ def ranking_new_voc(
     request: Request,
     voc_name: str = Form(...),
     smile: str = Form(...),
-    top_k: int = Form(20),
+    npn: int = Form(...),
+    top_k: int = Form(...),
     model_name: str = Form(...)
     # db: Session = Depends(get_db)
 ):
@@ -737,6 +776,7 @@ def ranking_new_voc(
                 voc_name=voc_name,
                 voc_smile=smile,
                 proteins=proteins,
+                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -744,7 +784,7 @@ def ranking_new_voc(
 
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking VOC nuevo: {voc_name}"
+                title=f"Ranking VOC nuevo {voc_name} best top {top_k}"
             )
 
         elif model_name.startswith("lgbm"):
@@ -756,6 +796,7 @@ def ranking_new_voc(
                 voc_name=voc_name,
                 voc_smile=smile,
                 proteins=proteins,
+                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -763,7 +804,7 @@ def ranking_new_voc(
 
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking VOC nuevo: {voc_name} best top {top_k}"
+                title=f"Ranking VOC nuevo {voc_name} best top {top_k}"
             )
 
         else:
