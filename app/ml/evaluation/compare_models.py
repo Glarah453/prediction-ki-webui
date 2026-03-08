@@ -3,7 +3,8 @@
 
 from app.ml.registry.model_registry import ModelRegistry
 from app.ml.evaluation.evaluate_model import evaluate_model
-from app.ml.datasets.dataset_builder import build_raw_dataset, build_raw_dataset_smina
+# from app.ml.datasets.dataset_builder import build_raw_dataset, build_raw_dataset_smina
+from app.ml.datasets.dataset_builder import build_raw_dataset_evaluation, build_raw_dataset_smina_evaluation
 # from app.ml.datasets.dataset_cache import get_dataset_for_model
 from app.core.task_cache import update_task, fail_task
 from app.db.database import SessionLocal
@@ -35,9 +36,19 @@ def compare_models(model_1: str, model_2: str, task_id: str):
             )
 
             if model_name.startswith("xgb"):
-                df = build_raw_dataset(db, n_data=feature_config["n_data"])
+                df = build_raw_dataset_evaluation(
+                    db, 
+                    feature_config["dataset_versions_used"],
+                    n_data=feature_config["n_data"]
+                )
+                # print(df)
             elif model_name.startswith("lgbm"):
-                df = build_raw_dataset_smina(db, n_data=feature_config["n_data"])
+                df = build_raw_dataset_smina_evaluation(
+                    db, 
+                    feature_config["dataset_versions_used"],
+                    n_data=feature_config["n_data"]
+                )
+                # print(df)
             else:
                 raise ValueError(f"Modelo no soportado: {model_name}")
 
@@ -64,6 +75,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
                 "model_2": model_2,
             }
         )
+        
 
     except Exception as e:
         fail_task(task_id, e)

@@ -214,6 +214,48 @@ def load_vocs_features_mordred(db: Session):
 # ==============================
 # LOAD SMINA TRAINING PAIRS
 # ==============================
+# def load_smina_training_pairs(db: Session):
+#     df = pd.read_excel(SMINA_EXCEL)
+#
+#     base_cols = ["Compound name", "protein_name", "affinity"]
+#     descriptor_cols = [c for c in df.columns if c not in base_cols]
+#     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+#
+#     count = 0
+#     for _, row in df.iterrows():
+#         voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+#         protein_name = row["protein_name"].replace("_", " ")
+#         # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
+#         protein = db.query(Protein).filter_by(name=protein_name).first()
+#
+#         if not voc or not protein:
+#             print(f"No se encuentra este VOC {row['Compound name']} o Proteina {protein_name}")
+#             continue
+#
+#         # exists = (
+#         #     db.query(SminaTrainingPair)
+#         #     .filter_by(voc_id=voc.id, protein_id=protein.id, feature_set=SMINA_FEATURE_SET)
+#         #     .first()
+#         # )
+#         # if exists:
+#         #     continue
+#
+#         # features = row[descriptor_cols].dropna().to_dict()
+#         features = row[descriptor_cols].to_dict()
+#
+#         pair = SminaTrainingPair(
+#             voc_id=voc.id,
+#             protein_id=protein.id,
+#             # affinity=row["affinity"],
+#             feature_set=SMINA_FEATURE_SET,
+#             features=features
+#         )
+#         db.add(pair)
+#         count += 1
+#
+#     db.commit()
+#     print(f"✔  {count} SminaPairs de entrenamiento cargados")
+
 def load_smina_training_pairs(db: Session):
     df = pd.read_excel(SMINA_EXCEL)
 
@@ -224,39 +266,40 @@ def load_smina_training_pairs(db: Session):
     count = 0
     for _, row in df.iterrows():
         voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+
         protein_name = row["protein_name"].replace("_", " ")
-        # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
         protein = db.query(Protein).filter_by(name=protein_name).first()
 
         if not voc or not protein:
             print(f"No se encuentra este VOC {row['Compound name']} o Proteina {protein_name}")
             continue
 
-        # exists = (
-        #     db.query(SminaTrainingPair)
-        #     .filter_by(voc_id=voc.id, protein_id=protein.id, feature_set=SMINA_FEATURE_SET)
-        #     .first()
-        # )
-        # if exists:
-        #     continue
+        # 🔹 buscar el training pair correspondiente
+        training_pair = (
+            db.query(TrainingPair)
+            .filter_by(voc_id=voc.id, protein_id=protein.id)
+            .first()
+        )
 
-        # features = row[descriptor_cols].dropna().to_dict()
+        if not training_pair:
+            print(f"No existe TrainingPair para {row['Compound name']} - {protein_name}")
+            continue
+
         features = row[descriptor_cols].to_dict()
 
         pair = SminaTrainingPair(
+            training_pair_id=training_pair.id,   # 🔹 relación directa
             voc_id=voc.id,
             protein_id=protein.id,
-            # affinity=row["affinity"],
             feature_set=SMINA_FEATURE_SET,
             features=features
         )
+
         db.add(pair)
         count += 1
 
     db.commit()
-    print(f"✔  {count} SminaPairs de entrenamiento cargados")
-
-
+    print(f"✔ {count} SminaPairs de entrenamiento cargados")
 
 # ==============================
 # LOAD TRAINING PAIRS
@@ -310,8 +353,8 @@ def main():
         load_vocs(db)
         load_proteins(db)
         load_vocs_features_mordred(db)
-        load_smina_training_pairs(db)
         load_training_pairs(db)
+        load_smina_training_pairs(db)
     finally:
         db.close()
 

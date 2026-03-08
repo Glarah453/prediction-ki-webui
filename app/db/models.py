@@ -183,19 +183,6 @@ class ProteinFeatures(Base):
     )
 
 
-class SminaTrainingPair(Base):
-    __tablename__ = "smina_training_pairs"
-
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
-    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
-    protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-    feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
-    features = Column(JSONB, nullable=False)
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
-    last_edit = Column(DateTime, nullable=True)
-
-
 class TrainingPair(Base):
     __tablename__ = "training_pairs"
 
@@ -209,6 +196,23 @@ class TrainingPair(Base):
     version_set = Column(String, default="v1", nullable=False)  # ej: pypro3_v1_nozeros
     created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
     last_edit = Column(DateTime, nullable=True)
+
+
+class SminaTrainingPair(Base):
+    __tablename__ = "smina_training_pairs"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
+    training_pair_id = Column(Integer, ForeignKey("training_pairs.id"), nullable=False)
+    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+    protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+    feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
+    features = Column(JSONB, nullable=False)
+    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_edit = Column(DateTime, nullable=True)
+
+
+
 
 
 

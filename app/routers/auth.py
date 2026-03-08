@@ -286,7 +286,7 @@ def login(
         })
 
     if not user.is_verified:
-        request.session["pending_email"] = email
+        request.session["pending_email"] = user.email
         request.session["next_url"] = next   # ← guarda también para verify
         return RedirectResponse(url="/auth/verify", status_code=302)
         

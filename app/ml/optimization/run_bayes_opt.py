@@ -13,7 +13,8 @@ from app.core.task_cache import (
 )
 from app.db.database import SessionLocal
 from sqlalchemy.orm import Session
-from app.ml.datasets.dataset_builder import build_raw_dataset, build_raw_dataset_smina
+# from app.ml.datasets.dataset_builder import build_raw_dataset, build_raw_dataset_smina
+from app.ml.datasets.dataset_builder import build_raw_dataset_train, build_raw_dataset_smina_train
 from app.ml.models.xgb_model import XGBModel
 from app.ml.models.lgbm_model import LGBMModel
 from app.ml.optimization.bayes_types_opt import (
@@ -74,7 +75,7 @@ def run_training_opt_with_task(
             # Dataset
             # =========================
             # dataset = build_raw_dataset(db, n_data=int(form["xgb_cant_data"]))
-            dataset_original = build_raw_dataset(db, n_data=int(form["cant_data"]))
+            dataset_original = build_raw_dataset_train(db, n_data=int(form["cant_data"]))
             versiones_finales = sorted(dataset_original['version_set'].unique().tolist(), 
                            key=lambda x: int(x.replace('v', '')))
             
@@ -123,7 +124,7 @@ def run_training_opt_with_task(
             # Dataset
             # =========================
             # dataset = build_raw_dataset_smina(db, n_data=int(form["lgbm_cant_data"]))
-            dataset_original = build_raw_dataset_smina(db, n_data=int(form["cant_data"]))
+            dataset_original = build_raw_dataset_smina_train(db, n_data=int(form["cant_data"]))
 
             versiones_finales = sorted(dataset_original['version_set'].unique().tolist(), 
                            key=lambda x: int(x.replace('v', '')))
