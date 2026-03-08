@@ -215,7 +215,7 @@
       <!-- <hr> -->
       <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
       <div id="state-error" aria-live="polite" aria-atomic="true">
-        <p className="mt-2 text-sm text-red-500">
+        <p class="mt-2 text-sm text-red-500">
           {{ error }}
         </p>
       </div>
@@ -244,12 +244,12 @@
           </div>
           <br>
           <div class="flex w-full items-center justify-between border-b pb-4">
-            <!-- <div> -->
+            <div class="flex items-center justify-between gap-6">
               <p class="font-bold pb-4">Affinity Ki (log10):  {{ '%.3f'|format(result.Affinity_log) }}</p>
               {##<p class="font-bold pb-4">Affinity Ki (nM):  {{ '%.3f'|format(result.Ki_nM) }}</p>#}
               <p class="font-bold pb-4">Affinity Ki (uM):  {{ '%.3f'|format(result.Ki_uM) }}</p>
               <p class="font-bold pb-4">IC50 (uM) Estimated:  {{ '%.3f'|format(result.ic50_uM) }}</p>
-            <!-- </div> -->
+            </div>
           </div>
         </div>
       </div>
@@ -425,7 +425,7 @@
       <!-- <hr> -->
       <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
       <div id="state-error" aria-live="polite" aria-atomic="true">
-        <p className="mt-2 text-sm text-red-500">
+        <p class="mt-2 text-sm text-red-500">
           {{ error }}
         </p>
       </div>
@@ -449,13 +449,13 @@
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
-                <!-- <div> -->
+                <div class="flex items-center justify-between gap-4">
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
                   <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
                   {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
                   <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
                   <p class="text-sm text-gray-700">IC50 (uM) Estimated:  {{ "%.3f"|format(row.ic50_uM) }}</p>
-                <!-- </div> -->
+                </div>
               </div>
             {% endfor %}
           </div>
@@ -640,7 +640,7 @@
       <!-- <hr> -->
       <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
       <div id="state-error" aria-live="polite" aria-atomic="true">
-        <p className="mt-2 text-sm text-red-500">
+        <p class="mt-2 text-sm text-red-500">
           {{ error }}
         </p>
       </div>
@@ -664,13 +664,13 @@
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
-                <!-- <div> -->
+                <div class="flex items-center justify-between gap-4">
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
                   <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
                   {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
                   <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
                   <p class="text-sm text-gray-700">IC50 (uM) Estimated:  {{ "%.3f"|format(row.ic50_uM) }}</p>
-                <!-- </div> -->
+                </div>
               </div>
             {% endfor %}
           </div>
@@ -884,7 +884,7 @@
       <!-- <hr> -->
       <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
       <div id="state-error" aria-live="polite" aria-atomic="true">
-        <p className="mt-2 text-sm text-red-500">
+        <p class="mt-2 text-sm text-red-500">
           {{ error }}
         </p>
       </div>
@@ -906,7 +906,7 @@
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
-                <div>
+                <div class="flex items-center justify-between gap-4">
                   <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
                   {##<p class="text-sm text-gray-700">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
                   <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
@@ -1103,7 +1103,7 @@
       <!-- <hr> -->
       <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
       <div id="state-error" aria-live="polite" aria-atomic="true">
-        <p className="mt-2 text-sm text-red-500">
+        <p class="mt-2 text-sm text-red-500">
           {{ error }}
         </p>
       </div>
@@ -1125,7 +1125,7 @@
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
-                <div>
+                <div class="flex items-center justify-between gap-4">
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
                   <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
                   {##<p class="text-sm text-gray-700">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}

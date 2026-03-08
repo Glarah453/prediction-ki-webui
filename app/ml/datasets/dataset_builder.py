@@ -208,14 +208,14 @@ def build_raw_dataset_smina(db: Session, n_data=None) -> pd.DataFrame:
 
 
     if n_data is None:
-        # df = df.drop(["voc_id","protein_id"], axis=1)
-        df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
+        df = df.drop(["voc_id","protein_id"], axis=1)
+        # df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
 
         return df
     else:
         df = df.iloc[:n_data, :]
-        # df = df.drop(["voc_id","protein_id"], axis=1)
-        df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
+        df = df.drop(["voc_id","protein_id"], axis=1)
+        # df = df.drop(["Unnamed: 0", "voc_id","protein_id"], axis=1)
 
         return df
 

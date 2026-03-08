@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
+  Editar Datos de Proteina {{protein_data.name}}
+</h1>
+<div class="w-full">
+  <form action="/data/protein/{{id_obp}}/edit" method="POST">
+    <div class="rounded-md bg-gray-50 p-4 md:p-6">
+
+      <div class="mb-4">
+        <label for="kd" class="mb-2 block text-sm font-medium">
+          Kd
+        </label>
+        <div class="relative mt-2 rounded-md">
+          <div class="relative">
+            <input
+              id="kd"
+              name="kd"
+              type="number"
+              step="0.01"
+              value="{{protein_data.kd_npn}}"
+              placeholder="Ingresa el Kd de la Proteina"
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+              required
+            />
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- <input type="hidden" name="type_data" value="{{type_data}}" > -->
+      <!-- <input type="hidden" name="id_data" value="{{id_data}}" > -->
+      <input type="hidden" name="id_obp" value="{{id_obp}}" >
+      {% if error %}
+      <!-- <hr> -->
+      <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+      <div id="state-error" aria-live="polite" aria-atomic="true">
+        <p class="mt-2 text-sm text-red-500">
+          {{ error }}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+    <div class="mt-6 flex justify-end gap-4">
+      <a
+        href="/data/protein/{{id_obp}}"
+        class="flex h-10 items-center rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
+      >
+        Cancel
+      </a>
+      <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">Editar Kd</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

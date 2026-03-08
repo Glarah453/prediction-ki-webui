@@ -53,7 +53,8 @@ def insert_user_zero(db: Session) -> User:
         photo_url="https://ui-avatars.com/api/?name=user_zero&size=128&background=64748b&color=fff", 
         country="Chile",
         institute="UCM",
-        role="admin"
+        role="admin",
+        is_verified=True,
     )
     db.add(user)
     db.commit()

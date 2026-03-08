@@ -12,7 +12,12 @@ from app.db.models import (
     VOCFeaturesMordred,
     TrainingPair,
     SminaTrainingPair,
+    ChangeDataTrainingPairs,
+    ChangeDataProtein,
+    ChangeDataVOC
+
 )
+from datetime import datetime, timedelta
 import pandas as pd
 
 def get_or_create_protein(db: Session, name: str, sequence: str):
@@ -232,26 +237,29 @@ def vocs_ki_interactions(voc_id: int):
         training_rows = (
             db.query(
                 # VOC.id,
+                TrainingPair.id,
                 VOC.name,
                 VOC.smile,
                 Protein.id,
                 Protein.name,
                 Protein.sequence,
                 TrainingPair.npn_concentration,
-                Protein.kd_npn,
                 TrainingPair.ic50,
-                TrainingPair.affinity
+                TrainingPair.affinity,
+                TrainingPair.version_set
             )
             .join(VOC)
             .join(Protein)
             .filter(TrainingPair.voc_id == voc_id)
+            .order_by(TrainingPair.id)
             .all()
         )
 
         df = pd.DataFrame(
             training_rows, 
-            columns=["VOC","smile", "id_obp", "Protein","sequence","NPN","Kd","IC50","Ki_uM"]
+            columns=["id_pair","VOC","smile", "id_obp", "Protein","sequence","NPN","IC50","Ki_uM", "Version_set"]
         )
+        df['id_pair'] = df['id_pair'].astype(str)
         # print(df)
 
         # return df.to_dict(orient="records"), protein.name
@@ -459,30 +467,33 @@ def proteins_ki_interactions(protein_id: int):
         training_rows = (
             db.query(
                 # Protein.id,
+                TrainingPair.id,
                 Protein.name,
                 Protein.sequence,
                 VOC.id,
                 VOC.name,
                 VOC.smile,
                 TrainingPair.npn_concentration,
-                Protein.kd_npn,
                 TrainingPair.ic50,
-                TrainingPair.affinity
+                TrainingPair.affinity,
+                TrainingPair.version_set
             )
             .join(Protein)
             .join(VOC)
             .filter(TrainingPair.protein_id == protein_id)
+            .order_by(TrainingPair.id)
             .all()
         )
 
         df = pd.DataFrame(
             training_rows, 
-            columns=["Protein","sequence", "id_voc", "VOC","smile","NPN","Kd","IC50","Ki_uM"]
+            columns=["id_pair","Protein","sequence", "id_voc", "VOC","smile","NPN","IC50","Ki_uM","Version_set"]
         )
+        df['id_pair'] = df['id_pair'].astype(str)
         # print(df)
 
         # return df.to_dict(orient="records"), protein.name
-        return df, protein.name, protein.sequence, protein.source_pdb
+        return df, protein.name, protein.sequence, protein.kd_npn, protein.source_pdb
 
     except Exception as e:
         raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
@@ -529,6 +540,139 @@ def get_all_protein_features(protein_feature_set: str) -> dict:
         
     except Exception as e:
         raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+
+
+def update_protein_data(user_id, id_obp, kd):
+    db: Session = SessionLocal()
+    try:
+        
+        protein_data = obp_info_by_id(id_obp)
+
+        # revisar cambios
+        if kd != protein_data.kd_npn:
+
+            change_kd = ChangeDataProtein(
+                user_id=user_id,
+                protein_id=id_obp,
+                column_name="npn_concentration",
+                old_value=protein_data.kd_npn,
+                new_value=kd,
+                date_edit=datetime.utcnow()
+            )
+
+            db.add(change_kd)
+
+        # if ic50 != training_data.kd_npn:
+        #
+        #     change_ic50 = ChangeDataTrainingPairs(
+        #         user_id=user_id,
+        #         training_pair_id=pair_id,
+        #         column_name="ic50",
+        #         old_value=training_data.ic50,
+        #         new_value=ic50,
+        #         date_edit=datetime.utcnow()
+        #     )
+        #
+        #     db.add(change_ic50)
+
+        db.query(Protein).filter(
+            Protein.id == id_obp,
+        ).update({
+            "kd_npn": kd,
+            # "ic50": ic50,
+            "last_edit": datetime.utcnow()
+        })
+
+        db.commit()
+
+        return db.query(Protein).filter(Protein.id == id_obp).first()
+
+    except Exception as e:
+        raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+
+
+def get_training_interaction_data(pair_id):
+    db: Session = SessionLocal()
+    try:
+        
+        training_data = (
+            db.query(
+                TrainingPair.id,
+                VOC.name,
+                Protein.name,
+                TrainingPair.npn_concentration,
+                TrainingPair.ic50,
+                TrainingPair.affinity,
+                TrainingPair.version_set
+            )
+            .join(Protein)
+            .join(VOC)
+            .filter(TrainingPair.id == pair_id)
+            .first()
+        )
+
+        return training_data
+
+    except Exception as e:
+        raise ValueError("No se ecuentra el dato en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+
+
+def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50):
+    db: Session = SessionLocal()
+    try:
+        
+        training_data = get_training_interaction_data(pair_id)
+
+        # revisar cambios
+        if npn_concentration != training_data.npn_concentration:
+
+            change_npn = ChangeDataTrainingPairs(
+                user_id=user_id,
+                training_pair_id=pair_id,
+                column_name="npn_concentration",
+                old_value=training_data.npn_concentration,
+                new_value=npn_concentration,
+                date_edit=datetime.utcnow()
+            )
+
+            db.add(change_npn)
+
+        if ic50 != training_data.ic50:
+
+            change_ic50 = ChangeDataTrainingPairs(
+                user_id=user_id,
+                training_pair_id=pair_id,
+                column_name="ic50",
+                old_value=training_data.ic50,
+                new_value=ic50,
+                date_edit=datetime.utcnow()
+            )
+
+            db.add(change_ic50)
+
+        db.query(TrainingPair).filter(
+            TrainingPair.id == pair_id,
+        ).update({
+            "npn_concentration": npn_concentration,
+            "ic50": ic50,
+            "last_edit": datetime.utcnow()
+        })
+
+        db.commit()
+
+        return db.query(TrainingPair).filter(TrainingPair.id == pair_id).first()
+
+    except Exception as e:
+        raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
         
     finally:
         db.close()

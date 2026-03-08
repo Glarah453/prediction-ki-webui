@@ -220,6 +220,7 @@ def verify_code(
         "username": user.username,
         "email": user.email,
         "role": user.role,
+        "photo": user.photo_url,
         "session_id": db_session.id
     }
 
@@ -296,6 +297,7 @@ def login(
         "username": user.username,
         "email": user.email,
         "role": user.role,
+        "photo": user.photo_url,
         "session_id": db_session.id
     }
 

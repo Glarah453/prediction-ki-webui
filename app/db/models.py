@@ -43,29 +43,48 @@ class Sessions(Base):
     login_session = Column(DateTime, default=datetime.utcnow, nullable=False)
     logout_session = Column(DateTime, nullable=True)
 
-    __table_args__ = (
-        CheckConstraint(status.in_(['active', 'closed']), name='check_status_values'),
-    )
+    # __table_args__ = (
+    #     CheckConstraint(status.in_(['active', 'closed']), name='check_status_values'),
+    # )
     # valores posibles:
 
 class ChangeDataProtein(Base):
-    __tablename__ = "change_data_protein"
+    __tablename__ = "change_data_proteins"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-    kd_npn = Column(String, default="-")
+    column_name = Column(String, default="-")
     old_value = Column(Float, nullable=True)
     new_value = Column(Float, nullable=True)
     date_edit = Column(DateTime, nullable=True)
     is_new = Column(Boolean, default=False)
     
-    __table_args__ = (
-        # CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
-        CheckConstraint(kd_npn.in_(['-', 'Yes']), name='check_kd_npn_values'),
-        # CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
-        # CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
-    )
+    # __table_args__ = (
+    #     CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
+    #     CheckConstraint(kd_npn.in_(['-', 'Yes']), name='check_kd_npn_values'),
+    #     CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
+    #     CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
+    # )
+
+class ChangeDataVOC(Base):
+    __tablename__ = "change_data_vocs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+    column_name = Column(String, default="-")
+    old_value = Column(Float, nullable=True)
+    new_value = Column(Float, nullable=True)
+    date_edit = Column(DateTime, nullable=True)
+    is_new = Column(Boolean, default=False)
+    
+    # __table_args__ = (
+    #     CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
+    #     CheckConstraint(kd_npn.in_(['-', 'Yes']), name='check_kd_npn_values'),
+    #     CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
+    #     CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
+    # )
 
     
 class ChangeDataTrainingPairs(Base):
@@ -74,19 +93,17 @@ class ChangeDataTrainingPairs(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     training_pair_id = Column(Integer, ForeignKey("training_pairs.id"), nullable=False)
-    npn_concentration = Column(String, default="-")
-    ic50 = Column(String, default="-")
-    affinity = Column(String, default="-")
+    column_name = Column(String, default="-")
     old_value = Column(Float, nullable=True)
     new_value = Column(Float, nullable=True)
     date_edit = Column(DateTime, nullable=True)
     is_new = Column(Boolean, default=False)
     
-    __table_args__ = (
-        CheckConstraint(npn_concentration.in_(['-', 'Yes']), name='check_npn_concentration_values'),
-        CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
-        CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
-    )
+    # __table_args__ = (
+    #     CheckConstraint(column_name.in_(['-', 'Yes']), name='check_column_name_values'),
+    #     CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
+    #     CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
+    # )
 
 
 
