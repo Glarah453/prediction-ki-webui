@@ -4,9 +4,11 @@ import pandas as pd
 from pathlib import Path
 import pandas as pd
 from meeko import MoleculePreparation
+from openbabel import openbabel
 from rdkit import Chem
 from rdkit.Chem import AllChem
 import subprocess
+from pathlib import Path
 import os
 
 # PADEL_JAR = Path("app/ml/features/padel_descriptor/PaDEL-Descriptor.jar")
@@ -71,81 +73,91 @@ def calculate_descriptors_for_smiles(smiles_list):
 
 # df4 = df1
 # df = df4
+BASE_DIR = Path.cwd()
 # pdb_folder = '/content/LigandosPDB'
-PDB_FOLDER = "/app/files/vocs_pdbs"
+# PDB_FOLDER = "/files_3D/vocs_pdbs"
+# PDB_FOLDER_VOCS = "/files_3D/vocs_pdbs"
+# MOL2_FOLDER_VOCS = "/files_3D/vocs_mols"
+# PDBQT_FOLDER_VOCS = "/files_3D/vocs_pdbqts"
+
+PDB_FOLDER_VOCS = BASE_DIR / "files_3D" / "vocs_pdbs"
+MOL2_FOLDER_VOCS = BASE_DIR / "files_3D" / "vocs_mols"
+PDBQT_FOLDER_VOCS = BASE_DIR / "files_3D" / "vocs_pdbqts"
 
 # Crear la carpeta de salida si no existe
 # if not os.path.exists(pdb_folder):
 #     os.makedirs(pdb_folder)
+PDB_FOLDER_VOCS.mkdir(parents=True, exist_ok=True)
+MOL2_FOLDER_VOCS.mkdir(parents=True, exist_ok=True)
+PDBQT_FOLDER_VOCS.mkdir(parents=True, exist_ok=True)
 
 # Función para guardar PDB a partir de SMILES
-def convert_smile_to_pdb(smiles, voc_id, folder=PDB_FOLDER):
-
-    if not os.path.exists(folder):
-        os.makedirs(folder)
+def convert_smile_to_pdb(smiles, voc_id, folder=PDB_FOLDER_VOCS):
+    # Aseguramos que 'folder' sea un objeto Path
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    
+    # Construcción de la ruta completa
+    pdb_path = folder / f"{voc_id}.pdb"
 
     mol = Chem.MolFromSmiles(smiles)
-    if mol is not None:
-        # Verificar cuántos fragmentos tiene la molécula (sales u otros)
-        frags = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=True)
+    if mol is None:
+        return None
 
-        # Si hay más de un fragmento, nos quedamos con el más grande
-        if len(frags) > 0:
-            mol = max(frags, key=lambda frag: frag.GetNumAtoms())
+    frags = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=True)
+    if len(frags) > 0:
+        mol = max(frags, key=lambda frag: frag.GetNumAtoms())
 
-        try:
-            # Kekuliza, verifica las valencias, establece la aromaticidad, conjugación e hibridación
-            Chem.SanitizeMol(mol)
+    try:
+        Chem.SanitizeMol(mol)
+        mol = Chem.AddHs(mol)
+        AllChem.EmbedMolecule(mol, randomSeed=42)
+        AllChem.UFFOptimizeMolecule(mol)
 
-            # Añadir hidrógenos
-            mol = Chem.AddHs(mol)
-
-            # Embebe la molécula en 2D
-            AllChem.EmbedMolecule(mol)
-            AllChem.UFFOptimizeMolecule(mol)
-
-            # Guardar la molécula como archivo PDB
-            pdb_filename = f'{folder}/{voc_id}.pdb'
-            with open(pdb_filename, 'w') as f:
-                f.write(Chem.MolToPDBBlock(mol))
-            print(f"Archivo PDB guardado como {pdb_filename}")
-        except Exception as e:
-            print(f"Error al procesar el SMILES: {smiles} - {e}")
-    else:
-        print(f"Error al convertir el SMILES: {smiles}")
+        # Escribimos el archivo
+        with open(pdb_path, 'w') as f:
+            f.write(Chem.MolToPDBBlock(mol))
+        
+        # Esto devuelve: files_3D\vocs_pdbs\255.pdb
+        # relative_path = pdb_path.relative_to(BASE_DIR)
+        print(f"✅ PDB creado en: {pdb_path}")
+        return str(pdb_path.relative_to(BASE_DIR))
+        # return str(pdb_path) # Retornamos como string para compatibilidad
+    except Exception as e:
+        print(f"❌ Error PDB id {voc_id}: {e}")
+        return None
 
 
 
-def convert_pdb_to_mol2():
-    # Carpetas
-    input_folder = "/files_3D/voc_pdbs"
-    output_folder = "/files_3D/vocs_mols"
+def convert_pdb_to_mol2(input_pdb_path, voc_id, output_folder=MOL2_FOLDER_VOCS):
+    input_path = BASE_DIR / input_pdb_path
+    output_folder = Path(output_folder)
+    output_folder.mkdir(parents=True, exist_ok=True)
+    full_mol2_path = output_folder / f"{voc_id}.mol2"
+    obabel_exe = BASE_DIR / "app" / "ml" / "features" / "OpenBabel" / "bin" / "obabel.exe"
+    
+    if not input_path.exists():
+        print(f"❌ ERROR: No existe el input en: {input_path}")
+        return None
 
-    # Crear carpeta de salida si no existe
-    os.makedirs(output_folder, exist_ok=True)
+    cmd = [str(obabel_exe), str(input_path), "-O", str(full_mol2_path), "-h"]
 
-    # Procesar cada archivo PDB en la carpeta
-    for filename in os.listdir(input_folder):
-        if filename.lower().endswith(".pdb"):
-            input_path = os.path.join(input_folder, filename)
-            output_name = filename.replace(".pdb", ".mol2")
-            output_path = os.path.join(output_folder, output_name)
-
-            # Comando obabel para convertir
-            cmd = [
-                "/app/ml/features/OpenBabel/bin/obabel",
-                input_path,        # archivo PDB de entrada
-                "-O", output_path, # archivo MOL2 de salida
-                "-h"               # forzar agregar hidrógenos
-            ]
-
-            # Ejecutar proceso
-            try:
-                subprocess.run(cmd, check=True)
-                print(f"✅ Convertido: {filename} → {output_name}")
-            except subprocess.CalledProcessError as e:
-                print(f"❌ Error convirtiendo {filename}: {e}")
-
+    try:
+        # Redirigimos stderr a os.devnull para silenciar las advertencias de OpenBabel
+        with open(os.devnull, 'w') as devnull:
+            subprocess.run(
+                cmd, 
+                check=True, 
+                stdout=devnull, # También silenciamos la salida estándar si quieres
+                stderr=devnull, # ESTO quita los mensajes de "WARNING" de la consola
+                shell=True
+            )
+        
+        print(f"✅ ÉXITO: MOL2 creado en {full_mol2_path}")
+        return str(full_mol2_path.relative_to(BASE_DIR))
+    except Exception as e:
+        print(f"❌ FALLO SUBPROCESS (obabel): {e}")
+        return None
 
 
 def clean_and_minimize_pdb(pdb_path):
@@ -182,56 +194,36 @@ def clean_and_minimize_pdb(pdb_path):
 
 
 
-def convert_pdb_to_pdbqt():
-    input_folder = "/files_3D/voc_pdbs"
-    output_folder = "/files_3D/voc_pdbqts"
+def convert_pdb_to_pdbqt(input_pdb_path, voc_id, output_folder=PDBQT_FOLDER_VOCS):
+    # --- RECONSTRUCCIÓN DE RUTA INPUT ---
+    input_path = BASE_DIR / input_pdb_path
+    
+    output_folder = Path(output_folder)
+    output_folder.mkdir(parents=True, exist_ok=True)
+    full_pdbqt_path = output_folder / f"{voc_id}.pdbqt"
 
-    # Crear carpeta de salida
-    os.makedirs(output_folder, exist_ok=True)
+    if not input_path.exists():
+        print(f"❌ ERROR: El archivo PDB de entrada no existe: {input_path}")
+        return None
 
-    success = 0
-    failed = 0
+    try:
+        # Pasamos la ruta COMPLETA a la función de limpieza
+        mol = clean_and_minimize_pdb(input_path)
+        if mol is None:
+            return None
 
+        prep = MoleculePreparation()
+        prep.prepare(mol)
+        pdbqt_string = prep.write_pdbqt_string()
 
-    for filename in os.listdir(input_folder):
-        if filename.lower().endswith(".pdb"):
-            pdb_path = os.path.join(input_folder, filename)
-            pdbqt_path = os.path.join(output_folder, filename.replace(".pdb", ".pdbqt"))
-
-            try:
-                print(f"\nProcesando {filename}...")
-
-                # Preprocesamiento avanzado
-                mol = clean_and_minimize_pdb(pdb_path)
-                if mol is None:
-                    raise ValueError("El PDB no pudo ser convertido en una molécula válida.")
-
-                # Preparación para Meeko
-                prep = MoleculePreparation()
-                prep.prepare(mol)
-
-                # Exportación a formato PDBQT
-                pdbqt_string = prep.write_pdbqt_string()
-
-                with open(pdbqt_path, "w") as f:
-                    f.write(pdbqt_string)
-
-                print(f"   ✔ Archivo convertido y optimizado → {pdbqt_path}")
-                success += 1
-
-            except Exception as e:
-                print(f"   ❌ Error con {filename}: {e}")
-                failed += 1
-
-    # Resumen final
-    print("\n=== RESUMEN ===")
-    print(f"Archivos convertidos correctamente: {success}")
-    print(f"Archivos con error: {failed}")
-    print(f"PDBQT generados en: {output_folder}")
-
-
-
-
+        with open(full_pdbqt_path, "w") as f:
+            f.write(pdbqt_string)
+            
+        print(f"✅ PDBQT creado en: {full_pdbqt_path}")
+        return str(full_pdbqt_path.relative_to(BASE_DIR))
+    except Exception as e:
+        print(f"❌ Error PDBQT id {voc_id}: {e}")
+        return None
 
 
 def get_route_3D_vocs(df):

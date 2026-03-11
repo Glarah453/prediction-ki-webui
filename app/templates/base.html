@@ -217,6 +217,11 @@
 
       const loadingModal = document.getElementById("loading-modal");
 
+          // ← Agrega aquí
+      window.addEventListener("pageshow", function(e) {
+        loadingModal.style.display = "none";
+      });
+
       /* Mostrar loader en links */
       document.querySelectorAll("a").forEach(link => {
         link.addEventListener("click", function(e) {

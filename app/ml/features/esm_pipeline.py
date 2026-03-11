@@ -8,8 +8,6 @@ import warnings
 warnings.filterwarnings('ignore')
 
 
-
-
 class ProteinPipeline:
     """Pipeline para predicción y visualización de proteínas"""
 

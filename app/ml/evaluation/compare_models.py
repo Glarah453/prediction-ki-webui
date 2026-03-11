@@ -23,7 +23,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
 
             update_task(
                 task_id,
-                message=f"Cargando modelo {model_name}",
+                message=f"⚙️ Cargando modelo {model_name}",
                 progress=10 + (i - 1) * 40
             )
 
@@ -31,7 +31,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
 
             update_task(
                 task_id,
-                message=f"Construyendo dataset para {model_name}",
+                message=f"📥 Construyendo dataset para {model_name}",
                 progress=20 + (i - 1) * 40
             )
 
@@ -67,7 +67,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
             task_id,
             status="done",
             progress=100,
-            message="Comparación finalizada",
+            message="✅ Comparación finalizada ✅",
             result={
                 "results": results,
                 "configs": configs,

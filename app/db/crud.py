@@ -1,5 +1,5 @@
 # from fastapi import Request
-from sqlalchemy import func, literal
+from sqlalchemy import func, literal, distinct, desc, select, cast, Integer
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
@@ -19,6 +19,10 @@ from app.db.models import (
 )
 from datetime import datetime, timedelta
 import pandas as pd
+import pytz
+
+chile_tz = pytz.timezone('America/Santiago')
+
 
 def get_or_create_protein(db: Session, name: str, sequence: str):
     protein = db.query(Protein).filter_by(name=name).first()
@@ -117,8 +121,50 @@ def count_data():
 
     db: Session = SessionLocal()
     try:
-        count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
+        # count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
+        # count_1d_2d = db.query(
+        #     func.count(distinct(func.concat(TrainingPair.protein_id, '-', TrainingPair.voc_id)))
+        # ).scalar()
 
+        version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
+        subq = (
+            select(
+                TrainingPair.id,
+                TrainingPair.protein_id,
+                TrainingPair.voc_id,
+                func.row_number().over(
+                    partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+                    order_by=desc(version_num)
+                ).label("rn")
+            ).subquery()
+        )
+        count_1d_2d = db.execute(
+            select(func.count()).select_from(subq).where(subq.c.rn == 1)
+        ).scalar()
+
+        print(f"DEBUG count_data: {count_1d_2d}")  # ← agrega esto
+
+        # version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
+        #
+        # subq = (
+        #     select(
+        #         TrainingPair.protein_id,
+        #         TrainingPair.voc_id,
+        #         func.row_number().over(
+        #             partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+        #             order_by=desc(version_num)
+        #         ).label("rn")
+        #     )
+        #     .where(TrainingPair.affinity.isnot(None)) # Filtro 1: Evita nulos en afinidad
+        #     .where(TrainingPair.protein_id.isnot(None)) # Filtro 2: Evita nulos en IDs
+        #     .where(TrainingPair.voc_id.isnot(None))
+        #     .subquery()
+        # )
+        #
+        # # Contamos solo los registros válidos y únicos
+        # count_1d_2d =
+
+        # Conteo para la tabla 3D (Smina)
         count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
 
         return count_1d_2d, count_3d
@@ -557,10 +603,10 @@ def update_protein_data(user_id, id_obp, kd):
             change_kd = ChangeDataProtein(
                 user_id=user_id,
                 protein_id=id_obp,
-                column_name="npn_concentration",
+                column_name="kd",
                 old_value=protein_data.kd_npn,
                 new_value=kd,
-                date_edit=datetime.utcnow()
+                date_edit=datetime.now(chile_tz)
             )
 
             db.add(change_kd)
@@ -583,7 +629,7 @@ def update_protein_data(user_id, id_obp, kd):
         ).update({
             "kd_npn": kd,
             # "ic50": ic50,
-            "last_edit": datetime.utcnow()
+            "last_edit": datetime.now(chile_tz)
         })
 
         db.commit()
@@ -641,7 +687,7 @@ def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50):
                 column_name="npn_concentration",
                 old_value=training_data.npn_concentration,
                 new_value=npn_concentration,
-                date_edit=datetime.utcnow()
+                date_edit=datetime.now(chile_tz)
             )
 
             db.add(change_npn)
@@ -654,7 +700,7 @@ def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50):
                 column_name="ic50",
                 old_value=training_data.ic50,
                 new_value=ic50,
-                date_edit=datetime.utcnow()
+                date_edit=datetime.now(chile_tz)
             )
 
             db.add(change_ic50)
@@ -664,7 +710,7 @@ def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50):
         ).update({
             "npn_concentration": npn_concentration,
             "ic50": ic50,
-            "last_edit": datetime.utcnow()
+            "last_edit": datetime.now(chile_tz)
         })
 
         db.commit()

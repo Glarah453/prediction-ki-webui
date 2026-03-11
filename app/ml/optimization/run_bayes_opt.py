@@ -84,6 +84,8 @@ def run_training_opt_with_task(
             # print("datos:", dataset)
             # print("datos columns:", dataset.columns)
             # print("dato Unnamed:", dataset['Unnamed: 0'])
+            # print(dataset)
+            # print(dataset.info())
 
             X_train_scaled, X_test_scaled, y_train_trans, y_test_trans, scaler, features = preprocess_dataset_train(
                 df=dataset,

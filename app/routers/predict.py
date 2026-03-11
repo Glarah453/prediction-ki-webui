@@ -254,8 +254,8 @@ def predict_submit(
 def predict_ranking_obp(
     request: Request,
     protein_id: int = Form(...),
-    kd: int = Form(...),
-    npn: int = Form(...),
+    kd: float = Form(...),
+    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
 ):
@@ -410,7 +410,7 @@ def predict_ranking_obp(
 def predict_ranking_voc(
     request: Request,
     voc_id: int = Form(...),
-    npn: int = Form(...),
+    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
 ):
@@ -610,8 +610,8 @@ def ranking_new_protein(
     request: Request,
     protein_name: str = Form(...),
     sequence: str = Form(...),
-    kd: int = Form(...),
-    npn: int = Form(...),
+    kd: float = Form(...),
+    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
     # db: Session = Depends(get_db)
@@ -745,7 +745,7 @@ def ranking_new_voc(
     request: Request,
     voc_name: str = Form(...),
     smile: str = Form(...),
-    npn: int = Form(...),
+    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
     # db: Session = Depends(get_db)

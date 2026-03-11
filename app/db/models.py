@@ -5,6 +5,10 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from app.db.database import Base
 from datetime import datetime
+import pytz
+
+chile_tz = pytz.timezone('America/Santiago')
+
 
 
 class User(Base):
@@ -21,7 +25,7 @@ class User(Base):
     is_verified = Column(Boolean, default=False)
     verification_code = Column(String, nullable=True) 
     code_expires_at  = Column(DateTime, nullable=True)  # ← nuevo
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
@@ -40,7 +44,7 @@ class Sessions(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     # access_token = Column(String, nullable=False)
     status = Column(String, default="activa")
-    login_session = Column(DateTime, default=datetime.utcnow, nullable=False)
+    login_session = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     logout_session = Column(DateTime, nullable=True)
 
     # __table_args__ = (
@@ -117,7 +121,7 @@ class VOC(Base):
     source_pdb = Column(String, nullable=False)
     source_mol2 = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
 
@@ -132,7 +136,7 @@ class Protein(Base):
     source_pdb = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
     is_new = Column(Boolean, default=False)
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
 
@@ -144,7 +148,7 @@ class VOCFeatures(Base):
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     feature_set = Column(String, nullable=False)  # ej: padelpy_v1_nozeros
     features = Column(JSONB, nullable=False)
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
@@ -159,7 +163,7 @@ class VOCFeaturesMordred(Base):
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     feature_set = Column(String, nullable=False)  # ej: padelpy_v1_nozeros
     features = Column(JSONB, nullable=False)
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
@@ -175,7 +179,7 @@ class ProteinFeatures(Base):
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
     feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
     features = Column(JSONB, nullable=False)
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
@@ -194,7 +198,7 @@ class TrainingPair(Base):
     ic50 = Column(Float, nullable=True)
     affinity = Column(Float, nullable=False)
     version_set = Column(String, default="v1", nullable=False)  # ej: pypro3_v1_nozeros
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
 
@@ -208,7 +212,7 @@ class SminaTrainingPair(Base):
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
     feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
     features = Column(JSONB, nullable=False)
-    created_it = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
 
 

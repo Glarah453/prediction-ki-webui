@@ -84,6 +84,7 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
         df_voc["features"].apply(pd.Series)
     ], axis=1)
 
+    df_voc = df_voc.apply(pd.to_numeric, errors='coerce')
     # -----------------------------
     # 3️⃣ Protein features (Carga de descriptores de proteína)
     # -----------------------------
@@ -97,6 +98,7 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
         df_prot["features"].apply(pd.Series)
     ], axis=1)
 
+    df_prot = df_prot.apply(pd.to_numeric, errors='coerce')
     # -----------------------------
     # 4️⃣ Merge final
     # -----------------------------
@@ -193,6 +195,7 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
          df_voc["features"].apply(pd.Series)],
         axis=1
     )
+    df_voc = df_voc.apply(pd.to_numeric, errors='coerce')
 
     # -----------------------------
     # 3️⃣ Protein features
@@ -210,6 +213,7 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
          df_prot["features"].apply(pd.Series)],
         axis=1
     )
+    df_prot = df_prot.apply(pd.to_numeric, errors='coerce')
 
     # -----------------------------
     # 4️⃣ Merge final
@@ -310,6 +314,7 @@ def build_raw_dataset_smina_evaluation(db: Session, versions_list: list, n_data=
         df_voc["features"].apply(pd.Series)
     ], axis=1)
 
+    df_voc = df_voc.apply(pd.to_numeric, errors='coerce')
     # -----------------------------
     # 3️⃣ Protein features
     # -----------------------------
@@ -326,6 +331,7 @@ def build_raw_dataset_smina_evaluation(db: Session, versions_list: list, n_data=
         df_prot["features"].apply(pd.Series)
     ], axis=1)
 
+    df_prot = df_prot.apply(pd.to_numeric, errors='coerce')
     # -----------------------------
     # 4️⃣ Merge final
     # -----------------------------
@@ -428,6 +434,7 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
         df_voc["features"].apply(pd.Series)
     ], axis=1)
 
+    df_voc = df_voc.apply(pd.to_numeric, errors='coerce')
     # -----------------------------
     # 3️⃣ Protein features
     # -----------------------------
@@ -444,6 +451,7 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
         df_prot["features"].apply(pd.Series)
     ], axis=1)
 
+    df_prot = df_prot.apply(pd.to_numeric, errors='coerce')
     # -----------------------------
     # 4️⃣ Merge final
     # -----------------------------

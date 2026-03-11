@@ -156,20 +156,24 @@ def edit_interactions_page(
     type_data: str,
     id_data: str,
 ):
-    training_data = get_training_interaction_data(id_pair)
-    # print(training_data.id)
-    # print(training_data[1])
-    # print(training_data[2])
-    
-    return templates.TemplateResponse("data/interaction_edit.html", {
-        "request": request,
-        "id_pair": id_pair,
-        "type_data": type_data,
-        "id_data": id_data,
-        "training_data": training_data,
-        "npn_concentration": training_data.npn_concentration,
-        "ic50": training_data.ic50,
-    })
+    user = request.session.get("user")
+    if user:
+        training_data = get_training_interaction_data(id_pair)
+        # print(training_data.id)
+        # print(training_data[1])
+        # print(training_data[2])
+        
+        return templates.TemplateResponse("data/interaction_edit.html", {
+            "request": request,
+            "id_pair": id_pair,
+            "type_data": type_data,
+            "id_data": id_data,
+            "training_data": training_data,
+            "npn_concentration": training_data.npn_concentration,
+            "ic50": training_data.ic50,
+        })
+    else:
+        return RedirectResponse(url=f"/data/{type_data}/{id_data}", status_code=303)
 
 
 @router.post("/interactions/{id_pair}/edit")
@@ -181,39 +185,45 @@ def edit_update_interactions_page(
     npn_concentration: float = Form(...),
     ic50: float = Form(...),
 ):
-    try:
-        user = request.session.get("user")
-        user_id = user["id"]
+    user = request.session.get("user")
+    if user:
+        try:
+            user_id = user["id"]
 
-        # ✅ Verificar usuario
-        training_data = update_training_interaction_data(user_id, id_pair, npn_concentration, ic50)
+            # ✅ Verificar usuario
+            training_data = update_training_interaction_data(user_id, id_pair, npn_concentration, ic50)
 
+            return RedirectResponse(url=f"/data/{type_data}/{id_data}", status_code=303)
+
+        except Exception as e:
+            return templates.TemplateResponse(
+                "data/interaction_edit.html",
+                {
+                    "request": request,
+                    "error": str(e),
+                    "npn_concentration": npn_concentration,
+                    "ic50": ic50,
+                }
+            )
+    else:
         return RedirectResponse(url=f"/data/{type_data}/{id_data}", status_code=303)
-
-    except Exception as e:
-        return templates.TemplateResponse(
-            "data/interaction_edit.html",
-            {
-                "request": request,
-                "error": str(e),
-                "npn_concentration": npn_concentration,
-                "ic50": ic50,
-            }
-        )
 
 @router.get("/protein/{id_obp}/edit", response_class=HTMLResponse)
 def edit_interactions_page(
     request: Request,
     id_obp: str,
 ):
-    protein_data = obp_info_by_id(id_obp)
-    
-    return templates.TemplateResponse("data/protein_edit.html", {
-        "request": request,
-        "id_obp": id_obp,
-        "protein_data": protein_data,
-    })
-
+    user = request.session.get("user")
+    if user:
+        protein_data = obp_info_by_id(id_obp)
+        
+        return templates.TemplateResponse("data/protein_edit.html", {
+            "request": request,
+            "id_obp": id_obp,
+            "protein_data": protein_data,
+        })
+    else:
+        return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
 
 
 @router.post("/protein/{id_obp}/edit")
@@ -222,25 +232,28 @@ def edit_update_interactions_page(
     id_obp: str,
     kd: float = Form(...),
 ):
-    try:
-        user = request.session.get("user")
-        user_id = user["id"]
+    user = request.session.get("user")
+    if user:
+        try:
+            user_id = user["id"]
 
-        # ✅ Verificar usuario
-        protein_data = update_protein_data(user_id, id_obp, kd)
+            # ✅ Verificar usuario
+            protein_data = update_protein_data(user_id, id_obp, kd)
 
+            return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
+
+        except Exception as e:
+            return templates.TemplateResponse(
+                "data/interaction_edit.html",
+                {
+                    "request": request,
+                    "error": str(e),
+                    "kd": kd,
+                    # "ic50": ic50,
+                }
+            )
+    else:
         return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
-
-    except Exception as e:
-        return templates.TemplateResponse(
-            "data/interaction_edit.html",
-            {
-                "request": request,
-                "error": str(e),
-                "kd": kd,
-                # "ic50": ic50,
-            }
-        )
 
 
 @router.get("/export")

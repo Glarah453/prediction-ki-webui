@@ -63,6 +63,24 @@ def cancel_training(task_id: str):
         return {"status": "cancelled"}
     return {"error": "task_id no encontrado"}
 
+@router.post("/cancel_excel/{task_id}")
+def cancel_upload_dataset(task_id: str):
+    if task_id in TASK_CANCEL_FLAGS:
+        TASK_CANCEL_FLAGS[task_id].set()
+        # TASK_LOGS[task_id].append("⛔ Entrenamiento cancelado por el usuario")
+        update_task(
+            task_id, 
+            alert="⛔⛔⛔ Proceso cancelado por el usuario, deteniendo la operación... ⛔⛔⛔"
+        )
+        append_task_message(
+            task_id,
+            "⛔⛔⛔ Proceso cancelado por el usuario, deteniendo la operación... ⛔⛔⛔"
+        )
+        # if is_task_cancelled(task_id):
+        #     raise optuna.TrialPruned("Cancelado por el usuario")
+        # optuna.TrialPruned("Cancelado por el usuario")
+        return {"status": "cancelled"}
+    return {"error": "task_id no encontrado"}
 
 # @router.get("/logs/{task_id}")
 # def get_logs(task_id: str):

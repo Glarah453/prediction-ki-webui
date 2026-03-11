@@ -1154,9 +1154,9 @@
 
     <div id="cancel-modal" style="display:none; position:fixed; top:0; left:0; 
       width:100%; height:100%; background:rgba(0,0,0,0.5); 
-      align-items:center; justify-content:center;">
+      align-items:center; justify-content:center; z-index: 100;">
 
-      <div style="background:white; padding:20px; border-radius:10px;">
+      <div style="background:white; padding:20px; border-radius:10px; z-index: 101;">
         <p>¿Seguro que deseas cancelar el entrenamiento?</p>
         <div class="mt-2 flex justify-end gap-4">
           <button onclick="confirmCancel()" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">

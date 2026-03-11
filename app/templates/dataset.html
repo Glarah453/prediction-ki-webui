@@ -2,147 +2,738 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Subir Dataset a la Base de Datos</h2>
-
-<style>
-.tab-container {
-    margin-top: 20px;
-}
-.tabs {
-    display: flex;
-    border-bottom: 2px solid #ccc;
-}
-.tab {
-    padding: 10px 20px;
-    cursor: pointer;
-    border: 1px solid #ccc;
-    border-bottom: none;
-    background: #f5f5f5;
-    margin-right: 5px;
-}
-.tab.active {
-    background: #ffffff;
-    font-weight: bold;
-}
-.tab-content {
-    display: none;
-    padding: 20px;
-    /* border: 1px solid #ccc; */
-}
-.tab-content.active {
-    display: block;
-}
-</style>
-
-<div class="tab-container">
-
-    <!-- TABS -->
-    <!-- <div class="tabs"> -->
-    <!--     <div class="tab active" onclick="openTab('single')">Predicción puntual</div> -->
-    <!--     <div class="tab" onclick="openTab('ranking')">Ranking proteína × VOCs</div> -->
-    <!--     <div class="tab" onclick="openTab('new_protein')">Nueva proteína</div> -->
-    <!-- </div> -->
-
-    <!-- <div class="tabs"> -->
-    <!--   <div class="tab {% if active_tab == 'subir_excel_1D_2D' %}active{% endif %}" -->
-    <!--    onclick="openTab('subir_excel_1D_2D')">Subir Excel con datos 1D y 2D</div> -->
-    <!---->
-    <!--   <!-- <div class="tab {% if active_tab == 'subir_excel_3D' %}active{% endif %}" --> -->
-    <!--   <!--      onclick="openTab('subir_excel_3D')">Subir Excel con datos 3D</div> --> -->
-    <!--   <!----> -->
-    <!--   <div class="tab {% if active_tab == 'searchs_vocs_proteins' %}active{% endif %}" -->
-    <!--        onclick="openTab('searchs_vocs_proteins')">Busqueda de Proteinas y VOCs</div> -->
-    <!-- </div> -->
-
-    <!-- TAB 1: PREDICCIÓN PUNTUAL -->
-    <!-- <div id="single" class="tab-content active"> -->
-      <!-- <div id="subir_excel_1D_2D" class="tab-content {% if active_tab == 'subir_excel_1D_2D' %}active{% endif %}"> -->
-      <div id="subir_excel_1D_2D" class="tab-content active">
-          <!-- <h3>Ingreso de Datos 1D y 2D</h3> -->
-
-
-          <form action="/dataset/upload_excel_1D_2D" method="post" enctype="multipart/form-data">
-              <label>Seleccionar archivo Excel</label>
-              <input type="file" name="file" required><br><br>
-              
-              <label>Versión de descriptores proteína</label>
-              <input type="text" name="protein_feature_set" placeholder="Ej: pypro3_v2" required><br><br>
-              <!-- <select name="protein_feature_set" required> -->
-              <!--     <option value="pypro3_v1">ProPy3 v1</option> -->
-              <!--     <option value="pypro3_v2">ProPy3 v2</option> -->
-              <!--     <option value="pypro3_v3">ProPy3 v3</option> -->
-              <!-- </select><br><br> -->
-
-              <label>Versión de descriptores VOC</label>
-              <input type="text" name="voc_feature_set" placeholder="Ej: padelpy_v2" required>
-              <!-- <select name="voc_feature_set" required> -->
-              <!--     <option value="padelpy_v1">PaDELPy v1</option> -->
-              <!--     <option value="padelpy_v2">PaDELPy v2</option> -->
-              <!--     <option value="padelpy_v3">PaDELPy v3</option> -->
-              <!-- </select>    -->
-
-              <br><br><br>
-              <button type="submit">Subir Excel</button>
-          </form>
-
-          <p>
-          Formato esperado con los mismos nombres en las columnas:
-          <ul>
-              <li><b>Compound name</b></li>
-              <li><b>protein_name</b></li>
-              <li><b>Smiles</b></li>
-              <!-- <li><b>AA Sequence W/O signal peptide</b></li> -->
-              <li><b>Sequence</b></li>
-              <li><b>Affinity</b></li>
-              <li><b>NPN (Opcional)</b></li>
-              <li><b>Kd (Opcional)</b></li>
-          </ul>
-          </p>
-
-          {% if error %}
-          <hr>
-          <p style="color: red;">Error: {{ error }}</p>
-          {% endif %}
+<!-- <h2>Subir Dataset a la Base de Datos</h2> -->
+<h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
+  Creación de Interacciones Nuevas
+</h1>
+<div class="w-full">
+  <div class="flex flex-nowrap border-b overflow-x-auto overflow-y-hidden scrollbar-hide focus:outline-none items-center">
     
-          {% if success %}
-            {% if result %}
+    {# Definimos una lista para no repetir código (DRY con Jinja) #}
+    {% set items = [
+        ('subir_excel', 'Subir Excel de Datos'),
+        ('create_single_interaction', 'Crear una Interacción'),
+    ] %}
 
-            <p>✔ Dataset cargado correctamente</p>
-            <ul>
-                <li>VOC nuevos: {{ result.vocs }}</li>
-                <li>Proteínas nuevas: {{ result.proteins }}</li>
-                <li>Pares nuevos: {{ result.pairs }}</li>
-            </ul>
-            {% endif %}
-          {% endif %}
-      </div>
+    {% for id, label in items %}
+      <button 
+        onclick="openTab('{{ id }}')"
+        class="flex-shrink-0 px-4 py-2 text-sm font-medium transition-colors duration-200 border-b-2 whitespace-nowrap
+        {% if active_tab == id %}
+          border-blue-600 text-blue-600 dark:text-blue-400
+        {% else %}
+          border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-400 dark:text-gray-900 dark:hover:text-gray-400
+        {% endif %}">
+        {{ label }}
+      </button>
+    {% endfor %}
 
-      
   </div>
 
-<script>
-const obp = document.getElementById("obp-params");
-const voc = document.getElementById("voc-params");
+  <div id="subir_excel" class="tab-content border-none outline-none shadow-none {% if active_tab == 'subir_excel' %}active{% endif %}">
+    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
+      Cargar Excel con Datos
+    </h2>
+    <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
+      <h3 class="text-lg font-semibold mb-3 md:pt-0">
+        Formato esperado con los mismos nombres en las columnas: 
+      </h3>
+      <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
+        <table class="min-w-full text-gray-900 md:table table-fixed-layout">
+          <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
+            <tr>
+              <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Compound name</th>
+              <th scope="col" class="px-3 py-5 font-medium">Protein name</th>
+              <th scope="col" class="px-3 py-5 font-medium">Smiles</th>
+              <th scope="col" class="px-3 py-5 font-medium">Sequence</th>
+              <th scope="col" class="px-3 py-5 font-medium">NPN (Opcional)</th>
+              <th scope="col" class="px-3 py-5 font-medium">Kd (Opcional)</th>
+              <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) (Opcional)</th>
+              <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-100">
+            <tr>
+              <td class="whitespace-nowrap px-3 py-3">octadecanol</td>
+              <td class="whitespace-nowrap px-3 py-3">LbotPBP1</td>
+              <td class="whitespace-nowrap px-3 py-3">CCCCC...</td>
+              <td class="whitespace-nowrap px-3 py-3">SKEVVKDM...</td>
+              <td class="whitespace-nowrap px-3 py-3">7</td>
+              <td class="whitespace-nowrap px-3 py-3">7</td>
+              <td class="whitespace-nowrap px-3 py-3">50.0</td>
+              <td class="whitespace-nowrap px-3 py-3">4.40</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
 
-document.querySelectorAll("input[name='search_type']").forEach(radio => {
-  radio.addEventListener("change", () => {
-    if (radio.value === "obp") {
-      obp.style.display = "block";
-      voc.style.display = "none";
-    } else {
-      obp.style.display = "none";
-      voc.style.display = "block";
-    }
-  });
-});
+      <form action="/dataset/upload_excel" method="post" enctype="multipart/form-data">
+        <div class="mb-4">
+          <label for="file" class="mb-2 block text-sm font-medium">
+            Seleccionar archivo Excel (.xlsx)
+          </label>
+          
+          <div 
+            id="drop-zone" 
+            class="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer group"
+          >
+            <input 
+              type="file" 
+              id="file" 
+              name="file"
+              accept=".xlsx" 
+              class="absolute inset-0 w-full h-full border border-blue-600 opacity-0 cursor-pointer" 
+              required
+            >
+            
+            <div class="flex flex-col items-center justify-center py-4 text-center">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"  class="h-8 w-8 text-gray-400 group-hover:text-gray-600 mb-2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+              </svg>          
+              <p id="file-name" class="text-sm text-gray-500 font-medium">
+                <span class="font-bold text-gray-700">Haz clic para subir</span> o arrastra tu archivo .xlsx
+              </p>
+              <p class="text-xs text-gray-400 mt-1">Solo archivos de Excel (.xlsx)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- <button type="submit">Subir Excel</button> -->
+        <div class="mt-6 flex justify-end gap-4">
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+            🚀 Subir Excel
+          </button>
+          {% if loading_excel %}
+          <button type="button" onclick="openCancelModal()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+            ⛔ Cancelar
+          </button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+    <div id="cancel-modal" style="display:none; position:fixed; top:0; left:0; 
+      width:100%; height:100%; background:rgba(0,0,0,0.5); 
+      align-items:center; justify-content:center; z-index: 100;">
+
+      <div style="background:white; padding:20px; border-radius:10px; z-index: 101;">
+        <p>¿Seguro que deseas cancelar el proceso?</p>
+        <div class="mt-2 flex justify-end gap-4">
+          <button onclick="confirmCancel()" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+            Sí, cancelar
+          </button>
+          <button onclick="closeCancelModal()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+            No
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {% if error %}
+    <div id="state-error" aria-live="polite" aria-atomic="true">
+      <p class="mt-2 text-sm text-red-500">
+        {{ error }}
+      </p>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <div id="create_single_interaction" class="tab-content border-none outline-none shadow-none {% if active_tab == 'create_single_interaction' %}active{% endif %}">
+    <!-- <h3>Ranking proteína nueva × todos los VOCs</h3> -->
+    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
+      Crear Interacción
+    </h2>
+
+    <form method="post" action="/dataset/insert_interaction">
+      <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
+        <div class="mb-4">
+          <div class="flex items-center gap-1.5 mb-2">
+            <label for="compound_name" class="block text-sm font-medium">Nombre VOC/Compuesto</label>
+            <div class="group relative flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+              </svg>
+
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                Nombre común o IUPAC del compuesto orgánico volátil.
+                <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+              </div>
+            </div>
+          </div>
+          <!-- <label for="compound_name" class="mb-2 block text-sm font-medium"> -->
+          <!--   Nombre VOC/Compuesto -->
+          <!-- </label> -->
+          <div class="relative">
+            <input 
+              type="text" 
+              id="compound_name" 
+              name="compound_name"
+              placeholder="Ej: (+)-(7R, 8S)-epoxy-2-methyloctadecane" 
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+              required
+            >
+            <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+            </svg>
+            <!-- <br> -->
+          </div>
+        </div>
+        <div class="mb-4">
+          <div class="flex items-center gap-1.5 mb-2">
+            <label for="protein_name" class="block text-sm font-medium">Nombre Proteína (GOBP / PBP)</label>
+            <div class="group relative flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+              </svg>
+
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                Identificador de la proteína (ej. GOBP o PBP) para la cual se realizará la predicción.
+                <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+              </div>
+            </div>
+          </div>
+          <!-- <label for="protein_name" class="mb-2 block text-sm font-medium"> -->
+          <!--   Nombre Proteína (GOBP / PBP) -->
+          <!-- </label> -->
+          <div class="relative">
+            <input 
+              type="text" 
+              id="protein_name" 
+              name="protein_name"
+              placeholder="Ej: LbotPBP1" 
+              class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+              required
+            >
+            <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+            </svg>
+            <!-- <br> -->
+          </div>
+        </div>
+        <div class="mb-4">
+          <div class="flex items-center gap-1.5 mb-2">
+            <label for="smile" class="block text-sm font-medium">Cadena de SMILES</label>
+            <div class="group relative flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+              </svg>
+
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                Notación lineal estándar (ej: CCCC...) que representa la estructura química del compuesto.
+                <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+              </div>
+            </div>
+          </div>
+          <!-- <label for="smile" class="mb-2 block text-sm font-medium"> -->
+          <!--   Cadena de SMILES -->
+          <!-- </label> -->
+          <div class="relative group w-full">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+            </svg>
+            <div 
+              id="smile-div"
+              contenteditable="true"
+              role="textbox"
+              class="peer block w-full min-h-[45px] rounded-md border border-gray-200 py-3 pl-10 pr-6 break-all leading-relaxed font-mono text-sm outline-none focus:ring-2 focus:ring-gray-500 bg-white text-gray-900"
+              data-placeholder="Ej: CCC/C=C/C=O...."
+            ></div>
+
+            <input 
+              type="text" 
+              name="smile" 
+              id="smile-hidden" 
+              required 
+              class="absolute opacity-0 pointer-events-none" 
+              style="bottom: 0; left: 50%; width: 1px; height: 1px;"
+            >
+            <!-- <br> -->
+          </div>
+        </div>
+        <div class="mb-4">
+          <div class="flex items-center gap-1.5 mb-2">
+            <label for="sequence" class="block text-sm font-medium">Secuencia Aminoácidos Sin Signal Peptide</label>
+            <div class="group relative flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+              </svg>
+
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                La secuencia completa de la proteína (sin el péptido señal) en formato FASTA/texto plano para el análisis estructural, calculo de descriptores y creacion de estructura 3D.
+                <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+              </div>
+            </div>
+          </div>
+          <!-- <label for="sequence" class="mb-2 block text-sm font-medium"> -->
+          <!--   Secuencia Aminoácidos Sin Signal Peptide -->
+          <!-- </label> -->
+          <div class="relative group w-full">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+            </svg>
+            <div 
+              id="sequence-div"
+              contenteditable="true"
+              role="textbox"
+              class="peer block w-full min-h-[45px] rounded-md border border-gray-200 py-3 pl-10 pr-6 break-all leading-relaxed font-mono text-sm outline-none focus:ring-2 focus:ring-gray-500 bg-white text-gray-900"
+              data-placeholder="Ej: SKEVVKDMSVNFKKALDVCI...."
+            ></div>
+
+            <input 
+              type="text" 
+              name="sequence" 
+              id="sequence-hidden" 
+              required 
+              class="absolute opacity-0 pointer-events-none" 
+              style="bottom: 0; left: 50%; width: 1px; height: 1px;"
+            >
+            <!-- <br> -->
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-4">
+          <div class="flex-1 min-w-[130px]">
+            <!-- <div class="mb-2"> -->
+            <div class="flex items-center gap-1.5 mb-2">
+              <label for="c_npn" class="block text-sm font-medium">Concentración NPN (Opcional)</label>
+              <div class="group relative flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                </svg>
+
+                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                  Es la concentración de la sonda fluorescente (generalmente N-fenil-1-naftilamina) utilizada en el ensayo de desplazamiento. Ayuda a normalizar los resultados de afinidad según las condiciones del experimento.
+                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                </div>
+              </div>
+            </div>
+            <!-- <label for="c_npn" class="mb-2 block text-sm font-medium"> -->
+            <!--   Concentración NPN (Opcional) -->
+            <!-- </label> -->
+            <!-- <br> -->
+            <div class="relative">
+              <input 
+                type="number" 
+                id="c_npn" 
+                name="npn"
+                value=""
+                step="0.1"
+                min="0"
+                max="20"
+                placeholder="Ej: 10.0" 
+                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+              >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 0 0 3 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 0 1 1.105.402l2.402 7.206a.75.75 0 0 0 1.104.401l1.445-.889m-8.25.75.213.09a1.687 1.687 0 0 0 2.062-.617l4.45-6.676a1.688 1.688 0 0 1 2.062-.618l.213.09" />
+              </svg>
+              <!-- <br> -->
+            </div>
+            <!-- </div> -->
+          </div>
+          <div class="flex-1 min-w-[100px]">
+            <!-- <div class="mb-4"> -->
+            <div class="flex items-center gap-1.5 mb-2">
+              <label for="kd_input" class="block text-sm font-medium">Kd (uM) (Opcional)</label>
+              <div class="group relative flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                </svg>
+
+                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                  Constante de disociación en equilibrio. Mide la fuerza de unión entre el ligando y la proteína; un valor más bajo indica una mayor afinidad química.
+                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                </div>
+              </div>
+            </div>
+            <!-- <label for="kd_input" class="mb-2 block text-sm font-medium"> -->
+            <!--   Kd (uM) (Opcional) -->
+            <!-- </label> -->
+            <!-- <br> -->
+            <div class="relative">
+              <input 
+                type="number" 
+                id="kd_input" 
+                name="kd"
+                step="0.01"
+                min="0"
+                placeholder="Ej: 7.0"
+                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+              >
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+              </svg> 
+              <!-- <br> -->
+            </div>
+            <!-- </div> -->
+          </div>
+          <div class="flex-1 min-w-[100px]">
+            <!-- <div class="mb-4"> -->
+            <div class="flex items-center gap-1.5 mb-2">
+              <label for="ic50_input" class="block text-sm font-medium">IC50 (uM) (Opcional)</label>
+              <div class="group relative flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                </svg>
+
+                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                  Concentración del compuesto necesaria para inhibir o desplazar el 50% de la sonda fluorescente vinculada a la proteína. Es una medida práctica de la eficacia del competidor.
+                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                </div>
+              </div>
+            </div>
+            <!-- <label for="ic50_input" class="mb-2 block text-sm font-medium"> -->
+            <!--   IC50 (uM) (Opcional) -->
+            <!-- </label> -->
+            <!-- <br> -->
+            <div class="relative">
+              <input 
+                type="number" 
+                id="ic50_input" 
+                name="ic50"
+                value=""
+                step="0.01"
+                min="0"
+                max="500"
+                placeholder="Ej: 25.4" 
+                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+              >
+              <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" />
+              </svg>
+              <!-- <br> -->
+            </div>
+            <!-- </div> -->
+          </div>
+          <div class="flex-1 min-w-[100px]">
+            <!-- <div class="mb-4"> -->
+            <div class="flex items-center gap-1.5 mb-2">
+              <label for="affinity_in" class="block text-sm font-medium">Affinity Ki (uM)</label>
+              <div class="group relative flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                </svg>
+
+                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                  Constante de inhibición absoluta. Es el valor numérico que el modelo busca predecir. Representa la afinidad real del compuesto, calculada normalmente a partir del IC50 mediante la ecuación de Cheng-Prusoff.
+                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                </div>
+              </div>
+            </div>
+            <!-- <label for="affinity_in" class="mb-2 block text-sm font-medium"> -->
+            <!--   Affinity Ki (uM) -->
+            <!-- </label> -->
+            <!-- <br> -->
+            <div class="relative">
+              <input 
+                type="number" 
+                id="affinity_in" 
+                name="affinity"
+                value=""
+                step="0.01"
+                min="0.01"
+                max="500"
+                placeholder="Ej: 15.3" 
+                class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+              >
+              <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" />
+              </svg>
+              <!-- <br> -->
+            </div>
+            <!-- </div> -->
+          </div>
+        </div>
+        <div class="mt-6 flex justify-end gap-4">
+          
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+            Crear Interacción
+          </button>
+        </div>
+        
+      </div>
+    </form>
+    {% if error %}
+    <div id="state-error" aria-live="polite" aria-atomic="true">
+      <p class="mt-2 text-sm text-red-500">
+        {{ error }}
+      </p>
+    </div>
+    {% endif %}
+
+
+  </div>
+  {% if loading %}
+  <div id="loader">
+    <div class="progress mt-3 m-2 relative w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+      <div id="progress-bar"
+           class="progress-bar bg-blue-500 h-full rounded-full transition-all duration-500"
+           role="progressbar"
+           style="width: 0%;">
+        <span id="progress-text" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-white mix-blend-difference">
+          0%
+        </span>
+        <!-- 0% -->
+      </div>
+    </div>
+    <p id="msg-trial" class="text-gray-700 font-medium"></p>
+    <p id="alert" class="text-gray-700 font-medium"></p>
+    <p id="end" class="text-gray-700 font-medium"></p>
+    <hr class="border-gray-200 mt-1 mb-1">
+    <p id="time"  class=" text-gray-700 font-medium"></p>
+  </div>
+  <hr class="border-gray-700 mt-3 mb-3">
+  <ul id="task-messages" class="m-2"></ul>
+  {% endif %}
+
+</div>
+<style>
+  /* Estilo para el placeholder falso del div */
+  [contenteditable="true"]:empty:before {
+    content: attr(data-placeholder);
+    color: #6b7280;
+    cursor: text;
+  }
+</style>
+
+      
+<script>
 
 
 function openTab(tabId) {
+    // 1. Gestionar Contenidos (tu lógica que ya funciona)
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.remove('active');
+        // Opcional: c.classList.add('hidden'); si quieres asegurar que se oculten
+    });
+    const activeContent = document.getElementById(tabId);
+    if (activeContent) {
+        activeContent.classList.add('active');
+        // activeContent.classList.remove('hidden');
+    }
 
-    document.querySelector(`[onclick="openTab('${tabId}')"]`).classList.add('active');
-    document.getElementById(tabId).classList.add('active');
+    // 2. CAMBIO DE COLOR (Aquí está el truco)
+    document.querySelectorAll('button[onclick^="openTab"]').forEach(btn => {
+        if (btn.getAttribute('onclick').includes(`'${tabId}'`)) {
+            // ESTADO AZUL (Activo)
+            btn.classList.add('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+            btn.classList.remove('border-transparent', 'text-gray-600', 'dark:text-gray-900');
+        } else {
+            // ESTADO GRIS (Inactivo)
+            btn.classList.remove('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+            btn.classList.add('border-transparent', 'text-gray-600', 'dark:text-gray-900');
+        }
+    });
+}
+
+// 1. Definimos una función que conecta CUALQUIER div con su input oculto
+function syncEditable(divId, hiddenId) {
+    const editableDiv = document.getElementById(divId);
+    const hiddenInput = document.getElementById(hiddenId);
+
+    if (editableDiv && hiddenInput) {
+        editableDiv.addEventListener('input', () => {
+            hiddenInput.value = editableDiv.innerText.trim();
+        });
+    }
+}
+
+// 2. La ejecutamos para cada par de elementos al cargar la página
+document.addEventListener('DOMContentLoaded', () => {
+    // Para la Proteína
+    syncEditable('sequence-div', 'sequence-hidden');
+    
+    // Para los SMILES
+    syncEditable('smile-div', 'smile-hidden');
+});
+
+
+
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file');
+const fileNameDisplay = document.getElementById('file-name');
+
+// Efectos de arrastre
+['dragenter', 'dragover'].forEach(name => {
+  dropZone.addEventListener(name, (e) => {
+    e.preventDefault();
+    dropZone.classList.add('border-blue-500', 'bg-blue-50');
+  });
+});
+
+['dragleave', 'drop'].forEach(name => {
+  dropZone.addEventListener(name, (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+  });
+});
+
+// Al soltar el archivo
+dropZone.addEventListener('drop', (e) => {
+  const files = e.dataTransfer.files;
+  if (files.length) {
+    fileInput.files = files; // Asigna los archivos al input oculto
+    updateFileName(files[0].name);
+  }
+});
+
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) updateFileName(e.target.files[0].name);
+});
+
+function updateFileName(name) {
+  if (!name.endsWith('.xlsx')) {
+    alert("Por favor, sube un archivo .xlsx");
+    fileInput.value = "";
+    return;
+  }
+  fileNameDisplay.innerHTML = `Seleccionado: <span class="text-blue-600 font-bold">${name}</span>`;
+}
+
+
+const loading = "{{ loading }}";
+if ("{{ loading }}" === "True"){
+    // Usamos un bloque autoejecutable para evitar colisiones de variables
+    (function() {
+      const taskId = "{{ task_id }}";
+      if (taskId) {
+          console.log("Iniciando poll para Excel:", taskId);
+          pollTask(taskId); 
+      }
+    })();
+}
+
+
+let pollingTimeout = null;
+let lastMessageCount = 0;
+
+
+// async function pollTask(taskId, suffix = "") {
+async function pollTask(taskId) {
+    // Si hay sufijo, lo añadimos con un guion (ej: "-manual"), si no, queda vacío
+    // const s = suffix ? `-${suffix}` : "";
+    
+    const res = await fetch(`/tasks/tasks_list/${taskId}`);
+    const data = await res.json();
+
+    // Buscamos los elementos usando el sufijo dinámico
+    // const ul = document.getElementById(`task-messages${s}`);
+    // const bar = document.getElementById(`progress-bar${s}`);
+    // const text_bar = document.getElementById(`progress-text${s}`);
+    // const msg_trial = document.getElementById(`msg-trial${s}`);
+    // const alert_el = document.getElementById(`alert${s}`);
+    // const end_el = document.getElementById(`end${s}`);
+
+    const ul = document.getElementById("task-messages");
+    const bar = document.getElementById("progress-bar");
+    const text_bar = document.getElementById("progress-text");
+    const msg_trial = document.getElementById("msg-trial");
+    const alert_el = document.getElementById("alert");
+    const end_el = document.getElementById("end");
+
+    // 1. Mostrar mensajes nuevos en la lista (Log de proteínas/compuestos)
+    if (data.messages && data.messages.length > lastMessageCount) {
+        const newMessages = data.messages.slice(lastMessageCount);
+        newMessages.forEach(msg => {
+            const li = document.createElement("li");
+            li.className = "text-[13px] text-gray-600 mb-1 border-b border-gray-50 pb-1";
+            li.textContent = msg.text;
+            ul.appendChild(li);
+            // Auto-scroll al final de los mensajes
+            ul.scrollTop = ul.scrollHeight;
+        });
+        lastMessageCount = data.messages.length;
+    }
+
+    // 2. Actualizar barra de progreso y texto central
+    if (bar && text_bar) {
+        bar.style.width = data.progress + "%";
+        text_bar.innerText = data.progress + "%";
+    }
+
+    // 3. Actualizar mensaje de estado (Ej: "Procesando fila 10/100")
+    if (msg_trial && data.message) {
+        msg_trial.innerText = "🔍 " + data.message;
+    }
+
+    // 4. Actualizar Alerta (Ej: "✅ Ingreso Finalizado" o "⛔ Abortado")
+    if (alert_el && data.alert) {
+        alert_el.innerText = data.alert;
+    }
+
+    // 5. Control de estados del backend
+    if (data.status === "running") {
+        pollingTimeout = setTimeout(() => pollTask(taskId), 2000);
+    } 
+    else if (data.status === "completed" || data.status === "done") {
+        // Cambiamos color de la barra a verde al terminar
+        bar.classList.replace("bg-blue-500", "bg-green-500");
+        clearTimeout(pollingTimeout);
+        pollingTimeout = null;
+        console.log("Ingesta completada con éxito.");
+    } 
+    else if (data.status === "cancelled") {
+        // Si el backend confirma la cancelación, detenemos el JS
+        clearTimeout(pollingTimeout);
+        pollingTimeout = null;
+        if (bar) bar.classList.replace("bg-blue-500", "bg-red-500");
+        console.log("Ingesta cancelada - Cambios revertidos en DB.");
+    } 
+    else if (data.status === "error") {
+        clearTimeout(pollingTimeout);
+        pollingTimeout = null;
+        if (bar) bar.classList.replace("bg-blue-500", "bg-red-700");
+    }
+}
+
+
+document.querySelector('form').addEventListener('submit', function(e) {
+    // Buscamos todos los opcionales
+    const opcionales = document.querySelectorAll('.opcional-bio');
+    
+    opcionales.forEach(input => {
+        // Si el usuario no escribió nada o puso espacios
+        if (input.value.trim() === "") {
+            // DESHABILITAMOS el input justo antes de enviar
+            // Esto hace que el navegador NO lo mande en el paquete
+            input.disabled = true;
+        } else {
+            // Si tiene datos, aseguramos que use punto en vez de coma
+            input.value = input.value.replace(',', '.');
+        }
+    });
+    // El formulario se envía ahora solo con los campos que tienen datos
+});
+
+
+// Caso: Carga de Excel (Primer Tab)
+
+
+function openCancelModal() {
+    document.getElementById("cancel-modal").style.display = "flex";
+}
+
+function closeCancelModal() {
+    document.getElementById("cancel-modal").style.display = "none";
+}
+
+async function confirmCancel() {
+  if(pollingTimeout === null){
+    closeCancelModal();
+    return;
+  } else {
+    await fetch(`/tasks/cancel_excel/${taskId}`, { method: "POST" });
+    closeCancelModal();
+  }
 }
 
 function filterSelect(inputId, selectId) {
@@ -157,4 +748,5 @@ function filterSelect(inputId, selectId) {
 }
 
 </script>
+
 {% endblock %}

@@ -9,6 +9,7 @@ import io
 
 from app.db.database import get_db
 from app.db.database import SessionLocal
+from app.core.dependencies import require_role
 from app.core.task_cache import create_task, get_task, update_task, fail_task
 # from app.db.models import VOC, Protein
 from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures
@@ -17,7 +18,8 @@ from app.ml.registry.model_registry import ModelRegistry
 from app.ml.evaluation.compare_models import compare_models, run_compare_models_task
 # from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
 
-router = APIRouter()
+# router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_role("trainer", "admin"))])
 # templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/", response_class=HTMLResponse)

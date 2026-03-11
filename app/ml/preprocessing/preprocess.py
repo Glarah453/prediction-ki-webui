@@ -80,18 +80,21 @@ def preprocess_dataset(
     df = normalize_columns_affinity(df)
 
     # print(df)
+    # print(df.info())
 
     # print("despues del normalized:", df.columns)
+    df['affinity'] = df['affinity'].astype(float)
 
     X = df.drop(columns=["affinity"])
     # X = df[expected_features]
     y = df["affinity"]
 
+    X = X.apply(pd.to_numeric, errors='coerce')
     # Eliminar columnas con ceros totales
     # X = align_features(X, expected_features)
     X = remove_zero_columns(X, expected_features)
     # X =  df.reindex(columns=self.expected_features, fill_value=0)
-    print("\nshape de X, y:", X.shape, y.shape)
+    # print("\nshape de X, y:", X.shape, y.shape)
 
     # Split 80/20
     X_train, X_test, y_train, y_test = train_test_split(
@@ -139,6 +142,7 @@ def preprocess_dataset_train(
     df = normalize_columns_affinity(df)
 
     # print(df)
+    # print(df.info())
 
     # print("despues del normalized:", df.columns)
 
@@ -147,6 +151,9 @@ def preprocess_dataset_train(
     # X = df[expected_features]
     y = df["affinity"]
 
+    # X = X.replace(r'^\s*$', np.nan, regex=True)
+    X = X.apply(pd.to_numeric, errors='coerce')
+    X = X.fillna(0)
     # Eliminar columnas con ceros totales
     # X = remove_zero_columns(X, expected_features)
     X = X.loc[:, (X != 0).any(axis=0)]

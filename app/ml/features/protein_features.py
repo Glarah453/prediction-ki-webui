@@ -5,6 +5,11 @@ from Bio.PDB import PDBParser, PDBIO
 from openbabel import openbabel
 from app.ml.features.esm_pipeline import ProteinPipeline
 import os
+from pathlib import Path
+import subprocess
+import time
+import io
+import gc
 
 def generate_protein_features(sequence: str) -> dict:
     """
@@ -60,83 +65,143 @@ def calculate_sequence_descriptors(sequence_list):
 
     return df
 
+BASE_DIR = Path.cwd()
 
-def convert_sequence_to_pdb(sequence, name, output_dir):
-    # === 3. Ejecutar predicciones con el pipeline ===
+# PDB_FOLDER_PROTEINS = "/files_3D/proteins_pdbs"
+# PDBQT_FOLDER_PROTEINS = "/files_3D/proteins_pdbqts"
 
+PDB_FOLDER_PROTEINS = BASE_DIR / "files_3D" / "proteins_pdbs"
+PDBQT_FOLDER_PROTEINS = BASE_DIR / "files_3D" / "proteins_pdbqts"
+
+# Asegurar que existan
+PDB_FOLDER_PROTEINS.mkdir(parents=True, exist_ok=True)
+PDBQT_FOLDER_PROTEINS.mkdir(parents=True, exist_ok=True)
+
+
+
+def convert_sequence_to_pdb(sequence, name, output_dir=PDB_FOLDER_PROTEINS):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
+    safe_name = name.replace(" ", "_")
+    filename = f"{safe_name}.pdb"
+    
+    # Ruta completa para la escritura física
+    full_pdb_path = output_dir / filename
+    
     pipeline = ProteinPipeline(use_api=True)
+    
+    # El pipeline recibe la ruta completa (string)
+    pdb_result = pipeline.predict(sequence, str(full_pdb_path))
+    
+    if full_pdb_path.exists():
+        print(f"🧬 PDB generado y verificado en: {full_pdb_path}")
+        # Retornamos la ruta RELATIVA para la DB
+        return str(full_pdb_path.relative_to(BASE_DIR))
+    else:
+        if pdb_result and os.path.exists(pdb_result):
+            return str(Path(pdb_result).relative_to(BASE_DIR))
+        print(f"❌ Error: El archivo PDB no se encontró en {full_pdb_path}")
+        return None
 
-    # resultados = pipeline.predict_multiple(
-    #     sequences_dict=sequences_dict,
-    #     output_dir=output_dir
-    # )
-    #
-    pdb_file = pipeline.predict(sequence, "test.pdb")
-
-    print("\n🧬 Predicciones finalizadas.")
-    print(f"Archivos PDB guardados en: {output_dir}")
 
 
-def convert_pdb_to_pdbqt():
-    input_folder = "/files_3D/obp_pdb"
-    output_folder = "/files_3D/obp_pdbqt"
-    os.makedirs(output_folder, exist_ok=True)
 
+def convert_protein_to_pdbqt(input_pdb_path, output_folder=PDBQT_FOLDER_PROTEINS):
+    # Reconstrucción de la ruta de entrada
+    input_path = BASE_DIR / input_pdb_path
+    
+    output_folder = Path(output_folder)
+    output_folder.mkdir(parents=True, exist_ok=True)
+    
+    if not input_path.exists():
+        print(f"❌ Error: No existe el PDB de entrada en {input_path}")
+        return None
+
+    filename = input_path.name
     parser = PDBParser(QUIET=True)
+    
+    try:
+        structure = parser.get_structure("prot", str(input_path))
+        for model in structure:
+            for chain in model:
+                for residue in list(chain):
+                    if residue.get_resname().strip() == "HOH":
+                        chain.detach_child(residue.id)
 
-    for file in os.listdir(input_folder):
-        if file.endswith(".pdb"):
-            structure = parser.get_structure("prot", os.path.join(input_folder, file))
+        # Ruta temporal completa
+        clean_pdb_path = output_folder / filename.replace(".pdb", "_clean.pdb")
+        
+        # Guardar PDB limpio
+        io = PDBIO()
+        io.set_structure(structure)
+        io.save(str(clean_pdb_path))
+        
+        # FIX PARA WINDOWS: Forzar limpieza de IO antes de seguir
+        del io
 
-            # Eliminar agua
-            for model in structure:
-                for chain in model:
-                    for residue in list(chain):
-                        if residue.get_resname().strip() == "HOH":
-                            chain.detach_child(residue.id)
+        # Conversión con OpenBabel
+        obConversion = openbabel.OBConversion()
+        obConversion.SetInAndOutFormats("pdb", "pdbqt")
+        mol = openbabel.OBMol()
+        
+        success = obConversion.ReadFile(mol, str(clean_pdb_path))
+        if not success:
+            raise Exception("OpenBabel no pudo leer el PDB temporal.")
 
-            # Guardar PDB limpio
-            clean_pdb = os.path.join(output_folder, file.replace(".pdb", "_clean.pdb"))
-            io = PDBIO()
-            io.set_structure(structure)
-            io.save(clean_pdb)
+        full_pdbqt_path = output_folder / filename.replace(".pdb", ".pdbqt")
+        obConversion.WriteFile(mol, str(full_pdbqt_path))
 
-            # Convertir a pdbqt
-            obConversion = openbabel.OBConversion()
-            obConversion.SetInAndOutFormats("pdb", "pdbqt")
-            mol = openbabel.OBMol()
-            obConversion.ReadFile(mol, clean_pdb)
+        # Intento de eliminación del temporal
+        if clean_pdb_path.exists():
+            # Pequeña pausa para asegurar que OpenBabel soltó el archivo
+            mol.Clear()
+            del mol
+            del obConversion
+            time.sleep(0.2) 
+            try:
+                os.remove(clean_pdb_path)
+                print(f"✅ Temporal {clean_pdb_path.name} eliminado.")
+            except Exception as e:
+                print(f"⚠️ No se pudo borrar el temporal (está en uso): {e}")
 
-            pdbqt_path = clean_pdb.replace("_clean.pdb", ".pdbqt")
-            obConversion.WriteFile(mol, pdbqt_path)
+        # Retornar ruta relativa para la DB
+        return str(full_pdbqt_path.relative_to(BASE_DIR))
 
-            print("✔", pdbqt_path)
-
-
+    except Exception as e:
+        print(f"❌ Error en conversión de proteína {filename}: {e}")
+        return None
 
 def delete_pdb_clean():
+    # Usamos la ruta del proyecto: C:\Users\admin\Documents\14_PROYECTO_PREDICCION_KI_WEBUI\files_3D\proteins_pdbqts
+    directory = PDBQT_FOLDER_PROTEINS 
     
-    directory = "/files_3D/protein_pdbqt"
+    # 1. Forzamos a Python a liberar objetos huérfanos que puedan tener el archivo abierto
+    gc.collect()
+    time.sleep(1) # Un segundo de respiro para el sistema de archivos de Windows
 
+    print(f"\n🧹 Limpiando temporales en: {directory}")
     deleted_count = 0
-    for filename in os.listdir(directory):
-        if "clean" in filename.lower():
-            file_path = os.path.join(directory, filename)
-            try:
-                os.remove(file_path)
-                print(f"🗑️ Eliminado: {filename}")
-                deleted_count += 1
-            except OSError as e:
-                print(f"❌ Error al eliminar {filename}: {e}")
 
-    print(f"\nTotal de archivos eliminados: {deleted_count}")
+    if not directory.exists():
+        return
 
-# Optionally, recount remaining files
-    remaining_files = [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
-    print(f"Total de archivos restantes en '{directory}': {len(remaining_files)}")
+    for file_path in directory.iterdir():
+        if file_path.is_file() and "clean" in file_path.name.lower():
+            # Intentamos borrar hasta 3 veces si falla por estar "en uso"
+            for intento in range(3):
+                try:
+                    file_path.unlink()
+                    print(f"🗑️ Eliminado con éxito: {file_path.name}")
+                    deleted_count += 1
+                    break 
+                except PermissionError:
+                    if intento < 2:
+                        time.sleep(0.5) # Esperar un poco antes de reintentar
+                    else:
+                        print(f"❌ Imposible borrar {file_path.name}: Sigue bloqueado por Windows.")
 
-
-
+    print(f"Total eliminados: {deleted_count}")
 
 
 

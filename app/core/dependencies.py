@@ -2,7 +2,7 @@
 from fastapi import Request
 from fastapi.responses import RedirectResponse
 from app.core.permissions import has_permission
-from app.db.crud_sessions import close_expired_sessions
+from app.db.auth import close_expired_sessions
 # from app.db.database import SessionLocal
 import random
 

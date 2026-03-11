@@ -81,6 +81,7 @@
 
 .progress {
   width: 100%;
+  z-index: 1 !important; /* Forzamos a que la barra sea humilde y se quede atrás */
   /* width: 650px; */
   background: #ddd;
   height: 20px;

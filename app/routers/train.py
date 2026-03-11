@@ -12,6 +12,7 @@ from app.core.templates import templates
 # from sqlalchemy.orm import Session
 # from sqlalchemy import func
 from app.core.config import config
+from app.core.dependencies import require_role
 from app.core.task_cache import (
     create_task_list,
     get_task,
@@ -42,7 +43,8 @@ from app.ml.optimization.run_bayes_opt import run_training_opt_with_task
 if not config.ENABLE_TRAINING:
     raise HTTPException(status_code=403, detail="Training disabled in production")
 
-router = APIRouter()
+# router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_role("trainer", "admin"))])
 # templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/", response_class=HTMLResponse)

@@ -128,34 +128,34 @@ async def register(
 
 
 # ── SOLO DESARROLLO - eliminar en producción ──────────
-@router.get("/preview/verify")
-def preview_verify(request: Request):
-    return templates.TemplateResponse("auth/verify.html", {
-        "request": request,
-        "email": "test@correo.com"
-    })
-
-@router.get("/preview/reset-request")
-def preview_reset_request(request: Request):
-    return templates.TemplateResponse("auth/reset_password.html", {
-        "request": request,
-        "step": "request"
-    })
-
-@router.get("/preview/reset-verify")
-def preview_reset_verify(request: Request):
-    return templates.TemplateResponse("auth/reset_password.html", {
-        "request": request,
-        "step": "verify",
-        "email": "test@correo.com"
-    })
-
-@router.get("/preview/reset-newpass")
-def preview_reset_newpass(request: Request):
-    return templates.TemplateResponse("auth/reset_password.html", {
-        "request": request,
-        "step": "new_password"
-    })
+# @router.get("/preview/verify")
+# def preview_verify(request: Request):
+#     return templates.TemplateResponse("auth/verify.html", {
+#         "request": request,
+#         "email": "test@correo.com"
+#     })
+#
+# @router.get("/preview/reset-request")
+# def preview_reset_request(request: Request):
+#     return templates.TemplateResponse("auth/reset_password.html", {
+#         "request": request,
+#         "step": "request"
+#     })
+#
+# @router.get("/preview/reset-verify")
+# def preview_reset_verify(request: Request):
+#     return templates.TemplateResponse("auth/reset_password.html", {
+#         "request": request,
+#         "step": "verify",
+#         "email": "test@correo.com"
+#     })
+#
+# @router.get("/preview/reset-newpass")
+# def preview_reset_newpass(request: Request):
+#     return templates.TemplateResponse("auth/reset_password.html", {
+#         "request": request,
+#         "step": "new_password"
+#     })
 
 
 # ──────────────────────────────────────────

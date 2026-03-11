@@ -4,9 +4,11 @@ from fastapi.templating import Jinja2Templates
 from app.core.templates import templates
 
 
+from app.core.dependencies import require_role
 
 
-router = APIRouter()
+# router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_role("user", "trainer", "admin"))])
 
 
 @router.get("/", response_class=HTMLResponse)
