@@ -2,22 +2,119 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Profile page</h1>
+<!-- <h1>Profile page</h1> -->
+<h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
+  Perfil Usuario
+</h1>
+<div class="min-h-screen bg-gray-50 py-8 px-4">
+    <div class="max-w-3xl mx-auto">
+        
+        <div class="mb-6">
+            <a href="/" class="text-sm text-blue-600 hover:underline flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                </svg>
+                Volver al Inicio
+            </a>
+        </div>
 
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            
+            <div class="h-32 bg-gradient-to-r from-blue-600 to-indigo-700"></div>
 
-<!-- <div class="bg-green-500 text-white p-6 rounded-xl"> -->
-<!--   Hola mundo -->
-<!-- </div> -->
+            <div class="px-8 pb-8">
+                <div class="relative flex justify-between items-end -mt-12 mb-6">
+                    <div class="relative">
+                        <img src="{{ data_user.photo_url or '/static/img/default-avatar.png' }}" 
+                             alt="Profile" 
+                             class="w-32 h-32 rounded-2xl border-4 border-white shadow-md object-cover bg-gray-100">
+                        <span class="absolute bottom-2 right-2 w-5 h-5 bg-green-500 border-4 border-white rounded-full"></span>
+                    </div>
+                    
+                    {% set role_classes = {
+                        'admin': 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                        'trainer': 'bg-blue-100 text-blue-800 border-blue-200',
+                        'user': 'bg-gray-100 text-gray-800 border-gray-200'
+                    } %}
+                    <span class="px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border {{ role_classes.get(data_user.role, 'bg-gray-100 text-gray-800') }}">
+                        {{ data_user.role }}
+                    </span>
+                </div>
 
+                <div class="mb-8">
+                    <h1 class="text-2xl font-bold text-gray-900">{{ data_user.username }}</h1>
+                    <p class="text-gray-500">{{ data_user.email }}</p>
+                </div>
 
-<p>
-Esta plataforma implementa un pipeline automatizado para la predicción
-de constantes de inhibición (Ki) usando modelos de Machine Learning.
-</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-gray-100 pt-8">
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 bg-blue-50 rounded-lg text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9s2.015-9 4.5-9m0 18c-5.935 0-10-5.048-10-10S6.065 3 12 3m0 0c5.935 0 10 5.048 10 10s-4.065 10-10 10" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-400 uppercase">País / Ubicación</p>
+                                <p class="text-sm font-medium text-gray-700">{{ data_user.country or 'No especificado' }}</p>
+                            </div>
+                        </div>
 
-<ul>
-    <li>XGBoost</li>
-    <li>LightGBM</li>
-    <li>Transferencia de conocimiento a proteínas nuevas</li>
-</ul>
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 bg-indigo-50 rounded-lg text-indigo-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h18v18H3V3Z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-400 uppercase">Institución</p>
+                                <p class="text-sm font-medium text-gray-700">{{ data_user.institute or 'Sin Institución' }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 bg-green-50 rounded-lg text-green-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-400 uppercase">Miembro desde</p>
+                                <p class="text-sm font-medium text-gray-700">{{ data_user.created_it }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 bg-orange-50 rounded-lg text-orange-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-gray-400 uppercase">Última Edición</p>
+                                <p class="text-sm font-medium text-gray-700">{{ data_user.last_edit or 'Nunca' }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="px-8 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+                <button class="px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 rounded-lg transition-colors">
+                    Descargar Reporte
+                </button>
+            </div>
+        </div>
+        
+        <div class="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
+            <p class="text-xs text-blue-800 leading-relaxed">
+                <strong>Nota:</strong> Este perfil está vinculado al pipeline automatizado de predicción de constantes de inhibición (Ki). Todas las acciones están registradas bajo el rol de <strong>{{ data_user.role }}</strong>.
+            </p>
+        </div>
+    </div>
+</div>
 {% endblock %}

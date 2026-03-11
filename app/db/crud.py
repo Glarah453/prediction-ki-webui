@@ -5,6 +5,7 @@ from app.db.database import SessionLocal
 from app.db.database import get_db
 from app.db.models import (
     User,
+    Sessions,
     Protein,
     ProteinFeatures,
     VOC,
@@ -60,23 +61,6 @@ def insert_pair(db: Session, protein_id: int, voc_id: int, ki: float):
 
     db.add(pair)
     db.commit()
-
-
-# def get_current_user(request: Request):
-#     db: Session = SessionLocal()
-#
-#     try:
-#         user_id = request.session.get("user_id")
-#
-#         if not user_id:
-#             return None
-#
-#         return db.query(User).filter(User.id == user_id).first()
-#     except Exception as e:
-#         raise ValueError("No se puede obtener los datos de la db...", e)
-#
-#     finally:
-#         db.close()
 
 
 
@@ -142,28 +126,6 @@ def count_data():
             select(func.count()).select_from(subq).where(subq.c.rn == 1)
         ).scalar()
 
-        print(f"DEBUG count_data: {count_1d_2d}")  # ← agrega esto
-
-        # version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
-        #
-        # subq = (
-        #     select(
-        #         TrainingPair.protein_id,
-        #         TrainingPair.voc_id,
-        #         func.row_number().over(
-        #             partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
-        #             order_by=desc(version_num)
-        #         ).label("rn")
-        #     )
-        #     .where(TrainingPair.affinity.isnot(None)) # Filtro 1: Evita nulos en afinidad
-        #     .where(TrainingPair.protein_id.isnot(None)) # Filtro 2: Evita nulos en IDs
-        #     .where(TrainingPair.voc_id.isnot(None))
-        #     .subquery()
-        # )
-        #
-        # # Contamos solo los registros válidos y únicos
-        # count_1d_2d =
-
         # Conteo para la tabla 3D (Smina)
         count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
 
@@ -202,6 +164,300 @@ def count_total_obps():
     finally:
         db.close()
 
+
+def get_changes_with_training_pairs():
+    db: Session = SessionLocal()
+    try:
+        query = (
+            db.query(
+                # Usuario que hizo el cambio
+                User.username.label("edited_by"),
+                User.photo_url.label("user_avatar"),
+                User.role.label("user_role"),
+                User.email.label("email"),
+                # Proteína y VOC
+                Protein.id.label("protein_id"),
+                Protein.name.label("protein_name"),
+                VOC.id.label("voc_id"),
+                VOC.name.label("voc_name"),
+                # Detalle del cambio
+                ChangeDataTrainingPairs.column_name,
+                ChangeDataTrainingPairs.old_value,
+                ChangeDataTrainingPairs.new_value,
+                ChangeDataTrainingPairs.is_new,
+                ChangeDataTrainingPairs.date_edit,
+            )
+            .join(TrainingPair, ChangeDataTrainingPairs.training_pair_id == TrainingPair.id)
+            .join(User, ChangeDataTrainingPairs.user_id == User.id)
+            .join(Protein, TrainingPair.protein_id == Protein.id)
+            .join(VOC, TrainingPair.voc_id == VOC.id)
+            .order_by(ChangeDataTrainingPairs.date_edit.desc())
+            .all()
+        )
+        # return query
+        #
+        df = pd.DataFrame([row._mapping for row in query])
+        # df['id_pair'] = df['id_pair'].astype(str)
+
+        # print(df)
+
+        return df
+            
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+# def get_changes_with_training_pairs(db: Session, page: int = 1, per_page: int = 10):
+#     offset = (page - 1) * per_page
+#
+#     # Total de filas para calcular páginas
+#     total = (
+#         db.query(func.count(ChangeDataTrainingPairs.id))
+#         .join(TrainingPair, ChangeDataTrainingPairs.training_pair_id == TrainingPair.id)
+#         .scalar()
+#     )
+#
+#     results = (
+#         db.query(
+#             User.username.label("edited_by"),
+#             User.email.label("email"),
+#             User.photo_url.label("user_avatar"),
+#             Protein.name.label("protein_name"),
+#             Protein.id.label("protein_id"),
+#             Voc.name.label("voc_name"),
+#             Voc.id.label("voc_id"),
+#             ChangeDataTrainingPairs.column_name,
+#             ChangeDataTrainingPairs.old_value,
+#             ChangeDataTrainingPairs.new_value,
+#             ChangeDataTrainingPairs.is_new,
+#             ChangeDataTrainingPairs.date_edit,
+#         )
+#         .join(TrainingPair, ChangeDataTrainingPairs.training_pair_id == TrainingPair.id)
+#         .join(User, ChangeDataTrainingPairs.user_id == User.id)
+#         .join(Protein, TrainingPair.protein_id == Protein.id)
+#         .join(Voc, TrainingPair.voc_id == Voc.id)
+#         .order_by(ChangeDataTrainingPairs.date_edit.desc())
+#         .offset(offset)
+#         .limit(per_page)
+#         .all()
+#     )
+#
+#     total_pages = (total + per_page - 1) // per_page  # redondeo hacia arriba
+#
+#     return {
+#         "data": [row._mapping for row in results],
+#         "page": page,
+#         "per_page": per_page,
+#         "total": total,
+#         "total_pages": total_pages
+#     }
+        
+
+def get_changes_with_proteins():
+    db: Session = SessionLocal()
+    try:
+        query = (
+            db.query(
+                # Usuario que hizo el cambio
+                User.username.label("edited_by"),
+                User.photo_url.label("user_avatar"),
+                User.role.label("user_role"),
+                User.email.label("email"),
+                # Proteína y VOC
+                Protein.id.label("protein_id"),
+                Protein.name.label("protein_name"),
+                # Detalle del cambio
+                ChangeDataProtein.column_name,
+                ChangeDataProtein.old_value,
+                ChangeDataProtein.new_value,
+                ChangeDataProtein.is_new,
+                ChangeDataProtein.date_edit,
+            )
+            .join(Protein, ChangeDataProtein.protein_id == Protein.id)
+            .join(User, ChangeDataProtein.user_id == User.id)
+            # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # .join(VOC, TrainingPair.voc_id == VOC.id)
+            .order_by(ChangeDataProtein.date_edit.desc())
+            .all()
+        )
+        # return query
+        #
+        df = pd.DataFrame([row._mapping for row in query])
+        # df['id_pair'] = df['id_pair'].astype(str)
+
+        # print(df)
+
+        return df
+            
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+
+def get_changes_with_vocs():
+    db: Session = SessionLocal()
+    try:
+        query = (
+            db.query(
+                # Usuario que hizo el cambio
+                User.username.label("edited_by"),
+                User.photo_url.label("user_avatar"),
+                User.role.label("user_role"),
+                User.email.label("email"),
+                # Proteína y VOC
+                VOC.id.label("voc_id"),
+                VOC.name.label("voc_name"),
+                # Detalle del cambio
+                ChangeDataVOC.column_name,
+                ChangeDataVOC.old_value,
+                ChangeDataVOC.new_value,
+                ChangeDataVOC.is_new,
+                ChangeDataVOC.date_edit,
+            )
+            .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            .join(User, ChangeDataVOC.user_id == User.id)
+            # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # .join(VOC, TrainingPair.voc_id == VOC.id)
+            .order_by(ChangeDataVOC.date_edit.desc())
+            .all()
+        )
+        # return query
+        #
+        df = pd.DataFrame([row._mapping for row in query])
+        # df['id_pair'] = df['id_pair'].astype(str)
+
+        # print(df)
+
+        return df
+            
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+
+def get_all_users():
+    db: Session = SessionLocal()
+    try:
+        query = (
+            db.query(
+                # Usuario que hizo el cambio
+                User.id,
+                User.username,
+                User.email,
+                User.photo_url,
+                User.country,
+                User.institute,
+                User.role,
+                User.is_verified,
+                User.created_it,
+                User.last_edit,
+            )
+            # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            # .join(User, ChangeDataVOC.user_id == User.id)
+            # # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # # .join(VOC, TrainingPair.voc_id == VOC.id)
+            .order_by(User.created_it.desc())
+            .all()
+        )
+        # return query
+        #
+        df = pd.DataFrame([row._mapping for row in query])
+        # df['id_pair'] = df['id_pair'].astype(str)
+
+        # print(df)
+
+        return df
+            
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+
+def get_user_info_by_id(user_id: int):
+    db: Session = SessionLocal()
+    try:
+        query = (
+            db.query(
+                # Usuario que hizo el cambio
+                User
+            )
+            .filter_by(id=user_id)
+            .first()
+        )
+        return query
+        #
+        # df = pd.DataFrame([row._mapping for row in query])
+        # # df['id_pair'] = df['id_pair'].astype(str)
+        #
+        # # print(df)
+        #
+        # return df
+            
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+
+def update_role_user(user_id, user_role):
+    db: Session = SessionLocal()
+    try:
+        
+        # user_data = get_user_info_by_id(user_id)
+
+        db.query(User).filter(
+            User.id == user_id,
+        ).update({
+            "role": user_role,
+            # "ic50": ic50,
+            "last_edit": datetime.now(chile_tz)
+        })
+
+        db.commit()
+
+        return db.query(User).filter(User.id == user_id).first()
+
+    except Exception as e:
+        raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
+        
+    finally:
+        db.close()
+
+
+def user_cascade_delete(user_id: int):
+    db: Session = SessionLocal()
+    try:
+        # Intentamos borrar registros de entrenamiento (1D/2D)
+        # Si no hay, no pasa nada, el código sigue.
+        
+        # Intentamos borrar registros de Smina (3D)
+        db.query(ChangeDataTrainingPairs).filter(ChangeDataTrainingPairs.user_id == user_id).delete()
+        db.query(ChangeDataProtein).filter(ChangeDataProtein.user_id == user_id).delete()
+        db.query(ChangeDataVOC).filter(ChangeDataVOC.user_id == user_id).delete()
+        db.query(ProteinFeatures).filter(ProteinFeatures.user_id == user_id).delete()
+        db.query(VOCFeatures).filter(VOCFeatures.user_id == user_id).delete()
+        db.query(SminaTrainingPair).filter(SminaTrainingPair.user_id == user_id).delete()
+        db.query(TrainingPair).filter(TrainingPair.user_id == user_id).delete()
+        db.query(Protein).filter(Protein.user_id == user_id).delete()
+        db.query(VOC).filter(VOC.user_id == user_id).delete()
+        db.query(Sessions).filter(Sessions.user_id == user_id).delete()
+        
+        # Finalmente borramos al usuario principal
+        db.query(User).filter(User.id == user_id).delete()
+        
+        db.commit()
+        return True
+    except Exception as e:
+        db.rollback()
+        print(f"Error al intentar eliminar: {e}")
+        return False
+
+    finally:
+        db.close()
 
 
 def voc_alls():

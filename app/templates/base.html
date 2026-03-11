@@ -180,8 +180,39 @@
           </div>
 
           <!-- {/* Footer */} -->
-          <footer class="bg-white p-4 shadow-md rounded-md m-2 text-center">
-            <p class="text-sm text-gray-600">Ki Platform © 2025</p>
+          <!-- <footer class="bg-white p-4 shadow-md rounded-md m-2 text-center"> -->
+          <!--   <p class="text-sm text-gray-600">Ki Platform © 2025</p> -->
+          <!-- </footer> -->
+          <footer class="bg-white border-t border-gray-200 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 py-8 md:flex md:items-center md:justify-between">
+                
+                <div class="flex justify-center md:justify-start items-center gap-2">
+                    <div class="bg-blue-600 p-1.5 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="white" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v17.792m0-17.792 6.459 14.898m-6.459-14.898L3.291 18" />
+                        </svg>
+                    </div>
+                    <span class="text-gray-900 font-bold tracking-tight">Ki Platform</span>
+                </div>
+
+                <div class="mt-4 flex justify-center space-x-6 md:mt-0">
+                    <a href="/" class="text-sm text-gray-500 hover:text-blue-600 transition-colors">Inicio</a>
+                    <a href="/search" class="text-sm text-gray-500 hover:text-blue-600 transition-colors">Buscar</a>
+                    <a href="/predict" class="text-sm text-gray-500 hover:text-blue-600 transition-colors">Predicciones</a>
+                    <a href="/profile" class="text-sm text-gray-500 hover:text-blue-600 transition-colors">Perfil</a>
+                </div>
+
+                <div class="mt-4 md:mt-0">
+                    <p class="text-center text-sm text-gray-400">
+                        &copy; Soporte: soporte.ki.prediction@gmail.com
+                    </p>
+                    <p class="text-center text-sm text-gray-400">
+                        &copy; {{ now.year if now else '2026' }} bioinformática aplicada. todos los derechos reservados.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="h-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600"></div>
           </footer>
         </div>
       </div>
