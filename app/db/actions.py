@@ -268,7 +268,7 @@ def ingest_dataset(df, user_id, task_id: str):
                         change_protein_new = ChangeDataProtein(
                             user_id=user_id,
                             protein_id=protein.id,
-                            column_name="new_protein_and_kd",
+                            column_name="new_protein",
                             old_value=None,
                             new_value=row.kd,
                             is_new=True,
@@ -317,7 +317,7 @@ def ingest_dataset(df, user_id, task_id: str):
                 # Aquí puedes mandar el mensaje de "Versión X creada" al task_id
                 # Lista de campos opcionales a verificar
                 datos_newa = [
-                    ("npn_concentration", row.npn),
+                    ("npn", row.npn),
                     ("ic50", row.ic50),
                     ("affinity", row.affinity)
                 ]
@@ -520,7 +520,7 @@ def ingest_interaction(
                     change_protein_new = ChangeDataProtein(
                         user_id=user_id,
                         protein_id=protein.id,
-                        column_name="kd",
+                        column_name="new_protein",
                         old_value=None,
                         new_value=kd,
                         is_new=True,
@@ -573,7 +573,7 @@ def ingest_interaction(
             # Aquí puedes mandar el mensaje de "Versión X creada" al task_id
             # Lista de campos opcionales a verificar
             datos_newa = [
-                ("npn_concentration", npn),
+                ("npn", npn),
                 ("ic50", ic50),
                 ("affinity", affinity)
             ]

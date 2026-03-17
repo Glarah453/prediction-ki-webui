@@ -107,8 +107,6 @@ def predict_submit(
     request: Request,
     voc_id: int = Form(...),
     protein_id: int = Form(...),
-    kd: float = Form(...),
-    npn: float = Form(...),
     model_name: str = Form(...)
 ):
     # db: Session = SessionLocal()
@@ -130,12 +128,6 @@ def predict_submit(
         # print(model_bundle)
 
         try:
-            # predictor = KiPredictor(db, model_name=model_name)
-            
-            # print(model_name)
-            
-            # voc = db.query(VOC).filter(VOC.id == voc_id).first()
-            # protein = db.query(Protein).filter(Protein.id == protein_id).first()
 
             voc = voc_info_by_id(voc_id)
             protein = obp_info_by_id(protein_id)
@@ -152,7 +144,7 @@ def predict_submit(
                 # print(voc.name)
                 # print(protein.name)
                 # print("pasoo")
-                prediction = predictor.predict(voc_id, protein_id, kd, npn)
+                prediction = predictor.predict(voc_id, protein_id)
 
             # else: 
             elif model_name.startswith("lgbm"):
@@ -165,7 +157,7 @@ def predict_submit(
                 # print(protein.name)
                 # print("pasoo")
                 # prediction = predictor.predict_smina(voc.name, protein.name)
-                prediction = predictor.predict_smina(voc_id, protein_id, kd, npn)
+                prediction = predictor.predict_smina(voc_id, protein_id)
 
             else:
                 raise ValueError(f"Modelo no soportado: {model_name}")
@@ -181,7 +173,6 @@ def predict_submit(
                 "protein_name": protein.name if protein else f"Protein id={protein_id}",
                 "Affinity_log": prediction["Affinity_log"],
                 "Ki_nM": prediction["Ki_nM"],
-                "ic50_uM": prediction["ic50_uM"],
                 "Ki_uM": prediction["Ki_uM"]
             }
                     
@@ -254,16 +245,9 @@ def predict_submit(
 def predict_ranking_obp(
     request: Request,
     protein_id: int = Form(...),
-    kd: float = Form(...),
-    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
 ):
-    # db = SessionLocal()
-
-    # vocs = db.query(VOC).order_by(VOC.name).all()
-    # proteins = db.query(Protein).order_by(Protein.name).all()
-
     vocs = voc_alls()
     proteins = obp_alls()
     count_vocs = count_total_vocs()
@@ -306,6 +290,7 @@ def predict_ranking_obp(
             rows.append(row)
 
         df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
+        df = df.replace('', 0)
         df = df.reindex(columns=predictor.expected_features, fill_value=0)
 
         X_scaled = predictor.scaler.transform(df)
@@ -315,20 +300,11 @@ def predict_ranking_obp(
         # df["Ki_nM"] = 10 ** (-y_pred) * 1e9
         df["Ki_uM"] = 10 ** (-y_pred) * 1e6
 
-        # reemplazar None por 0
-        kd = kd or 0
-        npn = npn or 0
-
-        # evitar división por 0
-        if kd == 0:
-            df["ic50_uM"] = df["Ki_uM"]
-        else:
-            df["ic50_uM"] = df["Ki_uM"] * (1 + (npn / kd))
-
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
-        export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
+        # export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
+        export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM"]]
 
         ranking_id = save_ranking(
             df=export_df,
@@ -356,7 +332,7 @@ def predict_ranking_obp(
         #         "active_tab": "ranking_obp_x_vocs"
         #     }
         # )
-        #
+        
         response = templates.TemplateResponse(
             "predict.html",
             {
@@ -401,23 +377,15 @@ def predict_ranking_obp(
             }
         )
 
-    # finally:
-    #     db.close()
-
 
 
 @router.post("/ranking_voc_x_obps", response_class=HTMLResponse)
 def predict_ranking_voc(
     request: Request,
     voc_id: int = Form(...),
-    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
 ):
-    # db = SessionLocal()
-
-    # vocs = db.query(VOC).order_by(VOC.name).all()
-    # proteins = db.query(Protein).order_by(Protein.name).all()
 
     vocs = voc_alls()
     proteins = obp_alls()
@@ -463,6 +431,7 @@ def predict_ranking_voc(
             rows.append(row)
 
         df = pd.DataFrame(rows).set_index(["obp_id", "obp_name", "obp_kd"])
+        df = df.replace('', 0)
         df = df.reindex(columns=predictor.expected_features, fill_value=0)
 
         X_scaled = predictor.scaler.transform(df)
@@ -472,24 +441,11 @@ def predict_ranking_voc(
         # df["Ki_nM"] = 10 ** (-y_pred) * 1e9
         df["Ki_uM"] = 10 ** (-y_pred) * 1e6
 
-        
-        # calcular IC50
-        npn = npn or 0
-        kds = pd.Series(df.index.get_level_values("obp_kd")).fillna(0).to_numpy()
-
-        if npn == 0:
-            df["ic50_uM"] = df["Ki_uM"]
-        else:
-            # df["ic50_uM"] = df["Ki_uM"] * (1 + (npn / df.index.get_level_values("obp_kd")))
-            df["ic50_uM"] = df["Ki_uM"] * (
-                1 + np.divide(npn, kds, out=np.zeros_like(kds, dtype=float), where=kds!=0)
-            )
-
 
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
-        export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
+        export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_uM"]]
 
         ranking_id = save_ranking(
             df=export_df,
@@ -610,8 +566,6 @@ def ranking_new_protein(
     request: Request,
     protein_name: str = Form(...),
     sequence: str = Form(...),
-    kd: float = Form(...),
-    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
     # db: Session = Depends(get_db)
@@ -643,8 +597,6 @@ def ranking_new_protein(
                 protein_name=protein_name,
                 protein_sequence=sequence,
                 vocs=vocs,
-                kd=kd,
-                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -664,8 +616,6 @@ def ranking_new_protein(
                 protein_name=protein_name,
                 protein_sequence=sequence,
                 vocs=vocs,
-                kd=kd,
-                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -745,7 +695,6 @@ def ranking_new_voc(
     request: Request,
     voc_name: str = Form(...),
     smile: str = Form(...),
-    npn: float = Form(...),
     top_k: int = Form(...),
     model_name: str = Form(...)
     # db: Session = Depends(get_db)
@@ -776,7 +725,6 @@ def ranking_new_voc(
                 voc_name=voc_name,
                 voc_smile=smile,
                 proteins=proteins,
-                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -796,7 +744,6 @@ def ranking_new_voc(
                 voc_name=voc_name,
                 voc_smile=smile,
                 proteins=proteins,
-                npn=npn,
                 top_k=top_k
             )
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
@@ -870,34 +817,6 @@ def ranking_new_voc(
         )
     
 
-# @router.get("/ranking_new_voc/export")
-# def export_ranking_new_voc(ranking_id: str):
-#     cached = get_ranking(ranking_id)
-#
-#     if not cached:
-#         return {"error": "No hay ranking para exportar"}
-#
-#     df = cached["df"]
-#     title = cached["title"]
-#
-#     output = io.BytesIO()
-#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-#         df.to_excel(writer, sheet_name="Ranking", index=False)
-#
-#     output.seek(0)
-#
-#     filename = f"{title.replace(' ', '_')}.xlsx"
-#
-#     delete_ranking(ranking_id)
-#
-#     return StreamingResponse(
-#         output,
-#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-#         headers={
-#             "Content-Disposition": f"attachment; filename={filename}"
-#         }
-#     )
-
 
 @router.get("/ranking/export/last")
 def export_last_ranking(request: Request):
@@ -910,33 +829,4 @@ def export_last_ranking(request: Request):
     if not cached:
         return {"error": "Ranking expirado"}
 
-    # ...
 
-# @router.post("/rank/voc-by-protein")
-# def rank_vocs_for_protein(
-#     protein_id: int = Form(...),
-#     model_name: str = Form(...),
-#     top_k: int = Form(20),
-#     db: Session = Depends(SessionLocal)
-# ):
-#     predictor = KiPredictor(db)
-#
-#     vocs = db.query(VOC).all()
-#     results = []
-#
-#     for voc in vocs:
-#         try:
-#             pred = predictor.predict(voc.id, protein_id)
-#             results.append({
-#                 "voc_id": voc.id,
-#                 "voc_name": voc.name,
-#                 "affinity_log": pred["affinity_log"],
-#                 "ki_nM": pred["ki_nM"]
-#             })
-#         except Exception:
-#             continue
-#
-#     df = pd.DataFrame(results)
-#     df = df.sort_values("affinity_log", ascending=False).head(top_k)
-#
-#     return df.to_dict(orient="records")

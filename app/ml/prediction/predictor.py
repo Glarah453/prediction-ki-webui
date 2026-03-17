@@ -32,23 +32,6 @@ class KiPredictor:
     # def __init__(self,  db: Session, model_name: str = None):
     # def __init__(self, model_name: str = None):
     def __init__(self, model_bundle):
-        # self.db = db
-        # self.registry = ModelRegistry()
-
-        # self.model = model_bundle["model"]
-        # self.scaler = model_bundle["scaler"]
-        # self.feature_config = model_bundle["feature_config"]
-        # print(model_name)
-
-        # if model_name:
-        #     # model_bundle = registry.get(model_name)
-        #     self.model, self.scaler, self.feature_config = (
-        #         self.registry.get(model_name)
-        #     )
-        # else:
-        #     self.model, self.scaler, self.feature_config = (
-        #         self.registry.get_default()
-        #     )
 
         self.model = model_bundle["model"]
         self.scaler = model_bundle["scaler"]
@@ -63,26 +46,30 @@ class KiPredictor:
 
 
     def build_feature_vector(self, voc_id: int, protein_id: int) -> pd.DataFrame:
-        # voc_feat = self._get_voc_features(voc_id)
-        # prot_feat = self._get_protein_features(protein_id)
-        voc_feat = get_voc_features(voc_id)
-        prot_feat = get_protein_features(protein_id)
+        try:
+            # voc_feat = self._get_voc_features(voc_id)
+            # prot_feat = self._get_protein_features(protein_id)
+            voc_feat = get_voc_features(voc_id)
+            prot_feat = get_protein_features(protein_id)
 
-        row = {}
+            row = {}
 
-        for k, v in voc_feat.items():
-            # row[f"voc_{k}"] = v
-            row[k] = v
-        for k, v in prot_feat.items():
-            # row[f"prot_{k}"] = v
-            row[k] = v
+            for k, v in voc_feat.items():
+                # row[f"voc_{k}"] = v
+                row[k] = v
+            for k, v in prot_feat.items():
+                # row[f"prot_{k}"] = v
+                row[k] = v
 
-        df = pd.DataFrame([row])
+            df = pd.DataFrame([row])
 
-        # Alinear con features del modelo
-        df = df.reindex(columns=self.expected_features, fill_value=0)
+            df = df.replace('', 0)
+            # Alinear con features del modelo
+            df = df.reindex(columns=self.expected_features, fill_value=0)
 
-        return df
+            return df
+        except Exception as e:
+                error = str(e)
 
 
     # def build_smina_feature_vector(self, voc_name: str, protein_name: str) -> pd.DataFrame:
@@ -108,6 +95,7 @@ class KiPredictor:
 
             df = pd.DataFrame([row])
 
+            df = df.replace('', 0)
             df = df.reindex(
                 columns=self.expected_features,
                 fill_value=0
@@ -130,15 +118,7 @@ class KiPredictor:
         Construye el dataset batch:
         proteína nueva × todos los VOCs
         """
-        
-        # exists = (
-        #     self.db.query(Protein)
-        #     .filter_by(
-        #         name=protein_name,
-        #         sequence=protein_sequence
-        #     )
-        #     .first()
-        # )
+
         exists = protein_exists(protein_name, protein_sequence)
 
         if exists:
@@ -180,6 +160,7 @@ class KiPredictor:
         df = pd.DataFrame(rows)
         # df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
 
+        df = df.replace('', 0)
         # alineación estricta (CLAVE)
         df = df.reindex(
             columns=self.expected_features,
@@ -194,8 +175,6 @@ class KiPredictor:
         protein_name: str,
         protein_sequence: str,
         vocs: list,
-        kd: float | None = None,
-        npn: float | None = None,
         top_k: int | None = None
     ) -> pd.DataFrame:
 
@@ -214,16 +193,6 @@ class KiPredictor:
         ki_nM = 10 ** (-y_pred) * 1e9
         ki_uM = 10 ** (-y_pred) * 1e6
 
-        # reemplazar None por 0
-        kd = kd or 0
-        npn = npn or 0
-
-        # evitar división por 0
-        if kd == 0:
-            ic50_uM = ki_uM
-        else:
-            ic50_uM = ki_uM * (1 + (npn / kd))
-        # ki_nM = 10**(9 - y_pred)
 
 
         df = pd.DataFrame({
@@ -233,7 +202,6 @@ class KiPredictor:
             "Affinity_log": y_pred,
             "Ki_nM": ki_nM,
             "Ki_uM": ki_uM,
-            "ic50_uM": ic50_uM
         })
 
         return df.sort_values(
@@ -253,15 +221,6 @@ class KiPredictor:
         VOC nuevo × todas las proteínas
         """
 
-        # exists = (
-        #     self.db.query(VOC)
-        #     .filter_by(
-        #         # name=protein_name,
-        #         smile=voc_smile
-        #     )
-        #     .first()
-        # )
-        
         exists = voc_exists(voc_smile)
 
         if exists:
@@ -304,6 +263,7 @@ class KiPredictor:
         df = pd.DataFrame(rows)
         # df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
 
+        df = df.replace('', 0)
         # alineación estricta (CLAVE)
         df = df.reindex(
             columns=self.expected_features,
@@ -318,7 +278,6 @@ class KiPredictor:
         voc_name: str,
         voc_smile: str,
         proteins: list,
-        npn: float | None = None,
         top_k: int | None = None
     ) -> pd.DataFrame:
 
@@ -337,21 +296,6 @@ class KiPredictor:
         ki_nM = 10 ** (-y_pred) * 1e9
         ki_uM = 10 ** (-y_pred) * 1e6
 
-        # reemplazar None por 0
-        # kd = kd or 0
-        npn = npn or 0
-
-        # protein_kds = np.array(protein_kds)  # 🔑 convertir lista a array
-        protein_kds = np.array([kd if kd is not None else 0 for kd in protein_kds])
-
-        # evitar división por 0
-        if npn == 0:
-            ic50_uM = ki_uM
-        else:
-            # ic50_uM = ki_uM * (1 + (npn / protein_kds))
-            ic50_uM = ki_uM * (1 + np.divide(npn, protein_kds, out=np.zeros_like(protein_kds, dtype=float), where=protein_kds!=0))
-        # ki_nM = 10**(9 - y_pred)
-
 
         df = pd.DataFrame({
             "VOC": voc_name,
@@ -360,7 +304,6 @@ class KiPredictor:
             "Affinity_log": y_pred,
             "Ki_nM": ki_nM,
             "Ki_uM": ki_uM,
-            "ic50_uM": ic50_uM
         })
 
         return df.sort_values(
@@ -373,15 +316,9 @@ class KiPredictor:
         self,
         voc_id: int,
         protein_id: int,
-        kd: float | None = None,
-        npn: float | None = None
     ):
         X = self.build_feature_vector(voc_id, protein_id)
         X_scaled = self.scaler.transform(X)
-
-        # print("Non-zero features:", (X != 0).sum().sum())
-        # print("Total features:", X.shape[1])
-
 
         y_pred = self.model.predict(X_scaled)
 
@@ -389,21 +326,9 @@ class KiPredictor:
         ki_nM = 10 ** (-y_pred) * 1e9
         ki_uM = 10 ** (-y_pred) * 1e6
 
-        # reemplazar None por 0
-        kd = kd or 0
-        npn = npn or 0
-
-        # evitar división por 0
-        if kd == 0:
-            ic50_uM = ki_uM
-        else:
-            ic50_uM = ki_uM * (1 + (npn / kd))
-        # ki_nM = 10**(9 - y_pred)
-
         return {
             "Affinity_log": float(y_pred[0]),
             "Ki_nM": float(ki_nM[0]),
-            "ic50_uM": float(ic50_uM[0]),
             "Ki_uM": float(ki_uM[0])
         }
 
@@ -412,8 +337,6 @@ class KiPredictor:
         self,
         voc_id: int,
         protein_id: int,
-        kd: float | None = None,
-        npn: float | None = None
     ):
         # X = self.build_smina_feature_vector(voc_name, protein_name)
         X = self.build_smina_feature_vector(voc_id, protein_id)
@@ -437,21 +360,9 @@ class KiPredictor:
         ki_nM = 10 ** (-y_pred) * 1e9
         ki_uM = 10 ** (-y_pred) * 1e6
 
-        # reemplazar None por 0
-        kd = kd or 0
-        npn = npn or 0
-
-        # evitar división por 0
-        if kd == 0:
-            ic50_uM = ki_uM
-        else:
-            ic50_uM = ki_uM * (1 + (npn / kd))
-        # ki_nM = 10**(9 - y_pred)
-
         return {
             "Affinity_log": float(y_pred[0]),
             "Ki_nM": float(ki_nM[0]),
-            "ic50_uM": float(ic50_uM[0]),
             "Ki_uM": float(ki_uM[0])
         }
 

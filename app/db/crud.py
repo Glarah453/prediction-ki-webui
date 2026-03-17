@@ -867,18 +867,6 @@ def update_protein_data(user_id, id_obp, kd):
 
             db.add(change_kd)
 
-        # if ic50 != training_data.kd_npn:
-        #
-        #     change_ic50 = ChangeDataTrainingPairs(
-        #         user_id=user_id,
-        #         training_pair_id=pair_id,
-        #         column_name="ic50",
-        #         old_value=training_data.ic50,
-        #         new_value=ic50,
-        #         date_edit=datetime.utcnow()
-        #     )
-        #
-        #     db.add(change_ic50)
 
         db.query(Protein).filter(
             Protein.id == id_obp,
@@ -940,7 +928,7 @@ def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50):
             change_npn = ChangeDataTrainingPairs(
                 user_id=user_id,
                 training_pair_id=pair_id,
-                column_name="npn_concentration",
+                column_name="npn",
                 old_value=training_data.npn_concentration,
                 new_value=npn_concentration,
                 date_edit=datetime.now(chile_tz)
