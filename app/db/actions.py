@@ -324,7 +324,8 @@ def ingest_dataset(df, user_id, task_id: str):
 
                 for nombre_col, valor in datos_newa:
                     # Solo registramos si el valor no es None o string vacío
-                    if valor not in [None, "", 0]: 
+                    # if valor not in [None, "", 0]: 
+                    if not pd.isna(valor) and valor not in ["", 0]:
                         log_cambio = ChangeDataTrainingPairs(
                             user_id=user_id,
                             training_pair_id=new_entry_pair.id,
@@ -581,7 +582,8 @@ def ingest_interaction(
 
             for nombre_col, valor in datos_newa:
                 # Solo registramos si el valor no es None o string vacío
-                if valor not in [None, "", 0]: 
+                # if valor not in [None, "", 0]: 
+                if not pd.isna(valor) and valor not in ["", 0]:
                     log_cambio = ChangeDataTrainingPairs(
                         user_id=user_id,
                         training_pair_id=new_entry_pair.id,

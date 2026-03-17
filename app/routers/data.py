@@ -32,7 +32,7 @@ from app.db.crud import (
     update_training_interaction_data,
 )
 from app.ml.py3Dmol.view import view_voc_mol2, view_pdb
-
+from typing import Optional
 
 
 router = APIRouter()
@@ -171,9 +171,12 @@ def edit_interactions_page(
             "training_data": training_data,
             "npn_concentration": training_data.npn_concentration,
             "ic50": training_data.ic50,
+            "affinity_ki": training_data.affinity
         })
     else:
         return RedirectResponse(url=f"/data/{type_data}/{id_data}", status_code=303)
+
+
 
 
 @router.post("/interactions/{id_pair}/edit")
@@ -184,29 +187,41 @@ def edit_update_interactions_page(
     id_data: int = Form(...),
     npn_concentration: float = Form(...),
     ic50: float = Form(...),
+    affinity: Optional[float] = Form(None), # <--- Campo opcional
 ):
     user = request.session.get("user")
-    if user:
-        try:
-            user_id = user["id"]
+    if not user:
+        return RedirectResponse(url="/login", status_code=303)
 
-            # ✅ Verificar usuario
-            training_data = update_training_interaction_data(user_id, id_pair, npn_concentration, ic50)
+    try:
+        training_data = get_training_interaction_data(id_pair)
+        user_id = user["id"]
+        # Pasamos el rol y la afinidad a la función de la DB
+        training_data_result = update_training_interaction_data(
+            user_id, id_pair, npn_concentration, ic50, affinity, user.get("role")
+        )
 
-            return RedirectResponse(url=f"/data/{type_data}/{id_data}", status_code=303)
-
-        except Exception as e:
-            return templates.TemplateResponse(
-                "data/interaction_edit.html",
-                {
-                    "request": request,
-                    "error": str(e),
-                    "npn_concentration": npn_concentration,
-                    "ic50": ic50,
-                }
-            )
-    else:
         return RedirectResponse(url=f"/data/{type_data}/{id_data}", status_code=303)
+
+    except Exception as e:
+        return templates.TemplateResponse(
+            "data/interaction_edit.html",
+            {
+                "request": request,
+                "error": str(e),
+                "training_data": training_data,
+                "npn_concentration": npn_concentration,
+                "ic50": ic50,
+                "affinity_ki": affinity # Mantener el valor en caso de error
+            }
+        )
+
+
+
+
+
+
+
 
 @router.get("/protein/{id_obp}/edit", response_class=HTMLResponse)
 def edit_interactions_page(

@@ -916,56 +916,62 @@ def get_training_interaction_data(pair_id):
         db.close()
 
 
-def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50):
+
+def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50, affinity=None, role=None):
     db: Session = SessionLocal()
     try:
-        
         training_data = get_training_interaction_data(pair_id)
-
-        # revisar cambios
-        if npn_concentration != training_data.npn_concentration:
-
-            change_npn = ChangeDataTrainingPairs(
-                user_id=user_id,
-                training_pair_id=pair_id,
-                column_name="npn",
-                old_value=training_data.npn_concentration,
-                new_value=npn_concentration,
-                date_edit=datetime.now(chile_tz)
-            )
-
-            db.add(change_npn)
-
-        if ic50 != training_data.ic50:
-
-            change_ic50 = ChangeDataTrainingPairs(
-                user_id=user_id,
-                training_pair_id=pair_id,
-                column_name="ic50",
-                old_value=training_data.ic50,
-                new_value=ic50,
-                date_edit=datetime.now(chile_tz)
-            )
-
-            db.add(change_ic50)
-
-        db.query(TrainingPair).filter(
-            TrainingPair.id == pair_id,
-        ).update({
+        update_fields = {
             "npn_concentration": npn_concentration,
             "ic50": ic50,
             "last_edit": datetime.now(chile_tz)
-        })
+        }
 
+        # Auditoría NPN e IC50 (Tu lógica actual)
+        if npn_concentration != training_data.npn_concentration:
+            db.add(ChangeDataTrainingPairs(
+                user_id=user_id, training_pair_id=pair_id, column_name="npn",
+                old_value=training_data.npn_concentration, new_value=npn_concentration,
+                date_edit=datetime.now(chile_tz)
+            ))
+
+        if ic50 != training_data.ic50:
+            db.add(ChangeDataTrainingPairs(
+                user_id=user_id, training_pair_id=pair_id, column_name="ic50",
+                old_value=training_data.ic50, new_value=ic50,
+                date_edit=datetime.now(chile_tz)
+            ))
+
+        # ✅ Lógica Especial para Admin y Affinity
+        if role == "admin" and affinity is not None:
+            if affinity != training_data.affinity: # Asumiendo que el campo se llama affinity_ki
+                db.add(ChangeDataTrainingPairs(
+                    user_id=user_id,
+                    training_pair_id=pair_id,
+                    column_name="affinity",
+                    old_value=training_data.affinity,
+                    new_value=affinity,
+                    date_edit=datetime.now(chile_tz)
+                ))
+                update_fields["affinity"] = affinity
+
+        # Ejecutar actualización masiva de los campos modificados
+        db.query(TrainingPair).filter(TrainingPair.id == pair_id).update(update_fields)
         db.commit()
 
         return db.query(TrainingPair).filter(TrainingPair.id == pair_id).first()
 
     except Exception as e:
-        raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
-        
+        db.rollback()
+        raise ValueError(f"Error al actualizar la interacción: {e}")
     finally:
         db.close()
+
+
+
+
+
+
 
 
 def search_items(db: Session, query: str):
