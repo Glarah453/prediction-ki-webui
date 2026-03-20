@@ -15,12 +15,12 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
-    username = Column(String, unique=True, nullable=False)
+    # username = Column(String, unique=True, nullable=False)
     email = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
     photo_url = Column(String, nullable=False)
-    country = Column(String, nullable=False)
-    institute = Column(String, nullable=False)
+    # country = Column(String, nullable=False)
+    # institute = Column(String, nullable=False)
     role = Column(String, default="user")
     is_verified = Column(Boolean, default=False)
     verification_code = Column(String, nullable=True) 
@@ -29,7 +29,8 @@ class User(Base):
     last_edit = Column(DateTime, nullable=True)
 
     __table_args__ = (
-        CheckConstraint(role.in_(['user', 'trainer', 'admin']), name='check_roles_values'),
+        # CheckConstraint(role.in_(['user', 'trainer', 'admin']), name='check_roles_values'),
+        CheckConstraint(role.in_(['user', 'admin']), name='check_roles_values'),
     )
     # valores posibles:
     # "user"
@@ -52,17 +53,17 @@ class Sessions(Base):
     # )
     # valores posibles:
 
-class ChangeDataProtein(Base):
-    __tablename__ = "change_data_proteins"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-    column_name = Column(String, default="-")
-    old_value = Column(Float, nullable=True)
-    new_value = Column(Float, nullable=True)
-    date_edit = Column(DateTime, nullable=True)
-    is_new = Column(Boolean, default=False)
+# class ChangeDataProtein(Base):
+#     __tablename__ = "change_data_proteins"
+#
+#     id = Column(Integer, primary_key=True, index=True)
+#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+#     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
+#     column_name = Column(String, default="-")
+#     old_value = Column(Float, nullable=True)
+#     new_value = Column(Float, nullable=True)
+#     date_edit = Column(DateTime, nullable=True)
+#     is_new = Column(Boolean, default=False)
     
     # __table_args__ = (
     #     CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
@@ -71,17 +72,17 @@ class ChangeDataProtein(Base):
     #     CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
     # )
 
-class ChangeDataVOC(Base):
-    __tablename__ = "change_data_vocs"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
-    column_name = Column(String, default="-")
-    old_value = Column(Float, nullable=True)
-    new_value = Column(Float, nullable=True)
-    date_edit = Column(DateTime, nullable=True)
-    is_new = Column(Boolean, default=False)
+# class ChangeDataVOC(Base):
+#     __tablename__ = "change_data_vocs"
+#
+#     id = Column(Integer, primary_key=True, index=True)
+#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+#     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
+#     column_name = Column(String, default="-")
+#     old_value = Column(Float, nullable=True)
+#     new_value = Column(Float, nullable=True)
+#     date_edit = Column(DateTime, nullable=True)
+#     is_new = Column(Boolean, default=False)
     
     # __table_args__ = (
     #     CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
@@ -101,7 +102,7 @@ class ChangeDataTrainingPairs(Base):
     old_value = Column(Float, nullable=True)
     new_value = Column(Float, nullable=True)
     date_edit = Column(DateTime, nullable=True)
-    is_new = Column(Boolean, default=False)
+    # is_new = Column(Boolean, default=False)
     
     # __table_args__ = (
     #     CheckConstraint(column_name.in_(['-', 'Yes']), name='check_column_name_values'),
@@ -131,7 +132,7 @@ class Protein(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     name = Column(String, unique=True, index=True)
-    kd_npn = Column(Float, nullable=True)
+    # kd_npn = Column(Float, nullable=True)
     sequence = Column(String, nullable=False)
     source_pdb = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
@@ -194,8 +195,8 @@ class TrainingPair(Base):
     user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-    npn_concentration = Column(Float, nullable=True)
-    ic50 = Column(Float, nullable=True)
+    # npn_concentration = Column(Float, nullable=True)
+    # ic50 = Column(Float, nullable=True)
     affinity = Column(Float, nullable=False)
     version_set = Column(String, default="v1", nullable=False)  # ej: pypro3_v1_nozeros
     created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)

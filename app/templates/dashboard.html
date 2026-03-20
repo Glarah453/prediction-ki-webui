@@ -50,6 +50,24 @@
         <!-- <magnifyingglassicon class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" /> -->
         <img src="/static/icons/magnifying-glass.svg" class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
       </div>
+      <!-- <button -->
+      <!--   id="filter_dropdown_btn" -->
+      <!--   class="flex h-10 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" -->
+      <!-- > -->
+      <!--   <span class="hidden md:block">Filtrar</span>{/{" "}} -->
+      <!--   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 md:ml-4"> -->
+      <!--     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" /> -->
+      <!--   </svg> -->
+      <!-- </button> -->
+      <!-- <div id="filter_menu" class="hidden absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"> -->
+      <!--   <div class="py-1"> -->
+      <!--     <button onclick="sortData('date_edit', 'desc')" class="text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 w-full text-left">Fecha: Reciente a Antiguo</button> -->
+      <!--     <button onclick="sortData('date_edit', 'asc')" class="text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 w-full text-left">Fecha: Antiguo a Reciente</button> -->
+      <!--     <hr> -->
+      <!--     <button onclick="sortData('voc_name', 'asc')" class="text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 w-full text-left">Nombre: A-Z</button> -->
+      <!--     <button onclick="resetSort()" class="text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 w-full text-left font-bold">Restablecer Orden</button> -->
+      <!--   </div> -->
+      <!-- </div> -->
     </div>
     <br>
     {% if error %}
@@ -59,7 +77,11 @@
     <div class="rounded-lg bg-gray-200 p-2">
       <div class="md:hidden">
         {% for row in change_pairs %}
-        <div class="mobile-row-pair mb-2 w-full rounded-md bg-white border-b p-4">
+        <div class="mobile-row-pair mb-2 w-full rounded-md bg-white border-b p-4"
+            data-voc_name="{{ row.voc_name }}" 
+            data-protein_name="{{ row.protein_name }}" 
+            data-date_edit="{{ row.date_edit }}"
+        >
           <div class="flex items-center justify-between border-b pb-2">
             <div>
               <div class="flex items-center">
@@ -80,16 +102,16 @@
                         class="rounded-full"
                         width="24"
                         height="24"
-                        alt="{{ row.edited_by }}'s profile picture"
+                        alt="{{ row.email }}'s profile picture"
                       />
                     </div>
                     <div class="flex flex-col justify-center space-y-0">
                       <p class="flex items-center gap-1 text-sm text-gray-500 leading-none">
-                        {{ row.edited_by }} <img src="/static/icons/pencil-square.svg" class="w-3">
+                        {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3">
                       </p>
-                      <p class="text-xs text-gray-500 leading-normal">
-                        {{ row.email }}
-                      </p>
+                      <!-- <p class="text-xs text-gray-500 leading-normal"> -->
+                      <!--   {{ row.email }} -->
+                      <!-- </p> -->
                     </div>
                   </div>
                 </p>
@@ -98,28 +120,28 @@
               <div class="flex justify-end pr-3">
                 <span class="text-xs p-0 text-gray-500">Is New</span>
               </div>
-              <div class="flex justify-end">  
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                  {% if row.is_new == False %}
-                      bg-gray-100 text-gray-500
-                  {% else %}
-                      bg-green-500 text-white
-                  {% endif %}"
-                >
-                  {% if row.is_new == False %}
-                    No
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                  {% else %}
-                    Yes
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                  {% endif %}
-                </span>
-              </div>
+              <!-- <div class="flex justify-end">   -->
+              <!--   <span -->
+              <!--     class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
+              <!--     {% if row.is_new == False %} -->
+              <!--         bg-gray-100 text-gray-500 -->
+              <!--     {% else %} -->
+              <!--         bg-green-500 text-white -->
+              <!--     {% endif %}" -->
+              <!--   > -->
+              <!--     {% if row.is_new == False %} -->
+              <!--       No -->
+              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500"> -->
+              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> -->
+              <!--       </svg> -->
+              <!--     {% else %} -->
+              <!--       Yes -->
+              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
+              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /> -->
+              <!--       </svg> -->
+              <!--     {% endif %} -->
+              <!--   </span> -->
+              <!-- </div> -->
               <div>
                 <div class="flex justify-end pt-1 pr-4">
                   <span class="text-xs p-0 text-gray-500">Rol User</span>
@@ -127,8 +149,6 @@
                 <span
                   class="inline-flex items-center rounded-full px-2 py-1 text-xs
                   {% if row.user_role == "user" %}
-                      bg-gray-100 text-gray-500
-                  {% elif row.user_role == "trainer" %}
                       bg-blue-400 text-white
                   {% else %}
                       bg-yellow-500 text-gray-800
@@ -136,13 +156,8 @@
                 >
                   {% if row.user_role == "user" %}
                     User
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                  {% elif row.user_role == "trainer" %}
-                    Trainer
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                     </svg>
                   {% else %}
                     Admin
@@ -189,21 +204,27 @@
         <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
           <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
             <tr>
-              <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Compound name</th>
-              <th scope="col" class="px-3 py-5 font-medium">Protein name</th>
+              <th scope="col" class="px-4 py-5 font-medium sm:pl-6"
+                    data-column="voc_name">
+                    Compound name
+                  </th>
+              <th scope="col" class="px-3 py-5 font-medium"
+                    data-column="protein_name">
+                    Protein name
+                  </th>
               <th scope="col" class="px-3 py-5 font-medium">Column name</th>
               <th scope="col" class="px-3 py-5 font-medium">Old Value</th>
               <th scope="col" class="px-3 py-5 font-medium">New Value</th>
-              <th scope="col" class="px-3 py-5 font-medium">Is New</th>
+              <!-- <th scope="col" class="px-3 py-5 font-medium">Is New</th> -->
               <th scope="col" class="px-3 py-5 font-medium">Edited By</th>
               <th scope="col" class="px-3 py-5 font-medium">Rol User</th>
-              <th scope="col" class="px-3 py-5 font-medium">Email</th>
-              <th scope="col" class="px-3 py-5 font-medium">Date</th>
+              <!-- <th scope="col" class="px-3 py-5 font-medium">Email</th> -->
+              <th scope="col" class="px-3 py-5 font-medium" data-column="date_edit">Date</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-100">
             {% for row in  change_pairs %}
-            <tr>
+            <tr class="hover:bg-gray-100">
               <!-- <td class="whitespace-nowrap px-3 py-3"> -->
               <td class="px-3 py-3">
                 <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
@@ -214,28 +235,28 @@
               <td class="whitespace-nowrap px-3 py-3">{{ row.column_name }}</td>
               <td class="whitespace-nowrap px-3 py-3">{{ row.old_value }}</td>
               <td class="whitespace-nowrap px-3 py-3">{{ row.new_value }}</td>
-              <td class="whitespace-nowrap px-3 py-3">
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                  {% if row.is_new == False %}
-                      bg-gray-100 text-gray-500
-                  {% else %}
-                      bg-green-500 text-white
-                  {% endif %}"
-                >
-                  {% if row.is_new == False %}
-                    No
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                  {% else %}
-                    Yes
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                  {% endif %}
-                </span>
-              </td>
+              <!-- <td class="whitespace-nowrap px-3 py-3"> -->
+              <!--   <span -->
+              <!--     class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
+              <!--     {% if row.is_new == False %} -->
+              <!--         bg-gray-100 text-gray-500 -->
+              <!--     {% else %} -->
+              <!--         bg-green-500 text-white -->
+              <!--     {% endif %}" -->
+              <!--   > -->
+              <!--     {% if row.is_new == False %} -->
+              <!--       No -->
+              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500"> -->
+              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> -->
+              <!--       </svg> -->
+              <!--     {% else %} -->
+              <!--       Yes -->
+              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
+              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /> -->
+              <!--       </svg> -->
+              <!--     {% endif %} -->
+              <!--   </span> -->
+              <!-- </td> -->
               <td class="whitespace-nowrap px-3 py-3">
                 <div class="flex items-center gap-1">
                   <img
@@ -243,17 +264,15 @@
                     class="rounded-full"
                     width="24"
                     height="24"
-                    alt="{{ row.edited_by }}'s profile picture"
+                    alt="{{ row.email }}'s profile picture"
                   />
-                  <p>{{ row.edited_by }}</p>
+                  <p>{{ row.email }}</p>
                 </div>
               </td>
               <td class="whitespace-nowrap px-3 py-3">
                 <span
                   class="inline-flex items-center rounded-full px-2 py-1 text-xs
                   {% if row.user_role == "user" %}
-                      bg-gray-100 text-gray-500
-                  {% elif row.user_role == "trainer" %}
                       bg-blue-400 text-white
                   {% else %}
                       bg-yellow-500 text-gray-800
@@ -261,13 +280,8 @@
                 >
                   {% if row.user_role == "user" %}
                     User
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                  {% elif row.user_role == "trainer" %}
-                    Trainer
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                     </svg>
                   {% else %}
                     Admin
@@ -277,7 +291,7 @@
                   {% endif %}
                   </span>
               </td>
-              <td class="px-3 py-3">{{ row.email }}</td>
+              <!-- <td class="px-3 py-3">{{ row.email }}</td> -->
               <td class="px-3 py-3">{{ row.date_edit }}</td>
             </tr>
             {% endfor %}
@@ -452,7 +466,7 @@
           </thead>
           <tbody class="bg-white divide-y divide-gray-100">
             {% for row in  change_proteins %}
-            <tr>
+            <tr class="hover:bg-gray-100">
               <!-- <td class="whitespace-nowrap px-3 py-3"> -->
               
               <td class="whitespace-nowrap px-3 py-3">
@@ -699,7 +713,7 @@
           </thead>
           <tbody class="bg-white divide-y divide-gray-100">
             {% for row in  change_vocs %}
-            <tr>
+            <tr class="hover:bg-gray-100">
               <!-- <td class="whitespace-nowrap px-3 py-3"> -->
               <td class="px-3 py-3">
                 <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
@@ -815,30 +829,30 @@
                   class="rounded-full"
                   width="24"
                   height="24"
-                  alt="{{ row.edited_by }}'s profile picture"
+                  alt="{{ row.email }}'s profile picture"
                 />
                 <p class="font-bold pr-2">
-                  {{ row.username }}
-                </p>
-              </div>
-              <div class="mb-2 flex items-center">
-                <p class="font-semibold pr-2">
                   {{ row.email }}
                 </p>
               </div>
-              <p class="text-sm text-gray-500">
-                <div class="flex items-center gap-1">
-                  
-                  <div class="flex flex-col justify-center space-y-0">
-                    <p class="text-xs text-gray-500 leading-normal">
-                      Instituto:  {{ row.institute }}
-                    </p>
-                    <p class="flex items-center gap-1 text-sm text-gray-500 leading-none">
-                      Pais:  {{ row.country }} 
-                    </p>
-                  </div>
-                </div>
-              </p>
+              <!-- <div class="mb-2 flex items-center"> -->
+              <!--   <p class="font-semibold pr-2"> -->
+              <!--     {{ row.email }} -->
+              <!--   </p> -->
+              <!-- </div> -->
+              <!-- <p class="text-sm text-gray-500"> -->
+              <!--   <div class="flex items-center gap-1"> -->
+              <!---->
+              <!--     <div class="flex flex-col justify-center space-y-0"> -->
+              <!--       <p class="text-xs text-gray-500 leading-normal"> -->
+              <!--         Instituto:  {{ row.institute }} -->
+              <!--       </p> -->
+              <!--       <p class="flex items-center gap-1 text-sm text-gray-500 leading-none"> -->
+              <!--         Pais:  {{ row.country }}  -->
+              <!--       </p> -->
+              <!--     </div> -->
+              <!--   </div> -->
+              <!-- </p> -->
             </div>
             <div>
               <div class="flex justify-end">
@@ -873,8 +887,6 @@
                 <span
                   class="inline-flex items-center rounded-full px-2 py-1 text-xs
                   {% if row.role == "user" %}
-                      bg-gray-100 text-gray-500
-                  {% elif row.role == "trainer" %}
                       bg-blue-400 text-white
                   {% else %}
                       bg-yellow-500 text-gray-800
@@ -884,11 +896,6 @@
                     User
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                  {% elif row.role == "trainer" %}
-                    Trainer
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
                     </svg>
                   {% else %}
                     Admin
@@ -916,7 +923,7 @@
                 
               <div class="flex justify-end">
                 <div class="flex justify-end gap-3">
-                  {% if row.username != "user_zero" %}
+                  {% if row.email != "soporte.ki.prediction@gmail.com" %}
                   <a
                     href="/dashboard/user/{{ row.id }}/edit"
                     class="rounded-md border p-2 hover:bg-gray-100"
@@ -943,10 +950,10 @@
         <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
           <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
             <tr>
-              <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Username</th>
-              <th scope="col" class="px-3 py-5 font-medium">Email</th>
-              <th scope="col" class="px-3 py-5 font-medium">Pais</th>
-              <th scope="col" class="px-3 py-5 font-medium">Instituto</th>
+              <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Email</th>
+              <!-- <th scope="col" class="px-3 py-5 font-medium">Email</th> -->
+              <!-- <th scope="col" class="px-3 py-5 font-medium">Pais</th> -->
+              <!-- <th scope="col" class="px-3 py-5 font-medium">Instituto</th> -->
               <th scope="col" class="px-3 py-5 font-medium">Rol</th>
               <th scope="col" class="px-3 py-5 font-medium">Verificado</th>
               <th scope="col" class="px-3 py-5 font-medium">Created It</th>
@@ -959,7 +966,7 @@
           </thead>
           <tbody class="bg-white divide-y divide-gray-100">
             {% for row in  alls_users %}
-            <tr>
+            <tr class="hover:bg-gray-100">
               <td class="whitespace-nowrap px-3 py-3">
               <!-- <td class="px-3 py-3"> -->
                 <div class="flex items-center gap-1">
@@ -968,20 +975,18 @@
                     class="rounded-full"
                     width="24"
                     height="24"
-                    alt="{{ row.username }}'s profile picture"
+                    alt="{{ row.email }}'s profile picture"
                   />
-                  <p>{{ row.username }}</p>
+                  <p>{{ row.email }}</p>
                 </div>
               </td>
-              <td class="whitespace-nowrap px-3 py-3">{{ row.email }}</td>
-              <td class="whitespace-nowrap px-3 py-3">{{ row.country }}</td>
-              <td class="whitespace-nowrap px-3 py-3">{{ row.institute }}</td>
+              <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.email }}</td> -->
+              <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.country }}</td> -->
+              <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.institute }}</td> -->
               <td class="whitespace-nowrap px-3 py-3">
                 <span
                   class="inline-flex items-center rounded-full px-2 py-1 text-xs
                   {% if row.role == "user" %}
-                      bg-gray-100 text-gray-500
-                  {% elif row.role == "trainer" %}
                       bg-blue-400 text-white
                   {% else %}
                       bg-yellow-500 text-gray-800
@@ -989,13 +994,8 @@
                 >
                   {% if row.role == "user" %}
                     User
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                  {% elif row.role == "trainer" %}
-                    Trainer
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                     </svg>
                   {% else %}
                     Admin
@@ -1031,7 +1031,7 @@
               <td class="px-3 py-3">{{ row.last_edit }}</td>
               <td class="whitespace-nowrap py-3 pl-6 pr-3">
                 <div class="flex justify-end gap-3">
-                  {% if row.username != "user_zero" %}
+                  {% if row.email != "soporte.ki.prediction@gmail.com" %}
                   <a
                     href="/dashboard/user/{{ row.id }}/edit"
                     class="rounded-md border p-2 hover:bg-gray-100"
@@ -1190,14 +1190,51 @@ async function confirmCancel(idUser) {
     await fetch(`/dashboard/user/${idUser}/delete`, { method: "POST" }).then(response => {
       if (response.redirected) {
           window.location.href = response.url; // Esto fuerza la recarga del Dashboard
+          loadingModal.style.display = "none";
       } else {
           location.reload(); // Recarga la página actual
+          loadingModal.style.display = "none";
       }
     });;
     // console.log(idUser)
     closeCancelModal();
 }
 
+
+let sortDirection = {}; // Para trackear asc/desc por columna
+
+function sortData(column, direction) {
+  // 1. Ordenar Desktop
+  const tableBody = document.querySelector('table tbody');
+  const rows = Array.from(tableBody.querySelectorAll('tr'));
+  
+  rows.sort((a, b) => {
+    // Buscamos el valor en el atributo data del <td> o el texto
+    const valA = a.querySelector(`[data-column="${column}"]`)?.innerText.toLowerCase() || "";
+    const valB = b.querySelector(`[data-column="${column}"]`)?.innerText.toLowerCase() || "";
+    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+  });
+
+  // 2. Ordenar Mobile
+  const mobileContainer = document.querySelector('.md\:hidden');
+  const cards = Array.from(mobileContainer.querySelectorAll('.mobile-row-pair'));
+
+  cards.sort((a, b) => {
+    // Aquí usamos los atributos data que añadimos arriba
+    const valA = a.getAttribute(`data-${column}`).toLowerCase();
+    const valB = b.getAttribute(`data-${column}`).toLowerCase();
+    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+  });
+
+  // 3. Re-inyectar en el DOM
+  rows.forEach(row => tableBody.appendChild(row));
+  cards.forEach(card => mobileContainer.appendChild(card));
+}
+
+// Toggle del menú
+document.getElementById('filter_dropdown_btn').addEventListener('click', () => {
+  document.getElementById('filter_menu').classList.toggle('hidden');
+});
 
 </script>   
 {% endblock %}

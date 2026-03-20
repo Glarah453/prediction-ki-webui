@@ -238,10 +238,10 @@ class KiPredictor:
         rows = []
         prot_ids = []
         prot_names = []
-        prot_kds = []
+        # prot_kds = []
 
         # for prot in proteins:
-        for prot_id, prot_name, prot_kd, prot_feat in protein_rows:
+        for prot_id, prot_name, prot_feat in protein_rows:
             # prot_feat = self._get_protein_features(prot.id)
             # prot_feat = get_protein_features(prot.id)
 
@@ -258,7 +258,7 @@ class KiPredictor:
             rows.append(row)
             prot_ids.append(prot_id)
             prot_names.append(prot_name)
-            prot_kds.append(prot_kd)
+            # prot_kds.append(prot_kd)
 
         df = pd.DataFrame(rows)
         # df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
@@ -270,7 +270,7 @@ class KiPredictor:
             fill_value=0
         )
 
-        return df, prot_ids, prot_names, prot_kds
+        return df, prot_ids, prot_names
 
 
     def rank_new_voc(
@@ -281,7 +281,7 @@ class KiPredictor:
         top_k: int | None = None
     ) -> pd.DataFrame:
 
-        X, protein_ids, protein_names, protein_kds = self.build_batch_features_new_voc(
+        X, protein_ids, protein_names = self.build_batch_features_new_voc(
             proteins=proteins,
             voc_name=voc_name,
             voc_smile=voc_smile

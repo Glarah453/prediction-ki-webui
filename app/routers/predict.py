@@ -415,7 +415,7 @@ def predict_ranking_voc(
 
         rows = []
 
-        for prot_id, prot_name, prot_kd, prot_feat in protein_rows:
+        for prot_id, prot_name, prot_feat in protein_rows:
             row = {}
 
             for k, v in prot_feat.items():
@@ -427,10 +427,10 @@ def predict_ranking_voc(
 
             row["obp_id"] = prot_id
             row["obp_name"] = prot_name
-            row["obp_kd"] = prot_kd
+            # row["obp_kd"] = prot_kd
             rows.append(row)
 
-        df = pd.DataFrame(rows).set_index(["obp_id", "obp_name", "obp_kd"])
+        df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
         df = df.replace('', 0)
         df = df.reindex(columns=predictor.expected_features, fill_value=0)
 

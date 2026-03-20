@@ -28,7 +28,7 @@ from app.db.crud import (
     obp_info_by_name,
     proteins_ki_interactions,
     get_training_interaction_data,
-    update_protein_data,
+    # update_protein_data,
     update_training_interaction_data,
 )
 from app.ml.py3Dmol.view import view_voc_mol2, view_pdb
@@ -54,7 +54,7 @@ def get_data_protein(request: Request, id_obp: str):
         # print(protein.name, protein.id)
 
         # result_obp, name_obp, sequence_obp, pdb_obp = proteins_ki_interactions(db, id_obp)
-        result_obp, name_obp, sequence_obp, kd_npn, pdb_obp = proteins_ki_interactions(id_obp)
+        result_obp, name_obp, sequence_obp, pdb_obp = proteins_ki_interactions(id_obp)
 
         data_id = save_ranking(
             df=result_obp,
@@ -74,7 +74,6 @@ def get_data_protein(request: Request, id_obp: str):
                 "id_obp": id_obp,
                 "name_obp": name_obp,
                 "sequence_obp_len": estruct_2d_len,
-                "kd_npn": kd_npn,
                 "sequence_obp": sequence_obp,
                 "pdb_view": pdb_view,
                 "result_obp": result_obp.to_dict(orient="records"),
@@ -157,7 +156,7 @@ def edit_interactions_page(
     id_data: str,
 ):
     user = request.session.get("user")
-    if user:
+    if user and user["role"] == "admin":
         training_data = get_training_interaction_data(id_pair)
         # print(training_data.id)
         # print(training_data[1])
@@ -169,8 +168,8 @@ def edit_interactions_page(
             "type_data": type_data,
             "id_data": id_data,
             "training_data": training_data,
-            "npn_concentration": training_data.npn_concentration,
-            "ic50": training_data.ic50,
+            # "npn_concentration": training_data.npn_concentration,
+            # "ic50": training_data.ic50,
             "affinity_ki": training_data.affinity
         })
     else:
@@ -185,12 +184,12 @@ def edit_update_interactions_page(
     id_pair: str,
     type_data: str = Form(...),
     id_data: int = Form(...),
-    npn_concentration: float = Form(...),
-    ic50: float = Form(...),
+    # npn_concentration: float = Form(...),
+    # ic50: float = Form(...),
     affinity: Optional[float] = Form(None), # <--- Campo opcional
 ):
     user = request.session.get("user")
-    if not user:
+    if not user and not user["role"] == "admin":
         return RedirectResponse(url="/login", status_code=303)
 
     try:
@@ -198,7 +197,8 @@ def edit_update_interactions_page(
         user_id = user["id"]
         # Pasamos el rol y la afinidad a la función de la DB
         training_data_result = update_training_interaction_data(
-            user_id, id_pair, npn_concentration, ic50, affinity, user.get("role")
+            user_id, id_pair,  affinity, user.get("role")
+            # user_id, id_pair, npn_concentration, ic50, affinity, user.get("role")
         )
 
         return RedirectResponse(url=f"/data/{type_data}/{id_data}", status_code=303)
@@ -210,65 +210,60 @@ def edit_update_interactions_page(
                 "request": request,
                 "error": str(e),
                 "training_data": training_data,
-                "npn_concentration": npn_concentration,
-                "ic50": ic50,
+                # "npn_concentration": npn_concentration,
+                # "ic50": ic50,
                 "affinity_ki": affinity # Mantener el valor en caso de error
             }
         )
 
 
 
-
-
-
-
-
-@router.get("/protein/{id_obp}/edit", response_class=HTMLResponse)
-def edit_interactions_page(
-    request: Request,
-    id_obp: str,
-):
-    user = request.session.get("user")
-    if user:
-        protein_data = obp_info_by_id(id_obp)
-        
-        return templates.TemplateResponse("data/protein_edit.html", {
-            "request": request,
-            "id_obp": id_obp,
-            "protein_data": protein_data,
-        })
-    else:
-        return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
-
-
-@router.post("/protein/{id_obp}/edit")
-def edit_update_interactions_page(
-    request: Request,
-    id_obp: str,
-    kd: float = Form(...),
-):
-    user = request.session.get("user")
-    if user:
-        try:
-            user_id = user["id"]
-
-            # ✅ Verificar usuario
-            protein_data = update_protein_data(user_id, id_obp, kd)
-
-            return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
-
-        except Exception as e:
-            return templates.TemplateResponse(
-                "data/interaction_edit.html",
-                {
-                    "request": request,
-                    "error": str(e),
-                    "kd": kd,
-                    # "ic50": ic50,
-                }
-            )
-    else:
-        return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
+# @router.get("/protein/{id_obp}/edit", response_class=HTMLResponse)
+# def edit_interactions_page(
+#     request: Request,
+#     id_obp: str,
+# ):
+#     user = request.session.get("user")
+#     if user:
+#         protein_data = obp_info_by_id(id_obp)
+#
+#         return templates.TemplateResponse("data/protein_edit.html", {
+#             "request": request,
+#             "id_obp": id_obp,
+#             "protein_data": protein_data,
+#         })
+#     else:
+#         return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
+#
+#
+# @router.post("/protein/{id_obp}/edit")
+# def edit_update_interactions_page(
+#     request: Request,
+#     id_obp: str,
+#     kd: float = Form(...),
+# ):
+#     user = request.session.get("user")
+#     if user:
+#         try:
+#             user_id = user["id"]
+#
+#             # ✅ Verificar usuario
+#             protein_data = update_protein_data(user_id, id_obp, kd)
+#
+#             return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
+#
+#         except Exception as e:
+#             return templates.TemplateResponse(
+#                 "data/interaction_edit.html",
+#                 {
+#                     "request": request,
+#                     "error": str(e),
+#                     "kd": kd,
+#                     # "ic50": ic50,
+#                 }
+#             )
+#     else:
+#         return RedirectResponse(url=f"/data/protein/{id_obp}", status_code=303)
 
 
 @router.get("/export")

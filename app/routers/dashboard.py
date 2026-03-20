@@ -8,8 +8,8 @@ from app.core.dependencies import require_role
 from app.core.pagination import generate_pagination
 from app.db.crud import (
     get_changes_with_training_pairs,
-    get_changes_with_proteins,
-    get_changes_with_vocs,
+    # get_changes_with_proteins,
+    # get_changes_with_vocs,
     get_all_users,
     get_user_info_by_id,
     update_role_user,
@@ -27,8 +27,8 @@ def dashboard_page(request: Request):
         change_pairs = get_changes_with_training_pairs()
         # result = get_changes_with_training_pairs(page=page, per_page=10)
 
-        change_proteins = get_changes_with_proteins()
-        change_vocs = get_changes_with_vocs()
+        # change_proteins = get_changes_with_proteins()
+        # change_vocs = get_changes_with_vocs()
         alls_users = get_all_users()
 
         # print(change_pairs)
@@ -39,8 +39,8 @@ def dashboard_page(request: Request):
             {
                 "request": request,
                 "change_pairs": change_pairs.to_dict(orient="records"),
-                "change_proteins": change_proteins.to_dict(orient="records"),
-                "change_vocs": change_vocs.to_dict(orient="records"),
+                # "change_proteins": change_proteins.to_dict(orient="records"),
+                # "change_vocs": change_vocs.to_dict(orient="records"),
                 "alls_users": alls_users.to_dict(orient="records"),
                 "active_tab": "tabla_pair"
             }

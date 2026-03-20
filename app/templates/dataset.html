@@ -46,9 +46,9 @@
               <th scope="col" class="px-3 py-5 font-medium">Protein name</th>
               <th scope="col" class="px-3 py-5 font-medium">Smiles</th>
               <th scope="col" class="px-3 py-5 font-medium">Sequence</th>
-              <th scope="col" class="px-3 py-5 font-medium">NPN (Opcional)</th>
-              <th scope="col" class="px-3 py-5 font-medium">Kd (Opcional)</th>
-              <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) (Opcional)</th>
+              <!-- <th scope="col" class="px-3 py-5 font-medium">NPN (Opcional)</th> -->
+              <!-- <th scope="col" class="px-3 py-5 font-medium">Kd (Opcional)</th> -->
+              <!-- <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) (Opcional)</th> -->
               <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
             </tr>
           </thead>
@@ -58,9 +58,9 @@
               <td class="whitespace-nowrap px-3 py-3">LbotPBP1</td>
               <td class="whitespace-nowrap px-3 py-3">CCCCC...</td>
               <td class="whitespace-nowrap px-3 py-3">SKEVVKDM...</td>
-              <td class="whitespace-nowrap px-3 py-3">7</td>
-              <td class="whitespace-nowrap px-3 py-3">7</td>
-              <td class="whitespace-nowrap px-3 py-3">50.0</td>
+              <!-- <td class="whitespace-nowrap px-3 py-3">7</td> -->
+              <!-- <td class="whitespace-nowrap px-3 py-3">7</td> -->
+              <!-- <td class="whitespace-nowrap px-3 py-3">50.0</td> -->
               <td class="whitespace-nowrap px-3 py-3">4.40</td>
             </tr>
           </tbody>
@@ -294,123 +294,7 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-4">
-          <div class="flex-1 min-w-[130px]">
-            <!-- <div class="mb-2"> -->
-            <div class="flex items-center gap-1.5 mb-2">
-              <label for="c_npn" class="block text-sm font-medium">Concentración NPN (Opcional)</label>
-              <div class="group relative flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
-                </svg>
 
-                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                  Es la concentración de la sonda fluorescente (generalmente N-fenil-1-naftilamina) utilizada en el ensayo de desplazamiento. Ayuda a normalizar los resultados de afinidad según las condiciones del experimento.
-                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
-                </div>
-              </div>
-            </div>
-            <!-- <label for="c_npn" class="mb-2 block text-sm font-medium"> -->
-            <!--   Concentración NPN (Opcional) -->
-            <!-- </label> -->
-            <!-- <br> -->
-            <div class="relative">
-              <input 
-                type="number" 
-                id="c_npn" 
-                name="npn"
-                value=""
-                step="0.1"
-                min="0"
-                max="20"
-                placeholder="Ej: 10.0" 
-                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                required
-              >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.745 3A23.933 23.933 0 0 0 3 12c0 3.183.62 6.22 1.745 9M19.5 3c.967 2.78 1.5 5.817 1.5 9s-.533 6.22-1.5 9M8.25 8.885l1.444-.89a.75.75 0 0 1 1.105.402l2.402 7.206a.75.75 0 0 0 1.104.401l1.445-.889m-8.25.75.213.09a1.687 1.687 0 0 0 2.062-.617l4.45-6.676a1.688 1.688 0 0 1 2.062-.618l.213.09" />
-              </svg>
-              <!-- <br> -->
-            </div>
-            <!-- </div> -->
-          </div>
-          <div class="flex-1 min-w-[100px]">
-            <!-- <div class="mb-4"> -->
-            <div class="flex items-center gap-1.5 mb-2">
-              <label for="kd_input" class="block text-sm font-medium">Kd (uM) (Opcional)</label>
-              <div class="group relative flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
-                </svg>
-
-                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                  Constante de disociación en equilibrio. Mide la fuerza de unión entre el ligando y la proteína; un valor más bajo indica una mayor afinidad química.
-                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
-                </div>
-              </div>
-            </div>
-            <!-- <label for="kd_input" class="mb-2 block text-sm font-medium"> -->
-            <!--   Kd (uM) (Opcional) -->
-            <!-- </label> -->
-            <!-- <br> -->
-            <div class="relative">
-              <input 
-                type="number" 
-                id="kd_input" 
-                name="kd"
-                step="0.01"
-                min="0"
-                placeholder="Ej: 7.0"
-                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                required
-              >
-              
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
-              </svg> 
-              <!-- <br> -->
-            </div>
-            <!-- </div> -->
-          </div>
-          <div class="flex-1 min-w-[100px]">
-            <!-- <div class="mb-4"> -->
-            <div class="flex items-center gap-1.5 mb-2">
-              <label for="ic50_input" class="block text-sm font-medium">IC50 (uM) (Opcional)</label>
-              <div class="group relative flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
-                </svg>
-
-                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                  Concentración del compuesto necesaria para inhibir o desplazar el 50% de la sonda fluorescente vinculada a la proteína. Es una medida práctica de la eficacia del competidor.
-                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
-                </div>
-              </div>
-            </div>
-            <!-- <label for="ic50_input" class="mb-2 block text-sm font-medium"> -->
-            <!--   IC50 (uM) (Opcional) -->
-            <!-- </label> -->
-            <!-- <br> -->
-            <div class="relative">
-              <input 
-                type="number" 
-                id="ic50_input" 
-                name="ic50"
-                value=""
-                step="0.01"
-                min="0"
-                max="500"
-                placeholder="Ej: 25.4" 
-                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                required
-              >
-              <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" />
-              </svg>
-              <!-- <br> -->
-            </div>
-            <!-- </div> -->
-          </div>
           <div class="flex-1 min-w-[100px]">
             <!-- <div class="mb-4"> -->
             <div class="flex items-center gap-1.5 mb-2">

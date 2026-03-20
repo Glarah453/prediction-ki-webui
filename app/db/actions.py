@@ -11,8 +11,8 @@ from app.db.models import (
     ProteinFeatures,
     TrainingPair,
     SminaTrainingPair,
-    ChangeDataVOC,
-    ChangeDataProtein,
+    # ChangeDataVOC,
+    # ChangeDataProtein,
     ChangeDataTrainingPairs
 )
 from app.core.task_cache import (
@@ -202,17 +202,17 @@ def ingest_dataset(df, user_id, task_id: str):
                         )
                         db.add(voc)
                         db.flush()
-                        change_voc_new = ChangeDataVOC(
-                            user_id=user_id,
-                            voc_id=voc.id,
-                            column_name="new_voc",
-                            old_value=None,
-                            new_value=None,
-                            is_new=True,
-                            date_edit=datetime.now(chile_tz)
-                        )
-
-                        db.add(change_voc_new)
+                        # change_voc_new = ChangeDataVOC(
+                        #     user_id=user_id,
+                        #     voc_id=voc.id,
+                        #     column_name="new_voc",
+                        #     old_value=None,
+                        #     new_value=None,
+                        #     is_new=True,
+                        #     date_edit=datetime.now(chile_tz)
+                        # )
+                        #
+                        # db.add(change_voc_new)
                         inserted["vocs"] += 1
                     else:
                         raise ValueError(f"Fallo en conversión 3D para el VOC: {row.compound_name}")
@@ -258,24 +258,24 @@ def ingest_dataset(df, user_id, task_id: str):
                             user_id=user_id,
                             name=row.protein_name,
                             sequence=sequence,
-                            kd_npn=row.kd,
+                            # kd_npn=row.kd,
                             source_pdb=pdb_file_protein,
                             source_pdbqt=pdbqt_file_protein # Ya no será None
                         )
                         db.add(protein)
                         db.flush()
 
-                        change_protein_new = ChangeDataProtein(
-                            user_id=user_id,
-                            protein_id=protein.id,
-                            column_name="new_protein",
-                            old_value=None,
-                            new_value=row.kd,
-                            is_new=True,
-                            date_edit=datetime.now(chile_tz)
-                        )
-
-                        db.add(change_protein_new)
+                        # change_protein_new = ChangeDataProtein(
+                        #     user_id=user_id,
+                        #     protein_id=protein.id,
+                        #     column_name="new_protein",
+                        #     old_value=None,
+                        #     new_value=row.kd,
+                        #     is_new=True,
+                        #     date_edit=datetime.now(chile_tz)
+                        # )
+                        #
+                        # db.add(change_protein_new)
 
                         inserted["proteins"] += 1
                     else:
@@ -303,8 +303,8 @@ def ingest_dataset(df, user_id, task_id: str):
                 user_id,
                 protein.id, 
                 voc.id, 
-                row.npn,
-                row.ic50, 
+                # row.npn,
+                # row.ic50, 
                 row.affinity
             )
 
@@ -317,8 +317,8 @@ def ingest_dataset(df, user_id, task_id: str):
                 # Aquí puedes mandar el mensaje de "Versión X creada" al task_id
                 # Lista de campos opcionales a verificar
                 datos_newa = [
-                    ("npn", row.npn),
-                    ("ic50", row.ic50),
+                    # ("npn", row.npn),
+                    # ("ic50", row.ic50),
                     ("affinity", row.affinity)
                 ]
 
@@ -332,7 +332,7 @@ def ingest_dataset(df, user_id, task_id: str):
                             column_name=nombre_col,
                             old_value=None,
                             new_value=valor,
-                            is_new=True,
+                            # is_new=True,
                             date_edit=datetime.now(chile_tz)
                         )
                         db.add(log_cambio)
@@ -386,9 +386,9 @@ def ingest_interaction(
     protein_name: str,
     smile: str,
     sequence: str,
-    npn: float,
-    kd: float,
-    ic50: float,
+    # npn: float,
+    # kd: float,
+    # ic50: float,
     affinity: float,
     user_id,
     task_id: str
@@ -453,17 +453,17 @@ def ingest_interaction(
                     db.flush()
                     update_task(task_id, progress=15)
 
-                    change_voc_new = ChangeDataVOC(
-                        user_id=user_id,
-                        voc_id=voc.id,
-                        column_name="new_voc",
-                        old_value=None,
-                        new_value=None,
-                        is_new=True,
-                        date_edit=datetime.now(chile_tz)
-                    )
-
-                    db.add(change_voc_new)
+                    # change_voc_new = ChangeDataVOC(
+                    #     user_id=user_id,
+                    #     voc_id=voc.id,
+                    #     column_name="new_voc",
+                    #     old_value=None,
+                    #     new_value=None,
+                    #     is_new=True,
+                    #     date_edit=datetime.now(chile_tz)
+                    # )
+                    #
+                    # db.add(change_voc_new)
 
                     inserted["vocs"] += 1
                 else:
@@ -510,7 +510,7 @@ def ingest_interaction(
                         user_id=user_id,
                         name=protein_name,
                         sequence=sequence,
-                        kd_npn=kd,
+                        # kd_npn=kd,
                         source_pdb=pdb_file_protein,
                         source_pdbqt=pdbqt_file_protein # Ya no será None
                     )
@@ -518,17 +518,17 @@ def ingest_interaction(
                     db.flush()
                     update_task(task_id, progress=45)
 
-                    change_protein_new = ChangeDataProtein(
-                        user_id=user_id,
-                        protein_id=protein.id,
-                        column_name="new_protein",
-                        old_value=None,
-                        new_value=kd,
-                        is_new=True,
-                        date_edit=datetime.now(chile_tz)
-                    )
-
-                    db.add(change_protein_new)
+                    # change_protein_new = ChangeDataProtein(
+                    #     user_id=user_id,
+                    #     protein_id=protein.id,
+                    #     column_name="new_protein",
+                    #     old_value=None,
+                    #     new_value=kd,
+                    #     is_new=True,
+                    #     date_edit=datetime.now(chile_tz)
+                    # )
+                    #
+                    # db.add(change_protein_new)
 
                     # db.flush()
                     inserted["proteins"] += 1
@@ -559,8 +559,8 @@ def ingest_interaction(
             user_id,
             protein.id, 
             voc.id, 
-            npn,
-            ic50, 
+            # npn,
+            # ic50, 
             affinity
         )
         
@@ -574,8 +574,8 @@ def ingest_interaction(
             # Aquí puedes mandar el mensaje de "Versión X creada" al task_id
             # Lista de campos opcionales a verificar
             datos_newa = [
-                ("npn", npn),
-                ("ic50", ic50),
+                # ("npn", npn),
+                # ("ic50", ic50),
                 ("affinity", affinity)
             ]
             update_task(task_id, progress=80)
@@ -590,7 +590,7 @@ def ingest_interaction(
                         column_name=nombre_col,
                         old_value=None,
                         new_value=valor,
-                        is_new=True,
+                        # is_new=True,
                         date_edit=datetime.now(chile_tz)
                     )
                     db.add(log_cambio)
@@ -642,7 +642,8 @@ def ingest_interaction(
     finally:
         db.close()
 
-def insert_interaction(session, task_id, user_id, p_id, v_id, npn, ic50, aff_value):
+# def insert_interaction(session, task_id, user_id, p_id, v_id, npn, ic50, aff_value):
+def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
     # 1. Buscamos la última versión completa (no solo el número)
     session.expire_all() 
 
@@ -675,8 +676,8 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, npn, ic50, aff_val
         user_id=user_id,
         protein_id=p_id,
         voc_id=v_id,
-        npn_concentration=npn,
-        ic50=ic50,
+        # npn_concentration=npn,
+        # ic50=ic50,
         affinity=aff_value,
         version_set=new_version
     )
@@ -685,33 +686,3 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, npn, ic50, aff_val
 
 
 
-# def insert_interaction(session, user_id, p_id, v_id, npn, ic50, aff_value):
-#     # Buscamos si existe alguna versión previa de esta interacción
-#     last_version = (
-#         session.query(TrainingPair.version_set)
-#         .filter_by(protein_id=p_id, voc_id=v_id)
-#         .order_by(desc(TrainingPair.version_set))
-#         .first()
-#     )
-#
-#     if last_version:
-#         # Extraemos el número después de la 'v' y sumamos 1
-#         current_num = int(last_version[0].replace('v', ''))
-#         new_version = f"v{current_num + 1}"
-#     else:
-#         new_version = "v1"
-#
-#     new_entry = TrainingPair(
-#         user_id=user_id,
-#         protein_id=p_id,
-#         voc_id=v_id,
-#         npn_concentration=npn,
-#         # kd=row.kd,
-#         ic50=ic50,
-#         affinity=aff_value,
-#         version_set=new_version
-#     )
-#
-#     # session.add(new_entry)
-#     # session.commit()
-#     return new_entry

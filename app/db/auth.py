@@ -135,11 +135,13 @@ def close_expired_sessions(max_hours: int = 168):
         db.close()
 
 
-def exists_user(email, username):
+# def exists_user(email, username):
+def exists_user(email):
     db: Session = SessionLocal()
     try:
         existing = db.query(User).filter(
-            (User.email == email) | (User.username == username)
+            # (User.email == email) | (User.username == username)
+            User.email == email
         ).first() 
 
         return existing
@@ -151,25 +153,25 @@ def exists_user(email, username):
         db.close()
 
 def create_user(
-    username, 
+    # username, 
     email, 
     password_hash,
-    country,
-    institute,
+    # country,
+    # institute,
     code, 
     expires
 ):
 
     db: Session = SessionLocal()
     try:
-        avatar_url = get_avatar_url(username)
+        avatar_url = get_avatar_url(email)
         new_user = User(
-            username=username,
+            # username=username,
             email=email,
             password_hash=password_hash,
             photo_url=avatar_url,
-            country=country,
-            institute=institute,
+            # country=country,
+            # institute=institute,
             role="user",
             is_verified=False,
             verification_code=code,

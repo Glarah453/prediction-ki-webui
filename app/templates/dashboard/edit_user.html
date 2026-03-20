@@ -3,7 +3,7 @@
 {% block content %}
 <!-- <h1>Plataforma de Predicción de Ki</h1> -->
 <h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
-  Editar Rol de Usuario {{ data_user.username }}
+  Editar Rol de Usuario
 </h1>
 <div class="w-full">
   <form action="/dashboard/user/{{ user_id }}/edit" method="POST">
@@ -12,9 +12,7 @@
       <div class="space-y-6 mb-4">
         <div>
           <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Email</h3>
-          <!-- <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
-          <!--     {{ sequence_obp }} -->
-          <!-- </p> -->
+
           <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
             <button 
                 onclick="copyToClipboard('email')"
@@ -34,21 +32,21 @@
             </p>
           </div>
         </div>
-        <div>
-          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Instituto</h3>
-          <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
-            <p id="institute" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8">
-              {{ data_user.institute }}
-            </p>
-          </div>
-        </div>
+        <!-- <div> -->
+        <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Instituto</h3> -->
+        <!--   <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4"> -->
+        <!--     <p id="institute" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8"> -->
+        <!--       {{ data_user.institute }} -->
+        <!--     </p> -->
+        <!--   </div> -->
+        <!-- </div> -->
         <div class="flex flex-wrap gap-4">
-          <div class="flex-1 min-w-[120px]">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Pais</h3>
-            <p id="country" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
-                {{ data_user.country }}
-            </p>
-          </div>
+        <!--   <div class="flex-1 min-w-[120px]"> -->
+        <!--     <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Pais</h3> -->
+        <!--     <p id="country" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
+        <!--         {{ data_user.country }} -->
+        <!--     </p> -->
+        <!--   </div> -->
           <div class="flex-1 min-w-[120px]">
             <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Verificado</h3>
             <p id="is_verified" class="break-all font-mono text-xs bg-slate-50 p-3 rounded-md border border-slate-200">
@@ -107,7 +105,7 @@
               />
               <label
                 for="user"
-                class="ml-2 flex cursor-pointer items-center gap-1.5 rounded-full bg-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600"
+                class="ml-2 flex cursor-pointer items-center gap-1.5 rounded-full bg-blue-500 px-3 py-1.5 text-xs font-medium text-white"
               >
                 <!-- User <img src="/static/icons/user.svg" class="h-4 w-4"> -->
                 User
@@ -116,26 +114,25 @@
                 </svg>
               </label>
             </div>
-            <div class="flex items-center">
-              <input
-                id="trainer"
-                name="user_update_role"
-                type="radio"
-                value="trainer"
-                {% if data_user.role == 'trainer' %}checked{% endif %}
-                class="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
-              />
-              <label
-                for="trainer"
-                class="ml-2 flex cursor-pointer items-center gap-1.5 rounded-full bg-blue-500 px-3 py-1.5 text-xs font-medium text-white"
-              >
-                <!-- Trainer <img src="/static/icons/users.svg" class="h-4 w-4"> -->
-                Trainer
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
-                </svg>
-              </label>
-            </div>
+            <!-- <div class="flex items-center"> -->
+            <!--   <input -->
+            <!--     id="trainer" -->
+            <!--     name="user_update_role" -->
+            <!--     type="radio" -->
+            <!--     value="trainer" -->
+            <!--     {% if data_user.role == 'trainer' %}checked{% endif %} -->
+            <!--     class="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2" -->
+            <!--   /> -->
+            <!--   <label -->
+            <!--     for="trainer" -->
+            <!--     class="ml-2 flex cursor-pointer items-center gap-1.5 rounded-full bg-blue-500 px-3 py-1.5 text-xs font-medium text-white" -->
+            <!--   > -->
+            <!--     Trainer -->
+            <!--     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4"> -->
+            <!--       <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" /> -->
+            <!--     </svg> -->
+            <!--   </label> -->
+            <!-- </div> -->
             <div class="flex items-center">
               <input
                 id="admin"
@@ -147,7 +144,7 @@
               />
               <label
                 for="admin"
-                class="ml-2 flex cursor-pointer items-center gap-1.5 rounded-full bg-yellow-500 px-3 py-1.5 text-xs font-medium text-white"
+                class="ml-2 flex cursor-pointer items-center gap-1.5 rounded-full bg-yellow-500 px-3 py-1.5 text-xs font-medium text-gray-800"
               >
                 <!-- Admin <img src="/static/icons/user-group.svg" class="h-4 w-4"> -->
                 Admin

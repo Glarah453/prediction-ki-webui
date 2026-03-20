@@ -11,7 +11,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 warnings.filterwarnings("ignore")
 
 app = FastAPI(
-    title="Ki Prediction Platform",
+    title="Molpai",
     debug=config.DEBUG,
     # version=config.api_version
 )

@@ -39,7 +39,7 @@ from app.db.auth import (
 
 from app.db.crud import (
     get_user_info_by_email,
-    get_user_info_by_username_or_email,
+    # get_user_info_by_username_or_email,
 )
 
 
@@ -65,10 +65,10 @@ def auth_page(request: Request, next: str = "/"):
 @router.post("/register")
 async def register(
     request: Request,
-    username: str = Form(...),
+    # username: str = Form(...),
     email: str = Form(...),
-    country: str = Form(...),
-    institute: str = Form(...),
+    # country: str = Form(...),
+    # institute: str = Form(...),
     password: str = Form(...),
     confirm: str = Form(...),
     next: str = Form(default="/"),   # ← recibe el next
@@ -94,7 +94,8 @@ async def register(
     #     (User.email == email) | (User.username == username)
     # ).first()
 
-    existing = exists_user(email, username)
+    # existing = exists_user(email, username)
+    existing = exists_user(email)
 
     if existing:
         return templates.TemplateResponse("auth.html", {
@@ -109,11 +110,11 @@ async def register(
     expires = datetime.utcnow() + timedelta(minutes=15)
 
     new_user = create_user(
-        username,
+        # username,
         email,
         password_hash,
-        country,
-        institute,
+        # country,
+        # institute,
         code,
         expires
     )
@@ -217,7 +218,7 @@ def verify_code(
     next_url = request.session.pop("next_url", "/")
     request.session["user"] = {
         "id": user.id,
-        "username": user.username,
+        # "username": user.username,
         "email": user.email,
         "role": user.role,
         "photo": user.photo_url,
@@ -270,13 +271,14 @@ async def resend_code(
 @router.post("/login")
 def login(
     request: Request,
-    username_email: str = Form(...),
+    email: str = Form(...),
     password: str = Form(...),
     next: str = Form(default="/"),   # ← recibe el next del form
     # db: Session = Depends(get_db)
 ):
     # user = db.query(User).filter(User.email == email).first()
-    user = get_user_info_by_username_or_email(username_email)
+    # user = get_user_info_by_username_or_email(username_email)
+    user = get_user_info_by_email(email)
 
     if not user or not verify_password(password, user.password_hash):
         return templates.TemplateResponse("auth.html", {
@@ -294,7 +296,7 @@ def login(
 
     request.session["user"] = {
         "id": user.id,
-        "username": user.username,
+        # "username": user.username,
         "email": user.email,
         "role": user.role,
         "photo": user.photo_url,
