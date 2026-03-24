@@ -10,7 +10,7 @@ from app.db.crud import (
 )
 
 # router = APIRouter()
-router = APIRouter(dependencies=[Depends(require_role("user", "trainer", "admin"))])
+router = APIRouter()
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -23,7 +23,7 @@ def profile_page(request: Request):
     result = get_user_info_by_id(user_id)
     
     return templates.TemplateResponse(
-        "profile.html",
+        "publication.html",
         {
             "request": request,
             "data_user": result,

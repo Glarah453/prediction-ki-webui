@@ -40,7 +40,7 @@ from app.db.crud import (
 # from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures
 from app.ml.prediction.predictor import KiPredictor
 from app.ml.registry.model_registry import ModelRegistry
-from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
+from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking, cleanup_expired_rankings
 # from app.core.ranking_cache import get_ranking, delete_ranking
 
 router = APIRouter()
@@ -306,6 +306,7 @@ def predict_ranking_obp(
         # export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
         export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM"]]
 
+        cleanup_expired_rankings()
         ranking_id = save_ranking(
             df=export_df,
             title=f"ranking {model_name} protein {protein.name} best top {top_k}",
@@ -447,6 +448,7 @@ def predict_ranking_voc(
 
         export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_uM"]]
 
+        cleanup_expired_rankings()
         ranking_id = save_ranking(
             df=export_df,
             title=f"ranking {model_name} voc {voc.id} best top {top_k}",
@@ -530,33 +532,75 @@ def predict_ranking_voc(
     # finally:
     #     db.close()
 
+# @router.get("/export")
+# def export_results_in_excel(ranking_id: str):
+#     cached = get_ranking(ranking_id)
+#
+#     if not cached:
+#         return {"error": "No hay ranking para exportar"}
+#
+#     df = cached["df"]
+#     title = cached["title"]
+#
+#     output = io.BytesIO()
+#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
+#         df.to_excel(writer, sheet_name="Ranking", index=False)
+#
+#     output.seek(0)
+#
+#     filename = f"{title.replace(' ', '_')}.xlsx"
+#
+#     delete_ranking(ranking_id)
+#
+#     return StreamingResponse(
+#         output,
+#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+#         headers={
+#             "Content-Disposition": f"attachment; filename={filename}"
+#         }
+#     )
+#
+
 @router.get("/export")
 def export_results_in_excel(ranking_id: str):
     cached = get_ranking(ranking_id)
-
     if not cached:
-        return {"error": "No hay ranking para exportar"}
-
-    df = cached["df"]
-    title = cached["title"]
-
+        return {"error": "No hay ranking para exportar. Vuelve a ejecutar la predicción."}
+ 
+    df     = cached["df"]
+    title  = cached["title"]
     output = io.BytesIO()
+ 
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
         df.to_excel(writer, sheet_name="Ranking", index=False)
-
     output.seek(0)
-
+ 
     filename = f"{title.replace(' ', '_')}.xlsx"
-
-    delete_ranking(ranking_id)
-
+ 
+    # ── NO llamar delete_ranking aquí ──────────────────────────
+    # El cache se mantiene hasta que:
+    #   a) Expira el TTL (1 semana)
+    #   b) El usuario hace una nueva predicción (sobrescribe el ranking_id)
+    #   c) Se llama a /export/clear manualmente
+    # ────────────────────────────────────────────────────────────
+ 
     return StreamingResponse(
         output,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={
-            "Content-Disposition": f"attachment; filename={filename}"
-        }
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
     )
+ 
+ 
+# ══════════════════════════════════════════════════════════════════
+#  2. ENDPOINT OPCIONAL — limpiar manualmente desde el frontend
+#     Útil si quieres un botón "Limpiar resultados"
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.delete("/export/{ranking_id}")
+def clear_ranking(ranking_id: str):
+    """Elimina un ranking del cache manualmente."""
+    delete_ranking(ranking_id)
+    return {"ok": True}
 
 
 
@@ -602,6 +646,7 @@ def ranking_new_protein(
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
             # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
 
+            cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
                 title=f"Ranking proteína nueva {protein_name} best top {top_k}"
@@ -621,6 +666,7 @@ def ranking_new_protein(
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
             # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
 
+            cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
                 title=f"Ranking proteína nueva {protein_name} best top {top_k}"
@@ -730,6 +776,7 @@ def ranking_new_voc(
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
             # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
 
+            cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
                 title=f"Ranking VOC nuevo {voc_name} best top {top_k}"
@@ -749,6 +796,7 @@ def ranking_new_voc(
             # request.session["ranking_df_voc"] = df_top.to_dict("records")
             # request.session["ranking_title_voc"] = f"Ranking VOC nuevo: {voc_name}"
 
+            cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
                 title=f"Ranking VOC nuevo {voc_name} best top {top_k}"
@@ -818,15 +866,5 @@ def ranking_new_voc(
     
 
 
-@router.get("/ranking/export/last")
-def export_last_ranking(request: Request):
-    ranking_id = request.cookies.get("last_ranking_id")
-
-    if not ranking_id:
-        return {"error": "No hay ranking previo"}
-
-    cached = get_ranking(ranking_id)
-    if not cached:
-        return {"error": "Ranking expirado"}
 
 

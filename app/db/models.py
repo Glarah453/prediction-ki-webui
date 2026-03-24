@@ -1,14 +1,15 @@
 from sqlalchemy import (
     Column, Integer, String, Boolean, Float,
-    ForeignKey, UniqueConstraint, DateTime, CheckConstraint
+    ForeignKey, UniqueConstraint, DateTime, CheckConstraint, Enum, Text,
 )
+from sqlalchemy.orm import relationship, DeclarativeBase
 from sqlalchemy.dialects.postgresql import JSONB
 from app.db.database import Base
 from datetime import datetime
 import pytz
+import enum
 
 chile_tz = pytz.timezone('America/Santiago')
-
 
 
 class User(Base):
@@ -53,43 +54,38 @@ class Sessions(Base):
     # )
     # valores posibles:
 
-# class ChangeDataProtein(Base):
-#     __tablename__ = "change_data_proteins"
-#
-#     id = Column(Integer, primary_key=True, index=True)
-#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-#     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
-#     column_name = Column(String, default="-")
-#     old_value = Column(Float, nullable=True)
-#     new_value = Column(Float, nullable=True)
-#     date_edit = Column(DateTime, nullable=True)
-#     is_new = Column(Boolean, default=False)
-    
-    # __table_args__ = (
-    #     CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
-    #     CheckConstraint(kd_npn.in_(['-', 'Yes']), name='check_kd_npn_values'),
-    #     CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
-    #     CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
-    # )
+class NewsCategory(str, enum.Enum):
+    FONDECYT   = "fondecyt"
+    LABORATORY = "laboratorio"
+    GENERAL    = "general"
+    AWARD      = "reconocimiento"
+ 
+ 
+class News(Base):
+    """Artículo de noticias institucional."""
+ 
+    __tablename__ = "news"
+ 
+    id  = Column(Integer, primary_key=True, index=True)
+    title = Column(String(255), nullable=False)
+    slug = Column(String(280), unique=True, nullable=False, index=True)
+    summary = Column(String(500), nullable=True)     # bajada corta
+    body = Column(Text, nullable=False)            # HTML o Markdown
+    category = Column(Enum(NewsCategory), default=NewsCategory.GENERAL, nullable=False)
+    cover_image = Column(String(512), nullable=True)     # URL de imagen de portada
+    is_published = Column(Boolean, default=False, nullable=False)
+    is_featured  = Column(Boolean, default=False, nullable=False)  # aparece en destacados
+    created_at  = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
+    updated_at = Column(DateTime, default=datetime.now(chile_tz), onupdate=datetime.now(chile_tz))
+    published_at = Column(DateTime, nullable=True)
+ 
+    # Relación con el autor (usuario admin)
+    author_id   = Column(Integer, ForeignKey("users.id"), nullable=False)
+    # author = relationship("User", back_populates="news")
 
-# class ChangeDataVOC(Base):
-#     __tablename__ = "change_data_vocs"
-#
-#     id = Column(Integer, primary_key=True, index=True)
-#     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-#     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
-#     column_name = Column(String, default="-")
-#     old_value = Column(Float, nullable=True)
-#     new_value = Column(Float, nullable=True)
-#     date_edit = Column(DateTime, nullable=True)
-#     is_new = Column(Boolean, default=False)
-    
-    # __table_args__ = (
-    #     CheckConstraint(npn.in_(['-', 'Yes']), name='check_npn_values'),
-    #     CheckConstraint(kd_npn.in_(['-', 'Yes']), name='check_kd_npn_values'),
-    #     CheckConstraint(ic50.in_(['-', 'Yes']), name='check_ic50_values'),
-    #     CheckConstraint(affinity.in_(['-', 'Yes']), name='check_affinity_values'),
-    # )
+
+
+
 
     
 class ChangeDataTrainingPairs(Base):

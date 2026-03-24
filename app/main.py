@@ -5,7 +5,10 @@ from starlette.middleware.sessions import SessionMiddleware
 # from app.routers import home, dataset, models, train, predict, new_protein
 from app.core.config import config
 from app.ml.registry.model_manager import ModelManager
-from app.routers import auth, home, search, dashboard, dataset, data, models, train, predict, profile, tasks
+from app.routers import (
+    auth, home, search, dashboard, contribute, collaboration,
+    data, models, news, train, predict, publication, tasks
+)
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 warnings.filterwarnings("ignore")
@@ -39,12 +42,14 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.include_router(home.router)
 app.include_router(auth.router, prefix="/auth")
 app.include_router(search.router, prefix="/search")
-app.include_router(dataset.router, prefix="/dataset")
+app.include_router(contribute.router, prefix="/contribute")
 app.include_router(dashboard.router, prefix="/dashboard")
 app.include_router(data.router, prefix="/data")
 app.include_router(models.router, prefix="/models")
+app.include_router(collaboration.router, prefix="/collaboration")
+app.include_router(news.router, prefix="/news")
 app.include_router(train.router, prefix="/train")
 app.include_router(predict.router, prefix="/predict")
-app.include_router(profile.router, prefix="/profile")
+app.include_router(publication.router, prefix="/publication")
 app.include_router(tasks.router, prefix="/tasks")
 # app.include_router(new_protein.router, prefix="/new-protein")

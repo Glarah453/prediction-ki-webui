@@ -40,3 +40,20 @@ async def send_reset_email(email: str, code: str):
         subtype=MessageType.html
     )
     await fast_mail.send_message(message)
+
+
+async def send_collaboration_email(target_email: str, sender_email: str, email: str, subject: str, content: str):
+    message = MessageSchema(
+        subject=f"Colaboración Molpai: {subject}",
+        recipients=[target_email],
+        body=f"""
+            <h2>Nueva solicitud de colaboración</h2>
+            <p><strong>Cuenta de:</strong> {sender_email}</p>
+            <p><strong>Correo del Formulario de contacto:</strong> {email}</p>
+            <p><strong>Asunto:</strong> {subject}</p>
+            <hr>
+            <p style="white-space: pre-wrap;">{content}</p>
+        """,
+        subtype=MessageType.html
+    )
+    await fast_mail.send_message(message)

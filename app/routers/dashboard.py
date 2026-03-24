@@ -1,11 +1,12 @@
 
 from fastapi import APIRouter, UploadFile, File, Form, Request, Depends
-from fastapi.responses import HTMLResponse, StreamingResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, StreamingResponse, RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from app.core.templates import templates
 
 from app.core.dependencies import require_role
-from app.core.pagination import generate_pagination
+from app.core.cloudinary_upload import upload_news_image, delete_news_image   # ajusta el import
+# from app.core.pagination import generate_pagination
 from app.db.crud import (
     get_changes_with_training_pairs,
     # get_changes_with_proteins,
@@ -15,140 +16,267 @@ from app.db.crud import (
     update_role_user,
     user_cascade_delete,
 )
+from app.db.news import (
+    admin_news_list, admin_news_get,
+    admin_news_create, admin_news_update, admin_news_delete,
+)
+from app.db.models import NewsCategory
+from typing import Optional
 
 # router = APIRouter()
 router = APIRouter(dependencies=[Depends(require_role("admin"))])
 
-
-@router.get("/", response_class=HTMLResponse)
-def dashboard_page(request: Request):
-    try:
-        
-        change_pairs = get_changes_with_training_pairs()
-        # result = get_changes_with_training_pairs(page=page, per_page=10)
-
-        # change_proteins = get_changes_with_proteins()
-        # change_vocs = get_changes_with_vocs()
-        alls_users = get_all_users()
-
-        # print(change_pairs)
-        # pages = generate_pagination(page, result["total_pages"])
-
-        return templates.TemplateResponse(
-            "dashboard.html",
-            {
-                "request": request,
-                "change_pairs": change_pairs.to_dict(orient="records"),
-                # "change_proteins": change_proteins.to_dict(orient="records"),
-                # "change_vocs": change_vocs.to_dict(orient="records"),
-                "alls_users": alls_users.to_dict(orient="records"),
-                "active_tab": "tabla_pair"
-            }
-        )
-        
-        # return templates.TemplateResponse("dashboard.html", {
-        #     "request": request,
-        #     "change_pairs": result["data"],
-        #     "page": page,
-        #     "total_pages": result["total_pages"],
-        #     "total": result["total"],
-        #     "pages": pages,        # ← lista generada
-        #     "active_tab": "tabla_pair"
-        # })
-    except Exception as e:
-        return templates.TemplateResponse(
-            "dashboard.html",
-            {
-                "request": request,
-                "error": str(e),
-                "active_tab": "tabla_pair"
-            }
-        )
-
-
-@router.get("/user/{user_id}/edit", response_class=HTMLResponse)
-def edit_user_page(
-    request: Request,
-    user_id: str,
-):
+# ══════════════════════════════════════════════════════════════════
+#  HELPER — verifica sesión admin
+# ══════════════════════════════════════════════════════════════════
+ 
+def _admin_or_403(request: Request):
     user = request.session.get("user")
-    user_role = user["role"]
-    if user_role == "admin":
-    
-        # user_id = user["id"]
-        result = get_user_info_by_id(user_id)
-        
-        return templates.TemplateResponse("dashboard/edit_user.html", {
-            "request": request,
-            # "data_user": result.to_dict(orient="records"),
-            "data_user": result,
-            "user_id": user_id
-        })
-    else:
-        return RedirectResponse(url=f"/403", status_code=303)
-
-@router.post("/user/{user_id}/edit")
-def edit_update_rol_user(
-    request: Request,
-    user_id: str,
-    user_update_role: str = Form(...),
-):
-    user = request.session.get("user")
-    user_role = user["role"]
-    if user_role == "admin":
-        try:
-            # user_id = user["id"]
-
-            # ✅ Verificar usuario
-            user_data = update_role_user(user_id, user_update_role)
-
-            return RedirectResponse(url="/dashboard", status_code=303)
-
-        except Exception as e:
-            return templates.TemplateResponse(
-                "dashboard/edit_user.html",
-                {
-                    "request": request,
-                    "error": str(e),
-                    "user_update_role": user_update_role,
-                    "user_id": user_id
-                }
-            )
-    else:
-        return RedirectResponse(url="/403", status_code=303)
-
-
-
-@router.post("/user/{user_id}/delete")
-def edit_update_rol_user(
-    request: Request,
-    user_id: str,
-):
-    user = request.session.get("user")
-    # Verificación de Admin
     if not user or user.get("role") != "admin":
-        return RedirectResponse(url="/403", status_code=303)
-
+        return None
+    return user
+ 
+ 
+# ══════════════════════════════════════════════════════════════════
+#  DASHBOARD PRINCIPAL
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.get("/", response_class=HTMLResponse)
+def dashboard_page(request: Request, tab: str = "tabla_pair"):
     try:
-        # user_id = user["id"]
-
-        # ✅ Verificar usuario
-        user_data = user_cascade_delete(user_id)
-
-            # Redirigir al dashboard
-        response = RedirectResponse(url="/dashboard", status_code=303)
-        
-        # Opcional: Forzar que no se use cache para que los datos sean frescos
+        change_pairs = get_changes_with_training_pairs()
+        alls_users   = get_all_users()
+        news_items   = admin_news_list()
+        print(news_items)
+ 
+        return templates.TemplateResponse("dashboard.html", {
+            "request":      request,
+            "change_pairs": change_pairs.to_dict(orient="records"),
+            "alls_users":   alls_users.to_dict(orient="records"),
+            "news_items":   news_items.to_dict(orient="records"),
+            "active_tab":   tab,
+        })
+    except Exception as e:
+        return templates.TemplateResponse("dashboard.html", {
+            "request": request, "error": str(e), "active_tab": tab,
+        })
+ 
+ 
+# ══════════════════════════════════════════════════════════════════
+#  USUARIOS
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.get("/user/{user_id}/edit", response_class=HTMLResponse)
+def edit_user_page(request: Request, user_id: str):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    result = get_user_info_by_id(user_id)
+    return templates.TemplateResponse("dashboard/edit_user.html", {
+        "request": request, "data_user": result, "user_id": user_id,
+    })
+ 
+ 
+@router.post("/user/{user_id}/edit")
+def edit_update_rol_user(request: Request, user_id: str, user_update_role: str = Form(...)):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    try:
+        update_role_user(user_id, user_update_role)
+        return RedirectResponse(url="/dashboard?tab=tabla_users", status_code=303)
+    except Exception as e:
+        return templates.TemplateResponse("dashboard/edit_user.html", {
+            "request": request, "error": str(e),
+            "user_update_role": user_update_role, "user_id": user_id,
+        })
+ 
+ 
+@router.post("/user/{user_id}/delete")
+def delete_user(request: Request, user_id: str):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    try:
+        user_cascade_delete(user_id)
+        response = RedirectResponse(url="/dashboard?tab=tabla_users", status_code=303)
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         return response
-
     except Exception as e:
-        return templates.TemplateResponse(
-            "dashboard.html",
-            {
-                "request": request,
-                "error": str(e),
-                "user_id": user_id
-            }
+        return templates.TemplateResponse("dashboard.html", {
+            "request": request, "error": str(e), "active_tab": "tabla_users",
+        })
+ 
+
+
+# ══════════════════════════════════════════════════════════════════
+#  NEWS — UPLOAD IMAGEN
+#  Debe ir ANTES de /news/{news_id}/edit para que FastAPI no
+#  confunda "upload-image" con un news_id entero.
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.post("/news/delete-image")
+async def news_delete_image(request: Request, payload: dict):
+    """
+    Elimina una imagen huérfana de Cloudinary.
+    Llamado por JS cuando el usuario cancela sin guardar
+    o cuando reemplaza una imagen recién subida.
+    Acepta: { "url": "https://res.cloudinary.com/..." }
+    """
+    if not _admin_or_403(request):
+        return JSONResponse({"error": "No autorizado"}, status_code=403)
+    url = payload.get("url", "")
+    if url:
+        delete_news_image(url)   # falla silenciosamente si no existe
+    return JSONResponse({"ok": True})
+ 
+ 
+@router.post("/news/upload-image")
+async def news_upload_image(request: Request, file: UploadFile = File(...)):
+    """
+    Llamado por fetch() desde el formulario JS.
+    Sube a Cloudinary y devuelve { "url": "https://..." }.
+    """
+    if not _admin_or_403(request):
+        return JSONResponse({"error": "No autorizado"}, status_code=403)
+    url = await upload_news_image(file)
+    return JSONResponse({"url": url})
+ 
+
+ 
+# ══════════════════════════════════════════════════════════════════
+#  NEWS — CREAR
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.get("/news/create", response_class=HTMLResponse)
+def news_create_get(request: Request):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    return templates.TemplateResponse("dashboard/news_form.html", {
+        "request": request, "article": None, "categories": list(NewsCategory),
+    })
+ 
+ 
+@router.post("/news/create")
+def news_create_post(
+    request:      Request,
+    title:        str = Form(...),
+    body:         str = Form(...),
+    summary:      str = Form(""),
+    category:     str = Form("general"),
+    cover_image:  str = Form(""),
+    # Los toggles JS envían "true"/"false" como string via hidden input
+    is_published: str = Form("false"),
+    is_featured:  str = Form("false"),
+):
+    user = _admin_or_403(request)
+    if not user:
+        return RedirectResponse(url="/403", status_code=303)
+    try:
+        admin_news_create(
+            author_id    = user["id"],
+            title        = title,
+            body         = body,
+            summary      = summary or None,
+            category     = category,
+            cover_image  = cover_image or None,
+            is_published = is_published == "true",
+            is_featured  = is_featured  == "true",
         )
+        return RedirectResponse(url="/dashboard?tab=news", status_code=303)
+    except Exception as e:
+        return templates.TemplateResponse("dashboard/news_form.html", {
+            "request": request, "error": str(e),
+            "article": None, "categories": list(NewsCategory),
+        })
+ 
+ 
+# ══════════════════════════════════════════════════════════════════
+#  NEWS — EDITAR
+#  Si el admin cambia la imagen → elimina la anterior de Cloudinary
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.get("/news/{news_id}/edit", response_class=HTMLResponse)
+def news_edit_get(request: Request, news_id: int):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    article = admin_news_get(news_id)
+    if not article:
+        return RedirectResponse(url="/dashboard?tab=news", status_code=303)
+    return templates.TemplateResponse("dashboard/news_form.html", {
+        "request": request, "article": article, "categories": list(NewsCategory),
+    })
+ 
+ 
+@router.post("/news/{news_id}/edit")
+def news_edit_post(
+    request:      Request,
+    news_id:      int,
+    title:        str = Form(...),
+    body:         str = Form(...),
+    summary:      str = Form(""),
+    category:     str = Form("general"),
+    cover_image:  str = Form(""),
+    is_published: str = Form("false"),
+    is_featured:  str = Form("false"),
+):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    try:
+        old_article = admin_news_get(news_id)
+        old_url     = old_article.cover_image if old_article else None
+        new_url     = cover_image or None
+ 
+        # Si la imagen cambió, eliminar la anterior de Cloudinary
+        if old_url and old_url != new_url:
+            delete_news_image(old_url)
+ 
+        admin_news_update(
+            news_id,
+            title        = title,
+            body         = body,
+            summary      = summary or None,
+            category     = category,
+            cover_image  = new_url,
+            is_published = is_published == "true",
+            is_featured  = is_featured  == "true",
+        )
+        return RedirectResponse(url="/dashboard?tab=news", status_code=303)
+    except Exception as e:
+        article = admin_news_get(news_id)
+        return templates.TemplateResponse("dashboard/news_form.html", {
+            "request": request, "error": str(e),
+            "article": article, "categories": list(NewsCategory),
+        })
+ 
+ 
+# ══════════════════════════════════════════════════════════════════
+#  NEWS — ELIMINAR
+#  Borra la imagen de Cloudinary antes de eliminar el registro
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.post("/news/{news_id}/delete")
+def news_delete(request: Request, news_id: int):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    try:
+        article = admin_news_get(news_id)
+        if article and article.cover_image:
+            delete_news_image(article.cover_image)   # primero Cloudinary
+        admin_news_delete(news_id)                   # luego la BD
+    except Exception:
+        pass
+    return RedirectResponse(url="/dashboard?tab=news", status_code=303) 
+
+
+
+# ══════════════════════════════════════════════════════════════════
+#  HELPER
+# ══════════════════════════════════════════════════════════════════
+ 
+def _parse_category(value: Optional[str]) -> Optional[NewsCategory]:
+    """Convierte string a NewsCategory; retorna None si inválido."""
+    if not value:
+        return None
+    try:
+        return NewsCategory(value)
+    except ValueError:
+        return None
 

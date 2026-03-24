@@ -1,0 +1,644 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar Noticia' if article else 'Nueva Noticia' }}{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-slate-50">
+
+  {# ── Barra superior ─────────────────────────────────────────── #}
+  <div class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 text-sm min-w-0">
+        <a href="/dashboard?tab=news"
+           class="text-slate-400 hover:text-slate-700 transition-colors flex items-center gap-1.5 flex-shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Noticias
+        </a>
+        <span class="text-slate-300">/</span>
+        <span class="text-slate-700 font-medium truncate">
+          {{ article.title if article else 'Nueva noticia' }}
+        </span>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <a href="/dashboard?tab=news"
+           class="hidden sm:inline-flex items-center px-3 py-1.5 text-sm text-slate-500
+                  hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors">
+          Cancelar
+        </a>
+        <button type="submit" form="news-form"
+                class="inline-flex items-center gap-2 px-4 py-1.5 bg-slate-800 hover:bg-slate-700
+                       text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          {{ 'Guardar cambios' if article else 'Crear noticia' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {# ── Error ──────────────────────────────────────────────────── #}
+  {% if error %}
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 mt-4">
+    <div class="flex items-start gap-3 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
+      <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ══ FORMULARIO ════════════════════════════════════════════════ #}
+  <form id="news-form" method="post"
+        action="{{ '/dashboard/news/' + article.id|string + '/edit' if article else '/dashboard/news/create' }}"
+        class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      {# ── COLUMNA IZQUIERDA ──────────────────────────────────── #}
+      <div class="lg:col-span-2 space-y-5">
+
+        {# Título #}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <label for="title" class="block text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
+            Título <span class="text-red-400">*</span>
+          </label>
+          <input id="title" name="title" type="text" required
+                 value="{{ article.title if article else '' }}"
+                 placeholder="Ej: Nuevos avances en proyecto Fondecyt 11230456"
+                 class="w-full text-slate-900 text-lg font-medium placeholder:text-slate-300
+                        border-0 outline-none focus:ring-0 p-0 bg-transparent"
+                 oninput="updateSlugPreview(this.value)" />
+          <p class="mt-3 text-xs text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101"/>
+            </svg>
+            <span class="font-mono">/news/<span id="slug-preview" class="text-slate-600">
+              {{ article.slug if article else 'tu-titulo-aqui' }}
+            </span></span>
+          </p>
+        </div>
+
+        {# Bajada #}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <label for="summary" class="block text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
+            Bajada <span class="text-slate-300 font-normal normal-case">(opcional)</span>
+          </label>
+          <textarea id="summary" name="summary" rows="2" maxlength="500"
+                    placeholder="Breve descripción que aparece en los cards…"
+                    class="w-full text-slate-700 placeholder:text-slate-300 border-0 outline-none
+                           focus:ring-0 p-0 bg-transparent resize-none text-sm leading-relaxed"
+                    oninput="updateCharCount(this, 'summary-count', 500)"
+                    >{{ article.summary if article else '' }}</textarea>
+          <div class="flex justify-end mt-2">
+            <span id="summary-count" class="text-xs text-slate-300">
+              {{ (article.summary|length if article and article.summary else 0) }}/500
+            </span>
+          </div>
+        </div>
+
+        {# ── Cuerpo del artículo ──────────────────────────────── #}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+
+          {# Cabecera: label HTML + barra formato + botón preview — misma fila #}
+          <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
+
+            {# Izquierda: label + botones de formato #}
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest mr-1">
+                Contenido <span class="text-red-400">*</span>
+              </span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-tag="strong" class="fmt-btn px-2 py-1 text-xs font-bold   text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors font-mono">B</button>
+                <button type="button" data-tag="em"     class="fmt-btn px-2 py-1 text-xs italic       text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors font-mono">I</button>
+                <button type="button" data-tag="h2"     class="fmt-btn px-2 py-1 text-xs             text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors font-mono">H2</button>
+                <button type="button" data-tag="h3"     class="fmt-btn px-2 py-1 text-xs             text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors font-mono">H3</button>
+                <button type="button" data-tag="ul"     class="fmt-btn px-2 py-1 text-xs             text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors font-mono">UL</button>
+                <button type="button" data-tag="a"      class="fmt-btn px-2 py-1 text-xs             text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors font-mono">A</button>
+                <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
+                <button type="button" data-tag="p"      class="fmt-btn px-2 py-1 text-xs             text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors font-mono">¶</button>
+                <button type="button" data-tag="img"    class="fmt-btn px-2 py-1 text-xs             text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors">🖼</button>
+              </div>
+            </div>
+
+            {# Derecha: botón preview #}
+            <button type="button" onclick="togglePreview()"
+                    class="flex-shrink-0 flex items-center gap-1.5 text-xs text-slate-400
+                           hover:text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200
+                           px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7
+                         -1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <span id="preview-btn-label">Vista previa</span>
+            </button>
+          </div>
+
+          {# Textarea #}
+          <textarea id="body" name="body" required rows="18"
+                    placeholder="<p>Escribe el contenido de la noticia aquí…</p>"
+                    class="w-full font-mono text-sm text-slate-700 placeholder:text-slate-300
+                           border-0 outline-none focus:ring-0 p-0 bg-transparent resize-y leading-relaxed"
+                    >{{ article.body if article else '' }}</textarea>
+
+          {# Panel preview — oculto por defecto #}
+          <div id="preview-wrap" class="hidden mt-4">
+            <div class="h-px bg-slate-100 mb-4"></div>
+            <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Vista previa</p>
+            <div id="body-preview"
+                 class="text-slate-700 text-sm leading-relaxed min-h-[120px] p-4 bg-slate-50 rounded-xl border border-slate-100">
+            </div>
+          </div>
+        </div>
+
+      </div>{# fin columna izquierda #}
+
+
+      {# ── COLUMNA DERECHA ────────────────────────────────────── #}
+      <div class="space-y-4">
+
+        {# Estado — toggles #}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-4">Estado</p>
+
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-sm font-medium text-slate-700">Publicar</p>
+              <p class="text-xs text-slate-400">Visible para todos</p>
+            </div>
+            <button type="button" id="toggle-published"
+                    data-active="{{ 'true' if article and article.is_published else 'false' }}"
+                    style="position:relative;width:2.5rem;height:1.5rem;border-radius:9999px;border:none;cursor:pointer;transition:background .2s;outline:none;">
+              <span id="thumb-published"
+                    style="position:absolute;top:2px;left:2px;width:1.25rem;height:1.25rem;background:#fff;border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;display:block;"></span>
+            </button>
+            <input type="hidden" name="is_published" id="is_published"
+                   value="{{ 'true' if article and article.is_published else 'false' }}" />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-slate-700">Destacar <span style="color:#f59e0b;">★</span></p>
+              <p class="text-xs text-slate-400">Aparece en el hero</p>
+            </div>
+            <button type="button" id="toggle-featured"
+                    data-active="{{ 'true' if article and article.is_featured else 'false' }}"
+                    style="position:relative;width:2.5rem;height:1.5rem;border-radius:9999px;border:none;cursor:pointer;transition:background .2s;outline:none;">
+              <span id="thumb-featured"
+                    style="position:absolute;top:2px;left:2px;width:1.25rem;height:1.25rem;background:#fff;border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;display:block;"></span>
+            </button>
+            <input type="hidden" name="is_featured" id="is_featured"
+                   value="{{ 'true' if article and article.is_featured else 'false' }}" />
+          </div>
+
+          {% if article and article.published_at %}
+          <p class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-400">
+            Publicado el {{ article.published_at.strftime('%d/%m/%Y a las %H:%M') }}
+          </p>
+          {% endif %}
+        </div>
+
+        {# Categoría #}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Categoría</p>
+          <div class="space-y-1" id="cat-group">
+            {% for cat in categories %}
+            {% set is_sel = (article and article.category.value == cat.value) or (not article and cat.value == 'general') %}
+            <label id="cat-label-{{ cat.value }}" data-cat="{{ cat.value }}"
+                   class="cat-label flex items-center gap-3 px-3 py-2.5 rounded-xl border cursor-pointer transition-all">
+              <input type="radio" name="category" value="{{ cat.value }}"
+                     {{ 'checked' if is_sel else '' }}
+                     class="w-4 h-4 cursor-pointer"
+                     onchange="selectCategory(this)" />
+              <span class="text-sm font-medium">{{ cat.value|capitalize }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# ── Imagen de portada ──────────────────────────────────── #}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Imagen de portada</p>
+
+          {# Zona drag & drop / clic para subir #}
+          <div id="drop-zone"
+               style="border:2px dashed #e2e8f0;border-radius:.75rem;cursor:pointer;transition:border-color .2s;"
+               class="py-6 flex flex-col items-center justify-center gap-3 mb-3"
+               onclick="document.getElementById('file-input').click()"
+               ondragover="event.preventDefault();this.style.borderColor='#94a3b8';"
+               ondragleave="this.style.borderColor='#e2e8f0';"
+               ondrop="handleDrop(event)">
+
+            <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif"
+                   class="hidden" onchange="handleFileSelect(this.files[0])" />
+
+            {# idle #}
+            <div id="drop-idle" class="flex flex-col items-center gap-2" style="color:#94a3b8;">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586
+                         a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6
+                         a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span class="text-xs font-medium">Arrastra o haz clic para subir</span>
+              <span class="text-xs" style="color:#cbd5e1;">JPG · PNG · WebP — máx. 5 MB</span>
+            </div>
+
+            {# subiendo #}
+            <div id="drop-uploading" class="hidden flex-col items-center gap-2" style="color:#94a3b8;">
+              <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" style="opacity:.25"/>
+                <path fill="currentColor" style="opacity:.75"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              </svg>
+              <span class="text-xs font-medium">Subiendo imagen…</span>
+            </div>
+
+            {# error #}
+            <div id="drop-error" class="hidden flex-col items-center gap-1" style="color:#ef4444;">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span id="drop-error-msg" class="text-xs font-medium text-center px-2"></span>
+              <span class="text-xs" style="color:#fca5a5;">Haz clic para reintentar</span>
+            </div>
+          </div>
+
+          {# separador #}
+          <div class="flex items-center gap-2 mb-3">
+            <div class="flex-1 h-px bg-slate-100"></div>
+            <span class="text-xs" style="color:#cbd5e1;">o pega una URL</span>
+            <div class="flex-1 h-px bg-slate-100"></div>
+          </div>
+
+          {# URL manual #}
+          <input id="cover_image" name="cover_image" type="url"
+                 value="{{ article.cover_image if article and article.cover_image else '' }}"
+                 placeholder="https://ejemplo.com/imagen.jpg"
+                 oninput="previewImage(this.value)"
+                 class="w-full text-sm text-slate-700 placeholder:text-slate-300 bg-slate-50
+                        border border-slate-200 rounded-xl px-3 py-2.5 outline-none
+                        focus:ring-2 focus:ring-slate-300 transition" />
+
+          {# Preview #}
+          <div id="img-preview-wrap" class="hidden mt-3">
+            <div class="relative rounded-xl overflow-hidden bg-slate-100" style="aspect-ratio:16/9;">
+              <img id="img-preview" src="" alt="Preview" class="w-full h-full object-cover"
+                   onerror="document.getElementById('img-preview-wrap').classList.add('hidden');
+                            document.getElementById('img-placeholder').classList.remove('hidden');" />
+              <button type="button" onclick="clearImage()"
+                      class="absolute top-2 right-2 w-6 h-6 text-white rounded-full flex items-center justify-center text-xs"
+                      style="background:rgba(0,0,0,.5);">✕</button>
+            </div>
+          </div>
+          <div id="img-placeholder"
+               class="mt-3 rounded-xl py-8 flex flex-col items-center justify-center gap-2"
+               style="border:2px dashed #e2e8f0;color:#cbd5e1;">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586
+                       a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6
+                       a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span class="text-xs">Sin imagen</span>
+          </div>
+        </div>
+
+        {# Autor #}
+        {% if article and article.author %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Autor</p>
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-semibold text-sm">
+              {{ (article.author.full_name or article.author.username)[0].upper() }}
+            </div>
+            <div>
+              <p class="text-sm font-medium text-slate-700">{{ article.author.full_name or article.author.username }}</p>
+              <p class="text-xs text-slate-400">{{ article.author.email }}</p>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {# Submit mobile #}
+        <button type="submit"
+                class="w-full lg:hidden flex items-center justify-center gap-2
+                       px-4 py-3 bg-slate-800 hover:bg-slate-700 text-white
+                       font-medium rounded-2xl transition-colors text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          {{ 'Guardar cambios' if article else 'Crear noticia' }}
+        </button>
+
+      </div>{# fin columna derecha #}
+    </div>{# fin grid #}
+  </form>
+</div>
+<div id="loading-modal-new"
+   style="display:none; position:fixed; top:0; left:0;
+   width:100%; height:100%; background:rgba(0,0,0,0.5);
+   align-items:center; justify-content:center; z-index:999;"
+>
+
+  <div style="background:white; padding:30px; border-radius:12px;">
+    <div class="spinner"></div>
+  </div>
+
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ══ TOGGLES ════════════════════════════════════════════════════ */
+  var TOGGLE_CFG = {
+    'toggle-published': { inputId: 'is_published', colorOn: '#10b981' },
+    'toggle-featured':  { inputId: 'is_featured',  colorOn: '#f59e0b' },
+  };
+
+  Object.entries(TOGGLE_CFG).forEach(function([btnId, cfg]) {
+    var btn   = document.getElementById(btnId);
+    var input = document.getElementById(cfg.inputId);
+    var thumb = document.getElementById(btnId.replace('toggle-', 'thumb-'));
+    if (!btn) return;
+    var active = btn.dataset.active === 'true';
+    _applyToggle(btn, thumb, input, active, cfg.colorOn);
+    btn.addEventListener('click', function () {
+      active = !active;
+      _applyToggle(btn, thumb, input, active, cfg.colorOn);
+    });
+  });
+
+  function _applyToggle(btn, thumb, input, active, colorOn) {
+    btn.style.background  = active ? colorOn : '#e2e8f0';
+    thumb.style.transform = active ? 'translateX(1rem)' : 'translateX(0)';
+    input.value           = active ? 'true' : 'false';
+    btn.dataset.active    = String(active);
+  }
+
+
+  /* ══ CATEGORÍAS ═════════════════════════════════════════════════ */
+  var CAT_STYLES = {
+    fondecyt:       { bg:'#f0f9ff', border:'#bae6fd', color:'#0369a1' },
+    laboratorio:    { bg:'#f0fdf4', border:'#bbf7d0', color:'#15803d' },
+    general:        { bg:'#f8fafc', border:'#e2e8f0', color:'#475569' },
+    reconocimiento: { bg:'#fffbeb', border:'#fde68a', color:'#b45309' },
+  };
+
+  function applyCategory(val) {
+    document.querySelectorAll('.cat-label').forEach(function(label) {
+      var cat = label.dataset.cat;
+      var s   = CAT_STYLES[cat] || CAT_STYLES.general;
+      if (cat === val) {
+        label.style.cssText =
+          'background:' + s.bg + ';border-color:' + s.border +
+          ';color:' + s.color + ';border-width:1px;border-style:solid;';
+      } else {
+        label.style.cssText = 'border-color:transparent;border-width:1px;border-style:solid;';
+      }
+    });
+  }
+
+  var checked = document.querySelector('input[name="category"]:checked');
+  if (checked) applyCategory(checked.value);
+  document.querySelectorAll('input[name="category"]').forEach(function(r) {
+    r.addEventListener('change', function() { applyCategory(this.value); });
+  });
+  window.selectCategory = function(r) { applyCategory(r.value); };
+
+
+  /* ══ IMAGEN — preview inicial si hay URL en edición ════════════ */
+  var initialUrl = document.getElementById('cover_image').value;
+  if (initialUrl) _showImage(initialUrl);
+
+  window.previewImage = function(url) { url ? _showImage(url) : _clearImageUI(); };
+  window.clearImage   = function() {
+    document.getElementById('cover_image').value = '';
+    _clearImageUI();
+  };
+
+  function _showImage(url) {
+    var wrap = document.getElementById('img-preview-wrap');
+    var ph   = document.getElementById('img-placeholder');
+    document.getElementById('img-preview').src = url;
+    wrap.classList.remove('hidden');
+    ph.classList.add('hidden');
+  }
+  function _clearImageUI() {
+    document.getElementById('img-preview-wrap').classList.add('hidden');
+    document.getElementById('img-placeholder').classList.remove('hidden');
+  }
+
+
+  /* ══ UPLOAD A CLOUDINARY ════════════════════════════════════════ */
+  async function uploadToCloudinary(file) {
+    var zone      = document.getElementById('drop-zone');
+    var idle      = document.getElementById('drop-idle');
+    var uploading = document.getElementById('drop-uploading');
+    var errEl     = document.getElementById('drop-error');
+    var errMsg    = document.getElementById('drop-error-msg');
+ 
+    // estado: subiendo
+    idle.classList.add('hidden');
+    errEl.classList.add('hidden');
+    uploading.classList.remove('hidden');
+    uploading.style.display = 'flex';
+    zone.style.borderColor  = '#94a3b8';
+ 
+    var fd = new FormData();
+    fd.append('file', file);
+ 
+    try {
+      var res  = await fetch('/dashboard/news/upload-image', { method: 'POST', body: fd });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.detail || data.error || 'Error al subir');
+ 
+      // éxito: rellenar input + mostrar preview
+      document.getElementById('cover_image').value = data.url;
+      _showImage(data.url);
+      _uploadedTempUrl = data.url;   // registrar para posible cleanup
+ 
+      uploading.classList.add('hidden');
+      uploading.style.display = 'none';
+      idle.classList.remove('hidden');
+      zone.style.borderColor = '#86efac';
+      setTimeout(function() { zone.style.borderColor = '#e2e8f0'; }, 2000);
+ 
+    } catch(err) {
+      uploading.classList.add('hidden');
+      uploading.style.display = 'none';
+      errMsg.textContent = err.message;
+      errEl.classList.remove('hidden');
+      errEl.style.display = 'flex';
+      zone.style.borderColor = '#fca5a5';
+    }
+  }
+ 
+  window.handleFileSelect = function(file) { if (file) uploadToCloudinary(file); };
+  window.handleDrop = function(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').style.borderColor = '#e2e8f0';
+    var file = e.dataTransfer.files[0];
+    if (file) uploadToCloudinary(file);
+  };
+ 
+ 
+  /* ══ TRACKING DE IMAGEN SUBIDA (para cleanup si se cancela) ════ */
+  // URL original de la noticia al cargar (null si es nueva)
+  var _originalImageUrl = document.getElementById('cover_image').value || null;
+  // URL recién subida en esta sesión (solo si el usuario subió una nueva)
+  var _uploadedTempUrl  = null;
+  // Flag: el form fue enviado correctamente
+  var _formSubmitted    = false;
+ 
+  // Marcar cuando se envía el form para NO limpiar en ese caso
+  document.getElementById('news-form').addEventListener('submit', function() {
+    _formSubmitted = true;
+  });
+ 
+  // Sobrescribir clearImage para también limpiar el tracking
+  var _originalClearImage = window.clearImage;
+  window.clearImage = function() {
+    // Si la imagen que se va a quitar es la que subimos en esta sesión → borrarla
+    var currentUrl = document.getElementById('cover_image').value;
+    if (_uploadedTempUrl && currentUrl === _uploadedTempUrl) {
+      _deleteFromCloudinary(_uploadedTempUrl);
+      _uploadedTempUrl = null;
+    }
+    _originalClearImage();
+  };
+ 
+  // Función que borra una imagen huérfana de Cloudinary
+  function _deleteFromCloudinary(url) {
+    if (!url || url === _originalImageUrl) return;  // nunca borrar la imagen original
+    // fetch con keepalive para que funcione incluso al cerrar la página
+    fetch('/dashboard/news/delete-image', {
+      method:    'POST',
+      keepalive: true,
+      headers:   { 'Content-Type': 'application/json' },
+      body:      JSON.stringify({ url: url }),
+    }).catch(function() {});  // silencioso
+  }
+ 
+  // Cleanup al salir de la página sin guardar
+  window.addEventListener('beforeunload', function() {
+    if (!_formSubmitted && _uploadedTempUrl && _uploadedTempUrl !== _originalImageUrl) {
+      _deleteFromCloudinary(_uploadedTempUrl);
+    }
+  });
+ 
+  // handleCancel: intercepta los links de cancelar/breadcrumb
+  window.handleCancel = function(event, href) {
+    if (!_formSubmitted && _uploadedTempUrl && _uploadedTempUrl !== _originalImageUrl) {
+      event.preventDefault();
+      _deleteFromCloudinary(_uploadedTempUrl);
+      // Pequeño delay para que el fetch salga antes de navegar
+      setTimeout(function() { window.location.href = href; }, 150);
+    }
+    // Si no hay imagen temporal, navega normalmente
+  };
+ 
+
+
+  /* ══ SLUG PREVIEW ═══════════════════════════════════════════════ */
+  window.updateSlugPreview = function(title) {
+    var slug = title.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s-]/g, '').trim()
+      .replace(/\s+/g, '-').slice(0, 60);
+    document.getElementById('slug-preview').textContent = slug || 'tu-titulo-aqui';
+  };
+
+
+  /* ══ CONTADOR CARACTERES ════════════════════════════════════════ */
+  window.updateCharCount = function(el, counterId, max) {
+    var n = el.value.length;
+    var c = document.getElementById(counterId);
+    c.textContent = n + '/' + max;
+    c.style.color = n > max * 0.9 ? '#f59e0b' : '#94a3b8';
+  };
+
+
+  /* ══ TOOLBAR HTML ═══════════════════════════════════════════════ */
+  var TAG_MAP = {
+    strong: ['<strong>', '</strong>'],
+    em:     ['<em>',     '</em>'],
+    h2:     ['<h2>',     '</h2>'],
+    h3:     ['<h3>',     '</h3>'],
+    ul:     ['<ul>\n  <li>', '</li>\n</ul>'],
+    a:      ['<a href="">', '</a>'],
+    p:      ['<p>',      '</p>'],
+    img:    ['<img src="" alt="" class="w-full rounded-lg my-4" />', ''],
+  };
+
+  document.querySelectorAll('.fmt-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var pair = TAG_MAP[btn.dataset.tag];
+      if (pair) _insertTag('body', pair[0], pair[1]);
+    });
+  });
+
+  function _insertTag(id, open, close) {
+    close = close || '';
+    var ta = document.getElementById(id);
+    var s  = ta.selectionStart, e = ta.selectionEnd;
+    var sel = ta.value.substring(s, e);
+    var ins = open + sel + close;
+    ta.value = ta.value.substring(0, s) + ins + ta.value.substring(e);
+    var cur  = sel ? s + ins.length : s + open.length;
+    ta.setSelectionRange(cur, cur);
+    ta.focus();
+    _syncPreview();
+  }
+
+
+  /* ══ PREVIEW EN VIVO ════════════════════════════════════════════ */
+  var bodyTA   = document.getElementById('body');
+  var prevPane = document.getElementById('body-preview');
+  var prevWrap = document.getElementById('preview-wrap');
+
+  function _syncPreview() {
+    if (prevPane && prevWrap && !prevWrap.classList.contains('hidden'))
+      prevPane.innerHTML = bodyTA.value;
+  }
+
+  bodyTA && bodyTA.addEventListener('input', _syncPreview);
+
+  window.togglePreview = function() {
+    var hidden = prevWrap.classList.toggle('hidden');
+    document.getElementById('preview-btn-label').textContent =
+      hidden ? 'Vista previa' : 'Ocultar previa';
+    if (!hidden) _syncPreview();
+  };
+
+});
+
+const loadingModalNew = document.getElementById("loading-modal-new");
+
+const newForm = document.getElementById("news-form");
+
+if (newForm) {
+  newForm.addEventListener("submit", () => {
+    loadingModalNew.style.display = "flex";
+  });
+} else {
+  loadingModalNew.style.display = "none";
+}
+
+
+window.addEventListener("pageshow", function(e) {
+  loadingModalNew.style.display = "none";
+});
+</script>
+
+{% endblock %}

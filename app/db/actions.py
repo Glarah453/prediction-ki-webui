@@ -180,7 +180,7 @@ def ingest_dataset(df, user_id, task_id: str):
                 
                 # 2. Generar archivos físicamente y obtener RUTAS
                 path_pdb = convert_smile_to_pdb(smile, voc_id_new)
-                print(path_pdb)
+                # print(path_pdb)
                 if path_pdb:
                     path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
                     path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new) # Corregido error de conversión

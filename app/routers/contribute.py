@@ -59,7 +59,7 @@ def dataset_page(request: Request):
         # proteins = obp_alls()
 
         return templates.TemplateResponse(
-            "dataset.html",
+            "contribute.html",
             {
                 "request": request,
                 # "vocs": vocs,
@@ -70,7 +70,7 @@ def dataset_page(request: Request):
 
     except Exception as e:
         return templates.TemplateResponse(
-            "dataset.html",
+            "contribute.html",
             {
                 "request": request,
                 "error": str(e),
@@ -133,7 +133,7 @@ def upload_dataset(
         )
 
         return templates.TemplateResponse(
-            "dataset.html",
+            "contribute.html",
             {
                 "request": request,
                 "loading_excel": True,  # <--- FUERZA ESTO AQUÍ
@@ -148,7 +148,7 @@ def upload_dataset(
 
     except Exception as e:
         return templates.TemplateResponse(
-            "dataset.html",
+            "contribute.html",
             {
                 "request": request,
                 "error": str(e),
@@ -217,7 +217,7 @@ def insert_interaction(
         )
 
         return templates.TemplateResponse(
-            "dataset.html",
+            "contribute.html",
             {
                 "request": request,
                 "loading": True,  # <--- FUERZA ESTO AQUÍ
@@ -232,7 +232,7 @@ def insert_interaction(
 
     except Exception as e:
         return templates.TemplateResponse(
-            "dataset.html",
+            "contribute.html",
             {
                 "request": request,
                 "error": str(e),
