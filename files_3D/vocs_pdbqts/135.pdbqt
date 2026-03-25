@@ -1,22 +1,29 @@
-REMARK SMILES CCC=CCCO
-REMARK SMILES IDX 5 1 4 2 3 3 2 4 1 5 6 6 7 7
-REMARK H PARENT 7 8
+REMARK  Name = /content/LigandosPDB/135.pdb
+REMARK  5 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C1_1  and  C2_2
+REMARK    2  A    between atoms: C2_2  and  C3_3
+REMARK    3  A    between atoms: C4_4  and  C5_5
+REMARK    4  A    between atoms: C5_5  and  C6_6
+REMARK    5  A    between atoms: C6_6  and  O1_7
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
 ROOT
-ATOM      1  C5  UNL     1      -1.365  -1.213  -0.175  1.00  0.00     0.055 C 
+ATOM      1  C3  UNL     1      -0.486  -0.330  -0.543  0.00  0.00    -0.031 C 
+ATOM      2  C4  UNL     1       0.077   0.146   0.578  0.00  0.00    -0.029 C 
 ENDROOT
-BRANCH   1   2
-ATOM      2  C4  UNL     1      -0.138  -0.531   0.369  1.00  0.00    -0.029 C 
-ATOM      3  C3  UNL     1       0.525   0.397  -0.337  1.00  0.00    -0.031 C 
-BRANCH   3   4
-ATOM      4  C2  UNL     1       1.750   1.077   0.211  1.00  0.00     0.023 C 
-ATOM      5  C1  UNL     1       2.939   0.122   0.262  1.00  0.00     0.008 C 
-ENDBRANCH   3   4
-ENDBRANCH   1   2
-BRANCH   1   6
-ATOM      6  C6  UNL     1      -2.602  -0.319  -0.078  1.00  0.00     0.160 C 
+BRANCH   1   4
+ATOM      3  C1  UNL     1      -2.949   0.027  -0.280  0.00  0.00    +0.008 C 
+ATOM      4  C2  UNL     1      -1.716   0.301  -1.136  0.00  0.00    +0.023 C 
+ENDBRANCH   1   4
+BRANCH   2   5
+ATOM      5  C5  UNL     1       1.309  -0.484   1.170  0.00  0.00    +0.054 C 
+BRANCH   5   6
+ATOM      6  C6  UNL     1       2.550  -0.219   0.317  0.00  0.00    +0.160 C 
 BRANCH   6   7
-ATOM      7  O1  UNL     1      -2.494   0.761  -0.963  1.00  0.00    -0.396 OA
-ATOM      8  H12 UNL     1      -3.317   1.301  -0.841  1.00  0.00     0.210 HD
+ATOM      7  O1  UNL     1       2.798   1.158   0.244  0.00  0.00    -0.395 OA
+ATOM      8  H12 UNL     1       3.606   1.262  -0.321  0.00  0.00    +0.209 HD
 ENDBRANCH   6   7
-ENDBRANCH   1   6
+ENDBRANCH   5   6
+ENDBRANCH   2   5
 TORSDOF 4

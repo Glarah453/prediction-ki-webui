@@ -173,7 +173,7 @@
               <div class="flex justify-end">
                 <div>
                   <p class="text-sm font-medium text-gray-700">Date:</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.date_edit else '—' }}</p>
                 </div>
               </div>
             </div>
@@ -274,7 +274,7 @@
                   </span>
               </td>
               <!-- <td class="px-3 py-3">{{ row.email }}</td> -->
-              <td class="px-3 py-3">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") }}</td>
+              <td class="px-3 py-3">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.date_edit else '—' }}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -432,13 +432,13 @@
                 <hr>
                 <div>
                   <p class="text-sm font-medium text-gray-700">Create At:</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_at.strftime("%A, %d %B %Y,") }}</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_at.strftime("%I:%M:%S %p") }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_at.strftime("%A, %d %B %Y,") if row.created_at else '—' }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_at.strftime("%I:%M:%S %p") if row.created_at else '—' }}</p>
                 </div>
                  <div>
                   <p class="text-sm font-medium text-gray-700">Update At:</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.updated_at.strftime("%A, %d %B %Y,") }}</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.updated_at.strftime("%I:%M:%S %p") }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.updated_at.strftime("%A, %d %B %Y,") if row.updated_at else '—' }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.updated_at.strftime("%I:%M:%S %p") if row.updated_at else '—' }}</p>
                 </div>
               </div>
                 
@@ -584,8 +584,8 @@
                   {% endif %}
                   </span>
               </td>
-              <td class="px-3 py-3">{{ row.created_at.strftime("%A, %d %B %Y, %I:%M:%S %p") }}</td>
-              <td class="px-3 py-3">{{ row.updated_at.strftime("%A, %d %B %Y, %I:%M:%S %p") }}</td>
+              <td class="px-3 py-3">{{ row.created_at.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.created_at else '—' }}</td>
+              <td class="px-3 py-3">{{ row.updated_at.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.updated_at else '—' }}</td>
               <td class="whitespace-nowrap py-3 pl-6 pr-3">
                 <div class="flex justify-end gap-3">
                   <a
@@ -747,14 +747,13 @@
                 <div>
                   <p class="text-sm font-medium text-gray-700">Create It</p>
                   <!-- <p>{{ row.created_it.strftime("%A, %d %B %Y, %I:%M:%S %p") }}</p> -->
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%A, %d %B %Y,") }}</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%I:%M:%S %p") }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%A, %d %B %Y,") if row.created_it else '—' }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%I:%M:%S %p") if row.created_it else '—' }}</p>
                 </div>
                 <div>
                   <p class="text-sm font-medium text-gray-700">Last Edit</p>
-                  <!-- <p>{{ row.last_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.last_edit }}</p> -->
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%A, %d %B %Y,") if row.last_edit else '.'}}</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%I:%M:%S %p") if row.last_edit else '.' }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%A, %d %B %Y,") if row.last_edit else '-' }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%I:%M:%S %p") if row.last_edit else '-' }}</p>
                 </div>
               </div>
               {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
@@ -881,8 +880,8 @@
                   {% endif %}
                 </span>
               </td>
-              <td class="px-3 py-3">{{ row.created_it.strftime("%A, %d %B %Y, %I:%M:%S %p") }}</td>
-              <td class="px-3 py-3">{{ row.last_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.last_edit else '.' }}</td>
+              <td class="px-3 py-3">{{ row.created_it.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.created_it else '—'  }}</td>
+              <td class="px-3 py-3">{{ row.last_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.last_edit else '-' }}</td>
               <td class="whitespace-nowrap py-3 pl-6 pr-3">
                 <div class="flex justify-end gap-3">
                   {% if row.email != "soporte.ki.prediction@gmail.com" %}

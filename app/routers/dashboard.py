@@ -47,6 +47,13 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
         change_pairs = get_changes_with_training_pairs()
         alls_users   = get_all_users()
         news_items   = admin_news_list()
+
+        # Convertir NaT a None real de Python
+        alls_users['last_edit'] = alls_users['last_edit'].astype(object).where(
+            alls_users['last_edit'].notna(), other=None
+        )
+        print(change_pairs)
+        print(alls_users)
         print(news_items)
  
         return templates.TemplateResponse("dashboard.html", {

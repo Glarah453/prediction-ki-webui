@@ -1,28 +1,38 @@
-REMARK SMILES CCCCCCCCC=O
-REMARK SMILES IDX 5 1 4 2 3 3 2 4 1 5 6 6 7 7 8 8 9 9 10 10
-REMARK H PARENT
+REMARK  Name = /content/LigandosPDB/9.pdb
+REMARK  8 active torsions:
+REMARK  status: ('A' for Active; 'I' for Inactive)
+REMARK    1  A    between atoms: C1_1  and  C2_2
+REMARK    2  A    between atoms: C2_2  and  C3_3
+REMARK    3  A    between atoms: C3_3  and  C4_4
+REMARK    4  A    between atoms: C4_4  and  C5_5
+REMARK    5  A    between atoms: C5_5  and  C6_6
+REMARK    6  A    between atoms: C6_6  and  C7_7
+REMARK    7  A    between atoms: C7_7  and  C8_8
+REMARK    8  A    between atoms: C8_8  and  C9_9
+REMARK                            x       y       z     vdW  Elec       q    Type
+REMARK                         _______ _______ _______ _____ _____    ______ ____
 ROOT
-ATOM      1  C5  UNL     1       0.083   0.104  -1.010  1.00  0.00     0.000 C 
+ATOM      1  C5  UNL     1       0.100  -0.689   0.101  0.00  0.00    +0.000 C 
 ENDROOT
 BRANCH   1   2
-ATOM      2  C4  UNL     1       1.092   1.237  -0.751  1.00  0.00    -0.000 C 
+ATOM      2  C4  UNL     1      -1.177  -0.010  -0.408  0.00  0.00    -0.000 C 
 BRANCH   2   3
-ATOM      3  C3  UNL     1       1.832   1.158   0.600  1.00  0.00    -0.000 C 
-BRANCH   3   4
-ATOM      4  C2  UNL     1       2.605  -0.151   0.841  1.00  0.00    -0.003 C 
-ATOM      5  C1  UNL     1       3.707  -0.389  -0.190  1.00  0.00     0.004 C 
-ENDBRANCH   3   4
+ATOM      3  C3  UNL     1      -2.395  -0.929  -0.235  0.00  0.00    -0.000 C 
+BRANCH   3   5
+ATOM      4  C1  UNL     1      -4.207   0.858  -0.051  0.00  0.00    +0.004 C 
+ATOM      5  C2  UNL     1      -3.674  -0.335  -0.844  0.00  0.00    -0.003 C 
+ENDBRANCH   3   5
 ENDBRANCH   2   3
 ENDBRANCH   1   2
 BRANCH   1   6
-ATOM      6  C6  UNL     1      -1.050   0.065   0.026  1.00  0.00     0.000 C 
+ATOM      6  C6  UNL     1       1.316   0.231  -0.061  0.00  0.00    +0.000 C 
 BRANCH   6   7
-ATOM      7  C7  UNL     1      -2.116  -0.970  -0.365  1.00  0.00     0.008 C 
+ATOM      7  C7  UNL     1       2.593  -0.450   0.447  0.00  0.00    +0.007 C 
 BRANCH   7   8
-ATOM      8  C8  UNL     1      -3.239  -1.067   0.676  1.00  0.00     0.072 C 
+ATOM      8  C8  UNL     1       3.808   0.471   0.286  0.00  0.00    +0.071 C 
 BRANCH   8   9
-ATOM      9  C9  UNL     1      -4.129   0.143   0.671  1.00  0.00     0.224 C 
-ATOM     10  O1  UNL     1      -5.051   0.223   1.467  1.00  0.00    -0.303 OA
+ATOM      9  C9  UNL     1       5.059  -0.204   0.760  0.00  0.00    +0.223 C 
+ATOM     10  O1  UNL     1       5.200  -0.491   1.938  0.00  0.00    -0.301 OA
 ENDBRANCH   8   9
 ENDBRANCH   7   8
 ENDBRANCH   6   7

@@ -1,9 +1,9 @@
-import torch
+# import torch
 import py3Dmol
 import requests
 from pathlib import Path
 from IPython.display import display
-import esm
+# import esm
 import warnings
 warnings.filterwarnings('ignore')
 
@@ -28,29 +28,29 @@ class ProteinPipeline:
             print("   Límite: ~500 aminoácidos por secuencia")
             self.model = None
             self.device = None
-        else:
-            self.device = torch.device('cuda' if use_gpu and torch.cuda.is_available() else 'cpu')
-            self.model = None
-            print(f"🖥️  Modo: Local")
-            print(f"    Dispositivo: {self.device}")
-            if torch.cuda.is_available():
-                print(f"    GPU: {torch.cuda.get_device_name(0)}")
-                print(f"    VRAM: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
+        # else:
+        #     self.device = torch.device('cuda' if use_gpu and torch.cuda.is_available() else 'cpu')
+        #     self.model = None
+        #     print(f"🖥️  Modo: Local")
+        #     print(f"    Dispositivo: {self.device}")
+        #     if torch.cuda.is_available():
+        #         print(f"    GPU: {torch.cuda.get_device_name(0)}")
+        #         print(f"    VRAM: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
 
-    def _load_model(self):
-        """Carga el modelo ESMFold local"""
-        if not self.use_api and self.model is None:
-            if not ESM_AVAILABLE:
-                raise RuntimeError(
-                    "ESMFold local no disponible. "
-                    "Usa pipeline = ProteinPipeline(use_api=True) "
-                    "o instala las dependencias completas."
-                )
-            print("⏳ Cargando modelo ESMFold local...")
-            import esm
-            self.model = esm.pretrained.esmfold_v1()
-            self.model = self.model.eval().to(self.device)
-            print("✅ Modelo cargado")
+    # def _load_model(self):
+    #     """Carga el modelo ESMFold local"""
+    #     if not self.use_api and self.model is None:
+    #         if not ESM_AVAILABLE:
+    #             raise RuntimeError(
+    #                 "ESMFold local no disponible. "
+    #                 "Usa pipeline = ProteinPipeline(use_api=True) "
+    #                 "o instala las dependencias completas."
+    #             )
+    #         print("⏳ Cargando modelo ESMFold local...")
+    #         import esm
+    #         self.model = esm.pretrained.esmfold_v1()
+    #         self.model = self.model.eval().to(self.device)
+    #         print("✅ Modelo cargado")
 
     def _predict_api(self, sequence, timeout=300, retries=5):
         """
@@ -83,11 +83,11 @@ class ProteinPipeline:
         raise Exception("❌ No se pudo predecir después de varios reintentos.")
 
 
-    def _predict_local(self, sequence):
-        """Predice usando modelo local"""
-        self._load_model()
-        with torch.no_grad():
-            return self.model.infer_pdb(sequence)
+    # def _predict_local(self, sequence):
+    #     """Predice usando modelo local"""
+    #     self._load_model()
+    #     with torch.no_grad():
+    #         return self.model.infer_pdb(sequence)
 
     def predict(self, sequence, output_file="predicted.pdb", show_info=True):
         """
@@ -120,8 +120,8 @@ class ProteinPipeline:
         # Predecir según el método
         if self.use_api:
             pdb_string = self._predict_api(seq)
-        else:
-            pdb_string = self._predict_local(seq)
+        # else:
+        #     pdb_string = self._predict_local(seq)
 
         # Guardar
         output_path = Path(output_file)

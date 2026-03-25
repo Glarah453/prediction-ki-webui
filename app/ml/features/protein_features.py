@@ -1,4 +1,6 @@
 
+from mgltools_lite import prepare_ligand, prepare_receptor
+from mgltools_lite.prepare_receptor import prepare_receptor
 from propy import PyPro
 import pandas as pd
 from Bio.PDB import PDBParser, PDBIO
@@ -119,51 +121,56 @@ def convert_protein_to_pdbqt(input_pdb_path, output_folder=PDBQT_FOLDER_PROTEINS
         return None
 
     filename = input_path.name
-    parser = PDBParser(QUIET=True)
+    # parser = PDBParser(QUIET=True)
     
     try:
-        structure = parser.get_structure("prot", str(input_path))
-        for model in structure:
-            for chain in model:
-                for residue in list(chain):
-                    if residue.get_resname().strip() == "HOH":
-                        chain.detach_child(residue.id)
-
-        # Ruta temporal completa
-        clean_pdb_path = output_folder / filename.replace(".pdb", "_clean.pdb")
-        
-        # Guardar PDB limpio
-        io = PDBIO()
-        io.set_structure(structure)
-        io.save(str(clean_pdb_path))
-        
-        # FIX PARA WINDOWS: Forzar limpieza de IO antes de seguir
-        del io
-
-        # Conversión con OpenBabel
-        obConversion = openbabel.OBConversion()
-        obConversion.SetInAndOutFormats("pdb", "pdbqt")
-        mol = openbabel.OBMol()
-        
-        success = obConversion.ReadFile(mol, str(clean_pdb_path))
-        if not success:
-            raise Exception("OpenBabel no pudo leer el PDB temporal.")
+        # structure = parser.get_structure("prot", str(input_path))
+        # for model in structure:
+        #     for chain in model:
+        #         for residue in list(chain):
+        #             if residue.get_resname().strip() == "HOH":
+        #                 chain.detach_child(residue.id)
+        #
+        # # Ruta temporal completa
+        # clean_pdb_path = output_folder / filename.replace(".pdb", "_clean.pdb")
+        #
+        # # Guardar PDB limpio
+        # io = PDBIO()
+        # io.set_structure(structure)
+        # io.save(str(clean_pdb_path))
+        #
+        # # FIX PARA WINDOWS: Forzar limpieza de IO antes de seguir
+        # del io
+        #
+        # # Conversión con OpenBabel
+        # obConversion = openbabel.OBConversion()
+        # obConversion.SetInAndOutFormats("pdb", "pdbqt")
+        # mol = openbabel.OBMol()
+        #
+        # success = obConversion.ReadFile(mol, str(clean_pdb_path))
+        # if not success:
+        #     raise Exception("OpenBabel no pudo leer el PDB temporal.")
 
         full_pdbqt_path = output_folder / filename.replace(".pdb", ".pdbqt")
-        obConversion.WriteFile(mol, str(full_pdbqt_path))
+        # obConversion.WriteFile(mol, str(full_pdbqt_path))
 
-        # Intento de eliminación del temporal
-        if clean_pdb_path.exists():
-            # Pequeña pausa para asegurar que OpenBabel soltó el archivo
-            mol.Clear()
-            del mol
-            del obConversion
-            time.sleep(0.2) 
-            try:
-                os.remove(clean_pdb_path)
-                print(f"✅ Temporal {clean_pdb_path.name} eliminado.")
-            except Exception as e:
-                print(f"⚠️ No se pudo borrar el temporal (está en uso): {e}")
+        # # Intento de eliminación del temporal
+        # if clean_pdb_path.exists():
+        #     # Pequeña pausa para asegurar que OpenBabel soltó el archivo
+        #     mol.Clear()
+        #     del mol
+        #     del obConversion
+        #     time.sleep(0.2) 
+        #     try:
+        #         os.remove(clean_pdb_path)
+        #         print(f"✅ Temporal {clean_pdb_path.name} eliminado.")
+        #     except Exception as e:
+        #         print(f"⚠️ No se pudo borrar el temporal (está en uso): {e}")
+
+        prepare_receptor(in_file, out_file)  
+
+        with open(full_pdbqt_path, "w") as f:
+            f.write(pdbqt_string)
 
         # Retornar ruta relativa para la DB
         return str(full_pdbqt_path.relative_to(BASE_DIR))
@@ -171,6 +178,76 @@ def convert_protein_to_pdbqt(input_pdb_path, output_folder=PDBQT_FOLDER_PROTEINS
     except Exception as e:
         print(f"❌ Error en conversión de proteína {filename}: {e}")
         return None
+
+
+
+
+
+#
+# def convert_protein_to_pdbqt(input_pdb_path, output_folder=PDBQT_FOLDER_PROTEINS):
+#     # Reconstrucción de la ruta de entrada
+#     input_path = BASE_DIR / input_pdb_path
+#
+#     output_folder = Path(output_folder)
+#     output_folder.mkdir(parents=True, exist_ok=True)
+#
+#     if not input_path.exists():
+#         print(f"❌ Error: No existe el PDB de entrada en {input_path}")
+#         return None
+#
+#     filename = input_path.name
+#     parser = PDBParser(QUIET=True)
+#
+#     try:
+#         structure = parser.get_structure("prot", str(input_path))
+#         for model in structure:
+#             for chain in model:
+#                 for residue in list(chain):
+#                     if residue.get_resname().strip() == "HOH":
+#                         chain.detach_child(residue.id)
+#
+#         # Ruta temporal completa
+#         clean_pdb_path = output_folder / filename.replace(".pdb", "_clean.pdb")
+#
+#         # Guardar PDB limpio
+#         io = PDBIO()
+#         io.set_structure(structure)
+#         io.save(str(clean_pdb_path))
+#
+#         # FIX PARA WINDOWS: Forzar limpieza de IO antes de seguir
+#         del io
+#
+#         # Conversión con OpenBabel
+#         obConversion = openbabel.OBConversion()
+#         obConversion.SetInAndOutFormats("pdb", "pdbqt")
+#         mol = openbabel.OBMol()
+#
+#         success = obConversion.ReadFile(mol, str(clean_pdb_path))
+#         if not success:
+#             raise Exception("OpenBabel no pudo leer el PDB temporal.")
+#
+#         full_pdbqt_path = output_folder / filename.replace(".pdb", ".pdbqt")
+#         obConversion.WriteFile(mol, str(full_pdbqt_path))
+#
+#         # Intento de eliminación del temporal
+#         if clean_pdb_path.exists():
+#             # Pequeña pausa para asegurar que OpenBabel soltó el archivo
+#             mol.Clear()
+#             del mol
+#             del obConversion
+#             time.sleep(0.2) 
+#             try:
+#                 os.remove(clean_pdb_path)
+#                 print(f"✅ Temporal {clean_pdb_path.name} eliminado.")
+#             except Exception as e:
+#                 print(f"⚠️ No se pudo borrar el temporal (está en uso): {e}")
+#
+#         # Retornar ruta relativa para la DB
+#         return str(full_pdbqt_path.relative_to(BASE_DIR))
+#
+#     except Exception as e:
+#         print(f"❌ Error en conversión de proteína {filename}: {e}")
+#         return None
 
 def delete_pdb_clean():
     # Usamos la ruta del proyecto: C:\Users\admin\Documents\14_PROYECTO_PREDICCION_KI_WEBUI\files_3D\proteins_pdbqts

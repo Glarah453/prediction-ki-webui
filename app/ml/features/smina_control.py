@@ -1,5 +1,102 @@
+import subprocess
 import os
+from pathlib import Path
 from multiprocessing import Pool
+
+BASE_DIR = Path.cwd()
+
+
+
+PDB_FOLDER_VOCS = BASE_DIR / "files_3D" / "vocs_pdbs"
+PDBQT_FOLDER_VOCS = BASE_DIR / "files_3D" / "vocs_pdbqts"
+PDBQT_FOLDER_PROTEINS = BASE_DIR / "files_3D" / "proteins_pdbqts"
+DOCKING_FOLDER_RESULTS = BASE_DIR / "files_3D" / "docking_results"
+DOCKING_FOLDER_LOGS = BASE_DIR / "files_3D" / "docking_logs"
+
+
+
+
+
+def run_smina_docking(
+    path_pdbqt_obp,
+    path_pdbqt_voc,
+    path_pdb_voc,
+    protein_id,
+    voc_id,
+    output_folder=DOCKING_FOLDER_RESULTS,
+    log_folder=DOCKING_FOLDER_LOGS
+):
+    # Rutas absolutas
+    protein_path = BASE_DIR / path_pdbqt_obp
+    ligand_path = BASE_DIR / path_pdbqt_voc
+    autobox_path = BASE_DIR / path_pdb_voc
+
+    output_folder = Path(output_folder)
+    log_folder = Path(log_folder)
+
+    output_folder.mkdir(parents=True, exist_ok=True)
+    log_folder.mkdir(parents=True, exist_ok=True)
+
+    # 🔥 Naming correcto
+    output_file = output_folder / f"{protein_id}_{voc_id}.sdf"
+    log_file = log_folder / f"{protein_id}_{voc_id}.txt"
+
+    # Ejecutable
+    smina_exe = BASE_DIR / "app" / "ml" / "features" / "Smina" / "smina.static"
+
+    # Validaciones
+    if not protein_path.exists():
+        print(f"❌ ERROR: No existe proteína (pdbqt) en: {protein_path}")
+        return None
+
+    if not ligand_path.exists():
+        print(f"❌ ERROR: No existe ligando (pdbqt) en: {ligand_path}")
+        return None
+
+    if not autobox_path.exists():
+        print(f"❌ ERROR: No existe autobox (pdb) en: {autobox_path}")
+        return None
+
+    # Comando smina
+    cmd = [
+        str(smina_exe),
+        "-r", str(protein_path),
+        "-l", str(ligand_path),
+        "--autobox_ligand", str(autobox_path),
+        "--seed", "42",
+        "--exhaustiveness", "100",
+        "--num_modes", "50",
+        "-o", str(output_file),
+        "--log", str(log_file),
+    ]
+
+    try:
+        with open(os.devnull, 'w') as devnull:
+            subprocess.run(
+                cmd,
+                check=True,
+                stdout=devnull,
+                stderr=devnull,
+                shell=True
+            )
+
+        print(f"✅ ÉXITO: Docking creado en {output_file}")
+
+        # 🔥 Ruta relativa (igual que OpenBabel)
+        path_sdf = str(output_file.relative_to(BASE_DIR))
+        path_log = str(log_file.relative_to(BASE_DIR))
+
+        return path_sdf, path_log
+
+    except Exception as e:
+        print(f"❌ FALLO SUBPROCESS (smina): {e}")
+        return None
+
+
+
+
+
+
 
 pdb_autobox_folder = "/files_3D/vocs_pdbs"
 output_dir = "/files_3D/docking_results"
@@ -82,3 +179,6 @@ if __name__ == "__main__":
 
     with Pool() as pool:
         pool.map(docking_task, params_list)
+
+
+    obabel_exe = BASE_DIR / "app" / "ml" / "features" / "Smina" / "smina.static"

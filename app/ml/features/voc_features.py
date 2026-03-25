@@ -1,4 +1,6 @@
 
+from mgltools_lite import prepare_ligand, prepare_receptor
+from mgltools_lite.prepare_ligand import prepare_ligand
 from padelpy import from_smiles
 import pandas as pd
 from pathlib import Path
@@ -194,6 +196,38 @@ def clean_and_minimize_pdb(pdb_path):
 
 
 
+# def convert_pdb_to_pdbqt(input_pdb_path, voc_id, output_folder=PDBQT_FOLDER_VOCS):
+#     # --- RECONSTRUCCIÓN DE RUTA INPUT ---
+#     input_path = BASE_DIR / input_pdb_path
+#
+#     output_folder = Path(output_folder)
+#     output_folder.mkdir(parents=True, exist_ok=True)
+#     full_pdbqt_path = output_folder / f"{voc_id}.pdbqt"
+#
+#     if not input_path.exists():
+#         print(f"❌ ERROR: El archivo PDB de entrada no existe: {input_path}")
+#         return None
+#
+#     try:
+#         # Pasamos la ruta COMPLETA a la función de limpieza
+#         mol = clean_and_minimize_pdb(input_path)
+#         if mol is None:
+#             return None
+#
+#         prep = MoleculePreparation()
+#         prep.prepare(mol)
+#         pdbqt_string = prep.write_pdbqt_string()
+#
+#         with open(full_pdbqt_path, "w") as f:
+#             f.write(pdbqt_string)
+#
+#         print(f"✅ PDBQT creado en: {full_pdbqt_path}")
+#         return str(full_pdbqt_path.relative_to(BASE_DIR))
+#     except Exception as e:
+#         print(f"❌ Error PDBQT id {voc_id}: {e}")
+#         return None
+#
+
 def convert_pdb_to_pdbqt(input_pdb_path, voc_id, output_folder=PDBQT_FOLDER_VOCS):
     # --- RECONSTRUCCIÓN DE RUTA INPUT ---
     input_path = BASE_DIR / input_pdb_path
@@ -207,14 +241,17 @@ def convert_pdb_to_pdbqt(input_pdb_path, voc_id, output_folder=PDBQT_FOLDER_VOCS
         return None
 
     try:
-        # Pasamos la ruta COMPLETA a la función de limpieza
-        mol = clean_and_minimize_pdb(input_path)
-        if mol is None:
-            return None
+        # # Pasamos la ruta COMPLETA a la función de limpieza
+        # mol = clean_and_minimize_pdb(input_path)
+        # if mol is None:
+        #     return None
+        #
+        # prep = MoleculePreparation()
+        # prep.prepare(mol)
+        # pdbqt_string = prep.write_pdbqt_string()
 
-        prep = MoleculePreparation()
-        prep.prepare(mol)
-        pdbqt_string = prep.write_pdbqt_string()
+        prepare_ligand(input_path, full_pdbqt_path)
+
 
         with open(full_pdbqt_path, "w") as f:
             f.write(pdbqt_string)

@@ -402,15 +402,15 @@ def main():
 
     db = SessionLocal()
     try:
-        # create_tables()
-        # insert_user_zero(db)
-        # load_vocs(db)
-        # load_proteins(db)
-        # load_vocs_features_mordred(db)
-        # load_training_pairs(db)
-        # load_smina_training_pairs(db)
-        create_smina_pairs()
-        load_smina_descriptors_pairs(db)
+        create_tables()
+        insert_user_zero(db)
+        load_vocs(db)
+        load_proteins(db)
+        load_vocs_features_mordred(db)
+        load_training_pairs(db)
+        load_smina_training_pairs(db)
+        # create_smina_pairs()
+        # load_smina_descriptors_pairs(db)
     finally:
         db.close()
 
