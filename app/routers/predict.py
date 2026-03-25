@@ -12,6 +12,7 @@ import json
 from datetime import datetime, timedelta
 import io
 import traceback
+import urllib.parse
 
 # from app.db.database import get_db
 # from app.db.database import SessionLocal
@@ -48,6 +49,88 @@ router = APIRouter()
 
 
 
+
+def get_all_persisted_data(request: Request):
+    """
+    Recupera los 4 rankings desde el caché y la predicción simple desde la cookie.
+    """
+    # Mapeo de: { Nombre_en_Template : Nombre_de_la_Cookie }
+    mapping = {
+        "ranking_obp": "last_ranking_obp_id",
+        "ranking_voc": "last_ranking_voc_id",
+        "ranking_new_obp": "last_ranking_new_obp_id",
+        "ranking_new_voc": "last_ranking_new_voc_id"
+    }
+    
+    persisted = {}
+
+    # 1. Recuperar los 4 Rankings desde RANKING_CACHE
+    for template_key, cookie_name in mapping.items():
+        r_id = request.cookies.get(cookie_name)
+        item = get_ranking(r_id) if r_id else None # Tu función de caché
+        
+        if item:
+            meta = item.get("meta", {})
+            # Guardamos el Dataset
+            persisted[template_key] = item["df"].to_dict(orient="records")
+            persisted[f"{template_key}_id"] = r_id
+            
+            # Extraer Metadatos específicos según la pestaña
+            if template_key == "ranking_obp":
+                persisted["ranking_protein_id"] = meta.get("ranking_protein_id")
+                persisted["ranking_protein_name"] = meta.get("ranking_protein_name")
+            
+            elif template_key == "ranking_voc":
+                # Aquí asumo los nombres de tus metas para el ranking de VOCs
+                persisted["rank_voc_id"] = meta.get("rank_voc_id")
+                persisted["rank_voc_name"] = meta.get("rank_voc_name")
+
+            elif template_key == "ranking_new_obp":
+                # Aquí asumo los nombres de tus metas para el ranking de VOCs
+                # persisted["rank_voc_id"] = meta.get("rank_voc_id")
+                persisted["new_protein_name"] = meta.get("new_protein_name")
+
+            elif template_key == "ranking_new_voc":
+                # Aquí asumo los nombres de tus metas para el ranking de VOCs
+                # persisted["rank_voc_id"] = meta.get("rank_voc_id")
+                persisted["new_voc_name"] = meta.get("new_voc_name")
+                
+            # Puedes seguir con los otros tipos (ranking_new_obp, etc.)
+        else:
+            persisted[template_key] = None
+            persisted[f"{template_key}_id"] = None
+
+            # Inicializamos en None para evitar errores en Jinja2
+            if template_key == "ranking_obp":
+                persisted["ranking_protein_id"] = None
+                persisted["ranking_protein_name"] = None
+            # Inicializamos en None para evitar errores en Jinja2
+            elif template_key == "ranking_voc":
+                persisted["rank_voc_id"] = None
+                persisted["rank_voc_name"] = None
+
+            elif template_key == "ranking_new_obp":
+                persisted["new_protein_name"] = None
+
+            elif template_key == "ranking_new_voc":
+                persisted["new_voc_name"] = None
+
+    # 2. Recuperar la predicción simple (el JSON de 2 valores)
+    pred_raw = request.cookies.get("last_prediction")
+    persisted["last_prediction"] = None
+    if pred_raw:
+        try:
+            # Importante: decodificar caracteres URL (%22 -> ")
+            decoded = urllib.parse.unquote(pred_raw)
+            persisted["last_prediction"] = json.loads(decoded)
+        except: pass
+
+    return persisted
+
+
+
+
+
 @router.get("/", response_class=HTMLResponse)
 def predict_page(request: Request):
     # db: Session = SessionLocal()
@@ -65,25 +148,44 @@ def predict_page(request: Request):
         registry = ModelRegistry()
         models = registry.list_all_models()
 
-        last_prediction = None
+        data = get_all_persisted_data(request)
+        cleanup_expired_rankings()
 
-        if "last_prediction" in request.cookies:
-            try:
-                last_prediction = json.loads(request.cookies["last_prediction"])
-            except Exception:
-                last_prediction = None
+        # last_prediction = None
+        #
+        # if "last_prediction" in request.cookies:
+        #     try:
+        #         last_prediction = json.loads(request.cookies["last_prediction"])
+        #     except Exception:
+        #         last_prediction = None
 
         return templates.TemplateResponse(
             "predict.html",
             {
                 "request": request,
-                "result": last_prediction,
+                # "result": last_prediction,
                 "vocs": vocs,
                 "proteins": proteins,
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
-                "result": None,
+                # Pasamos los resultados recuperados
+                "result": data["last_prediction"],
+                "ranking_obp": data["ranking_obp"],
+                "ranking_obp_id": data["ranking_obp_id"],
+                "ranking_protein_id": data["ranking_protein_id"],
+                "ranking_protein_name": data["ranking_protein_name"],
+                "ranking_voc": data["ranking_voc"],
+                "ranking_voc_id": data["rank_voc_id"],
+                "rank_voc_id": data["ranking_protein_id"],
+                "rank_voc_name": data["rank_voc_name"],
+                "ranking_new_obp": data["ranking_new_obp"],
+                "ranking_new_obp_id": data["ranking_new_obp_id"],
+                "new_protein_name": data["new_protein_name"],
+                "ranking_new_voc": data["ranking_new_voc"],
+                "ranking_new_voc_id": data["ranking_new_voc_id"],
+                "new_voc_name": data["new_voc_name"],
+                # "result": None,
                 "error": None,
                 "active_tab": "single"
             }
@@ -121,6 +223,9 @@ def predict_submit(
 
         registry = ModelRegistry()
         models = registry.list_all_models()
+
+        data = get_all_persisted_data(request)
+        cleanup_expired_rankings()
 
         result = None
         error = None
@@ -205,6 +310,21 @@ def predict_submit(
                 "count_obps": count_obps,
                 "models": models,
                 "result": result,
+                # "result": data["last_prediction"],
+                "ranking_obp": data["ranking_obp"],
+                "ranking_obp_id": data["ranking_obp_id"],
+                "ranking_protein_id": data["ranking_protein_id"],
+                "ranking_protein_name": data["ranking_protein_name"],
+                "ranking_voc": data["ranking_voc"],
+                "ranking_voc_id": data["rank_voc_id"],
+                "rank_voc_id": data["ranking_protein_id"],
+                "rank_voc_name": data["rank_voc_name"],
+                "ranking_new_obp": data["ranking_new_obp"],
+                "ranking_new_obp_id": data["ranking_new_obp_id"],
+                "new_protein_name": data["new_protein_name"],
+                "ranking_new_voc": data["ranking_new_voc"],
+                "ranking_new_voc_id": data["ranking_new_voc_id"],
+                "new_voc_name": data["new_voc_name"],
                 "error": error,
                 "active_tab": "single"
             }
@@ -214,7 +334,8 @@ def predict_submit(
             response.set_cookie(
                 key="last_prediction",
                 value=json.dumps(result),
-                max_age=7 * 24 * 60 * 60,  # 1 semana
+                # max_age=7 * 24 * 60 * 60,  # 1 semana
+                max_age=60 * 60,
                 httponly=True,
                 samesite="lax"
             )
@@ -306,6 +427,8 @@ def predict_ranking_obp(
         # export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
         export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM"]]
 
+        data = get_all_persisted_data(request)
+
         cleanup_expired_rankings()
         ranking_id = save_ranking(
             df=export_df,
@@ -313,7 +436,8 @@ def predict_ranking_obp(
             meta={
                 "type": "ranking_obp_x_vocs",
                 "model": model_name,
-                "protein_id": protein.id,
+                "ranking_protein_id": protein.id,
+                "ranking_protein_name": protein.name,
                 "top_k": top_k
             }
         )
@@ -348,15 +472,29 @@ def predict_ranking_obp(
                 "ranking_protein_name": protein.name,
                 "ranking_obp_top_k": top_k,
                 "ranking_obp_model_name": model_name,
-                "ranking_id": ranking_id,
+                # "ranking_id": ranking_id,
+                "ranking_obp_id": ranking_id,
+                # Datos recuperados de las OTRAS pestañas:
+                "result": data["last_prediction"],
+                "ranking_voc": data["ranking_voc"],
+                "ranking_voc_id": data["ranking_voc_id"],
+                "rank_voc_id": data["ranking_protein_id"],
+                "rank_voc_name": data["rank_voc_name"],
+                "ranking_new_obp": data["ranking_new_obp"],
+                "ranking_new_obp_id": data["ranking_new_obp_id"],
+                "new_protein_name": data["new_protein_name"],
+                "ranking_new_voc": data["ranking_new_voc"],
+                "ranking_new_voc_id": data["ranking_new_voc_id"],
+                "new_voc_name": data["new_voc_name"],
                 "active_tab": "ranking_obp_x_vocs"
             }
         )
 
         response.set_cookie(
-            key="last_ranking_id",
+            key="last_ranking_obp_id",
             value=ranking_id,
-            max_age=7 * 24 * 60 * 60,
+            # max_age=7 * 24 * 60 * 60,
+            max_age=60 * 60,
             httponly=True,
             samesite="lax"
         )
@@ -448,6 +586,9 @@ def predict_ranking_voc(
 
         export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_uM"]]
 
+
+        data = get_all_persisted_data(request)
+
         cleanup_expired_rankings()
         ranking_id = save_ranking(
             df=export_df,
@@ -455,7 +596,8 @@ def predict_ranking_voc(
             meta={
                 "type": "ranking_voc_x_obps",
                 "model": model_name,
-                "protein_id": voc.id,
+                "rank_voc_id": voc.id,
+                "rank_voc_name": voc.name,
                 "top_k": top_k
             }
 
@@ -495,19 +637,34 @@ def predict_ranking_voc(
                 "count_obps": count_obps,
                 "models": models,
                 "ranking_voc": df_top.to_dict(orient="records"),
-                "ranking_voc_id": voc.id,
-                "ranking_voc_name": voc.name,
+                "rank_voc_id": voc.id,
+                "rank_voc_name": voc.name,
                 "ranking_voc_top_k": top_k,
                 "ranking_voc_model_name": model_name,
-                "ranking_id": ranking_id,
+                "result": data["last_prediction"],
+                "ranking_obp": data["ranking_obp"],
+                "ranking_obp_id": data["ranking_obp_id"],
+                "ranking_protein_id": data["ranking_protein_id"],
+                "ranking_protein_name": data["ranking_protein_name"],
+                # "ranking_voc": data["ranking_voc"],
+                # "ranking_voc_id": data["ranking_voc_id"],
+                "ranking_new_obp": data["ranking_new_obp"],
+                "ranking_new_obp_id": data["ranking_new_obp_id"],
+                "new_protein_name": data["new_protein_name"],
+                "ranking_new_voc": data["ranking_new_voc"],
+                "ranking_new_voc_id": data["ranking_new_voc_id"],
+                "new_voc_name": data["new_voc_name"],
+                # "ranking_id": ranking_id,
+                "ranking_voc_id": ranking_id,
                 "active_tab": "ranking_voc_x_obps"
             }
         )
 
         response.set_cookie(
-            key="last_ranking_id",
+            key="last_ranking_voc_id",
             value=ranking_id,
-            max_age=7 * 24 * 60 * 60,
+            # max_age=7 * 24 * 60 * 60,
+            max_age=60 * 60,
             httponly=True,
             samesite="lax"
         )
@@ -532,78 +689,6 @@ def predict_ranking_voc(
     # finally:
     #     db.close()
 
-# @router.get("/export")
-# def export_results_in_excel(ranking_id: str):
-#     cached = get_ranking(ranking_id)
-#
-#     if not cached:
-#         return {"error": "No hay ranking para exportar"}
-#
-#     df = cached["df"]
-#     title = cached["title"]
-#
-#     output = io.BytesIO()
-#     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-#         df.to_excel(writer, sheet_name="Ranking", index=False)
-#
-#     output.seek(0)
-#
-#     filename = f"{title.replace(' ', '_')}.xlsx"
-#
-#     delete_ranking(ranking_id)
-#
-#     return StreamingResponse(
-#         output,
-#         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-#         headers={
-#             "Content-Disposition": f"attachment; filename={filename}"
-#         }
-#     )
-#
-
-@router.get("/export")
-def export_results_in_excel(ranking_id: str):
-    cached = get_ranking(ranking_id)
-    if not cached:
-        return {"error": "No hay ranking para exportar. Vuelve a ejecutar la predicción."}
- 
-    df     = cached["df"]
-    title  = cached["title"]
-    output = io.BytesIO()
- 
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        df.to_excel(writer, sheet_name="Ranking", index=False)
-    output.seek(0)
- 
-    filename = f"{title.replace(' ', '_')}.xlsx"
- 
-    # ── NO llamar delete_ranking aquí ──────────────────────────
-    # El cache se mantiene hasta que:
-    #   a) Expira el TTL (1 semana)
-    #   b) El usuario hace una nueva predicción (sobrescribe el ranking_id)
-    #   c) Se llama a /export/clear manualmente
-    # ────────────────────────────────────────────────────────────
- 
-    return StreamingResponse(
-        output,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
-    )
- 
- 
-# ══════════════════════════════════════════════════════════════════
-#  2. ENDPOINT OPCIONAL — limpiar manualmente desde el frontend
-#     Útil si quieres un botón "Limpiar resultados"
-# ══════════════════════════════════════════════════════════════════
- 
-@router.delete("/export/{ranking_id}")
-def clear_ranking(ranking_id: str):
-    """Elimina un ranking del cache manualmente."""
-    delete_ranking(ranking_id)
-    return {"ok": True}
-
-
-
 
 @router.post("/ranking_new_protein", response_class=HTMLResponse)
 def ranking_new_protein(
@@ -626,6 +711,7 @@ def ranking_new_protein(
         model_xgb = registry.list_by_framework("xgb")
         print(model_xgb)
 
+        data = get_all_persisted_data(request)
         # sequence = "".join(sequence.split())
         sequence = "".join(str(sequence or "").split()).upper()
         
@@ -669,7 +755,13 @@ def ranking_new_protein(
             cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking proteína nueva {protein_name} best top {top_k}"
+                title=f"Ranking proteína nueva {protein_name} best top {top_k}",
+                meta={
+                    "type": "ranking_voc_x_obps",
+                    "model": model_name,
+                    "new_protein_name": protein_name,
+                    "top_k": top_k
+                }
             )
 
         else:
@@ -698,22 +790,37 @@ def ranking_new_protein(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
-                "protein_name": protein_name,
+                "new_protein_name": protein_name,
                 "sequence": sequence,
                 "top_k": top_k,
-                "ranking_results_voc": df_top.to_dict("records"),
+                "ranking_new_obp": df_top.to_dict("records"),
                 # "ranking_protein_id": protein.id,
                 # "ranking_obp_top_k": top_k,
                 # "ranking_obp_model_name": model_name,
-                "ranking_id": ranking_id,
+                "result": data["last_prediction"],
+                "ranking_obp": data["ranking_obp"],
+                "ranking_obp_id": data["ranking_obp_id"],
+                "ranking_protein_id": data["ranking_protein_id"],
+                "ranking_protein_name": data["ranking_protein_name"],
+                "ranking_voc": data["ranking_voc"],
+                "ranking_voc_id": data["rank_voc_id"],
+                "rank_voc_id": data["ranking_protein_id"],
+                "rank_voc_name": data["rank_voc_name"],
+                # "ranking_new_obp": data["ranking_new_obp"],
+                # "ranking_new_obp_id": data["ranking_new_obp_id"],
+                "ranking_new_voc": data["ranking_new_voc"],
+                "ranking_new_voc_id": data["ranking_new_voc_id"],
+                "new_voc_name": data["new_voc_name"],
+                "ranking_new_obp_id": ranking_id,
                 "active_tab": "ranking_new_protein"
             }
         )
 
         response.set_cookie(
-            key="last_ranking_id",
+            key="last_ranking_new_obp_id",
             value=ranking_id,
-            max_age=7 * 24 * 60 * 60,
+            # max_age=7 * 24 * 60 * 60,
+            max_age=60 * 60,
             httponly=True,
             samesite="lax"
         )
@@ -757,6 +864,8 @@ def ranking_new_voc(
         model_type = registry.list_by_framework("xgb")
         print(model_type)
 
+        data = get_all_persisted_data(request)
+
         # smile = "".join(smile.split())
         smile = "".join(str(smile or "").split()).upper()
 
@@ -799,7 +908,13 @@ def ranking_new_voc(
             cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking VOC nuevo {voc_name} best top {top_k}"
+                title=f"Ranking VOC nuevo {voc_name} best top {top_k}",
+                meta={
+                    "type": "ranking_voc_x_obps",
+                    "model": model_name,
+                    "new_voc_name": voc_name,
+                    "top_k": top_k
+                }
             )
 
         else:
@@ -827,22 +942,36 @@ def ranking_new_voc(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
-                "voc_name": voc_name,
+                "new_voc_name": voc_name,
                 "smiles": smile,
                 "top_k": top_k,
-                "ranking_results_obp": df_top.to_dict("records"),
+                "ranking_new_voc": df_top.to_dict("records"),
                 # "ranking_protein_id": protein.id,
                 # "ranking_obp_top_k": top_k,
                 # "ranking_obp_model_name": model_name,
-                "ranking_id": ranking_id,
+                "result": data["last_prediction"],
+                "ranking_obp": data["ranking_obp"],
+                "ranking_obp_id": data["ranking_obp_id"],
+                "ranking_protein_id": data["ranking_protein_id"],
+                "ranking_protein_name": data["ranking_protein_name"],
+                "ranking_voc": data["ranking_voc"],
+                "ranking_voc_id": data["rank_voc_id"],
+                "rank_voc_id": data["ranking_protein_id"],
+                "rank_voc_name": data["rank_voc_name"],
+                "ranking_new_obp": data["ranking_new_obp"],
+                "ranking_new_obp_id": data["ranking_new_obp_id"],
+                # "ranking_new_voc": data["ranking_new_voc"],
+                # "ranking_new_voc_id": data["ranking_new_voc_id"],
+                "ranking_new_voc_id": ranking_id,
                 "active_tab": "ranking_new_voc"
             }
         )
 
         response.set_cookie(
-            key="last_ranking_id",
+            key="last_ranking_new_voc_id",
             value=ranking_id,
-            max_age=7 * 24 * 60 * 60,
+            # max_age=7 * 24 * 60 * 60,
+            max_age=60 * 60,
             httponly=True,
             samesite="lax"
         )
@@ -866,5 +995,47 @@ def ranking_new_voc(
     
 
 
+
+
+@router.get("/export")
+def export_results_in_excel(ranking_id: str):
+    cached = get_ranking(ranking_id)
+    if not cached:
+        return {"error": "No hay ranking para exportar. Vuelve a ejecutar la predicción."}
+ 
+    df     = cached["df"]
+    title  = cached["title"]
+    output = io.BytesIO()
+ 
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        df.to_excel(writer, sheet_name="Ranking", index=False)
+    output.seek(0)
+ 
+    filename = f"{title.replace(' ', '_')}.xlsx"
+ 
+    # ── NO llamar delete_ranking aquí ──────────────────────────
+    # El cache se mantiene hasta que:
+    #   a) Expira el TTL (1 semana)
+    #   b) El usuario hace una nueva predicción (sobrescribe el ranking_id)
+    #   c) Se llama a /export/clear manualmente
+    # ────────────────────────────────────────────────────────────
+ 
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+ 
+ 
+# ══════════════════════════════════════════════════════════════════
+#  2. ENDPOINT OPCIONAL — limpiar manualmente desde el frontend
+#     Útil si quieres un botón "Limpiar resultados"
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.delete("/export/{ranking_id}")
+def clear_ranking(ranking_id: str):
+    """Elimina un ranking del cache manualmente."""
+    delete_ranking(ranking_id)
+    return {"ok": True}
 
 

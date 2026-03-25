@@ -6,7 +6,8 @@ import time
 # Configuración
 # -----------------------------
 # CACHE_TTL = 7 * 24 * 60 * 60  # 1 semana en segundos
-CACHE_TTL = 30 * 60        # 30 minutos  → sesión de trabajo normal
+# CACHE_TTL = 30 * 60        # 30 minutos  → sesión de trabajo normal
+CACHE_TTL = 60 * 60        # 30 minutos  → sesión de trabajo normal
 
 # -----------------------------
 # Cache en memoria

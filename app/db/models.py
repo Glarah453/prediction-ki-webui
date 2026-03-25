@@ -214,6 +214,18 @@ class SminaTrainingPair(Base):
 
 
 
+class SminaDescriptorsPair(Base):
+    __tablename__ = "smina_descriptors_pairs"
+
+    id = Column(Integer, primary_key=True)
+    voc_name = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
+    protein_name = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
+    feature_set = Column(String, nullable=False)  # ej: pypro3_v1_nozeros
+    features = Column(JSONB, nullable=False)
+    created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
+    last_edit = Column(DateTime, nullable=True)
+
+
 
 
 

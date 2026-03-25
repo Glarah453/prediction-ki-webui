@@ -11,9 +11,11 @@ from app.db.models import (
     VOCFeaturesMordred, 
     ProteinFeatures, 
     TrainingPair, 
-    SminaTrainingPair
+    SminaTrainingPair,
+    SminaDescriptorsPair
 )
 from app.db.database import SessionLocal
+import time
 
 
 VOC_FEATURE_SET = "padelpy_v1"
@@ -26,6 +28,7 @@ VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
 PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
 TRAIN_EXCEL = "original_data/dataset_original_44_normalized.xlsx"
 SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed.xlsx"
+SMINA_DESCRIPTOR_EXCEL = "original_data/dataset_smina_descriptors.xlsx"
 # SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed2.xlsx"
 VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered.xlsx"
 # VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered2.xlsx"
@@ -34,9 +37,9 @@ VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered.xlsx"
 # LOAD TRAINING PAIRS
 # ==============================
 
-# def create_smina_pairs():
-#     SminaTrainingPair.metadata.create_all(bind=engine)
-#     print("✔ Tabla creada correctamente")
+def create_smina_pairs():
+    SminaDescriptorsPair.metadata.create_all(bind=engine)
+    print("✔ Tabla creada correctamente")
 # ==============================
 # CREATE TABLES
 # ==============================
@@ -336,7 +339,57 @@ def load_training_pairs(db: Session):
     db.commit()
     print(f"✔  {count} Pairs de entrenamiento cargados")
 
+# ==============================
+# LOAD SMINA DESCRIPTORS PAIRS
+# ==============================
+def load_smina_descriptors_pairs(db: Session):
+    start_time = time.time()
+    df = pd.read_excel(SMINA_DESCRIPTOR_EXCEL)
 
+    base_cols = ["Compound Name", "protein_name", "affinity"]
+    descriptor_cols = [c for c in df.columns if c not in base_cols]
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    
+    count = 0
+    for _, row in df.iterrows():
+        if count % 1000 == 0: # Mostramos cada 10 filas o al final
+            print("filas ingresadas: ", count)
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+
+        protein_name = row["protein_name"].replace("_", " ")
+        # protein = db.query(Protein).filter_by(name=protein_name).first()
+
+        # if not voc or not protein:
+        #     print(f"No se encuentra este VOC {row['Compound name']} o Proteina {protein_name}")
+        #     continue
+
+        # 🔹 buscar el training pair correspondiente
+        # training_pair = (
+        #     db.query(TrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
+        #     .first()
+        # )
+        #
+        # if not training_pair:
+        #     print(f"No existe TrainingPair para {row['Compound name']} - {protein_name}")
+        #     continue
+
+        features = row[descriptor_cols].to_dict()
+
+        pair = SminaDescriptorsPair(
+            voc_name=row['Compound Name'],
+            protein_name=protein_name,
+            feature_set="smina_descriptor_pair_v1",
+            features=features
+        )
+
+        db.add(pair)
+        count += 1
+
+    db.commit()
+    end_time  = time.time()
+    print("Tiempo: ", end_time - start_time)
+    print(f"✔ {count} SminaPairs de entrenamiento cargados")
 
 
 
@@ -349,13 +402,15 @@ def main():
 
     db = SessionLocal()
     try:
-        create_tables()
-        insert_user_zero(db)
-        load_vocs(db)
-        load_proteins(db)
-        load_vocs_features_mordred(db)
-        load_training_pairs(db)
-        load_smina_training_pairs(db)
+        # create_tables()
+        # insert_user_zero(db)
+        # load_vocs(db)
+        # load_proteins(db)
+        # load_vocs_features_mordred(db)
+        # load_training_pairs(db)
+        # load_smina_training_pairs(db)
+        create_smina_pairs()
+        load_smina_descriptors_pairs(db)
     finally:
         db.close()
 

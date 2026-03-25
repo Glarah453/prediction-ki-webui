@@ -309,7 +309,7 @@
         </div>
         <div class="mt-6 flex justify-end gap-4">
           {% if ranking_obp %}
-          <a href="/predict/export?ranking_id={{ ranking_id }}"
+          <a href="/predict/export?ranking_id={{ ranking_obp_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Exportar a excel
@@ -500,7 +500,7 @@
         </div>
         <div class="mt-6 flex justify-end gap-4">
           {% if ranking_voc %}
-          <a href="/predict/export?ranking_id={{ ranking_id }}"
+          <a href="/predict/export?ranking_id={{ ranking_voc_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Exportar a excel
@@ -537,7 +537,7 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
           <h3 class="text-lg font-semibold mb-3 md:pt-0">
-            Resultados <a href="/data/compound/{{ranking_voc_id}}" class="text-blue-600 font-medium">{{ ranking_voc_name }}</a>
+            Resultados <a href="/data/compound/{{rank_voc_id}}" class="text-blue-600 font-medium">{{ rank_voc_name }}</a>
           </h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_voc %}
@@ -698,8 +698,8 @@
           </div>
         </div>
         <div class="mt-6 flex justify-end gap-4">
-          {% if ranking_results_voc %}
-          <a href="/predict/export?ranking_id={{ ranking_id }}"
+          {% if ranking_new_obp %}
+          <a href="/predict/export?ranking_id={{ ranking_new_obp_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Exportar a excel
@@ -729,14 +729,14 @@
       </div>
     {% endif %}
 
-    {% if ranking_results_voc %}
+    {% if ranking_new_obp %}
 
     <div class="inline-block min-w-full align-middle">
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
-          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ protein_name }}</h3>
+          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ new_protein_name }}</h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
-            {% for row in ranking_results_voc %}
+            {% for row in ranking_new_obp %}
               <div class="flex items-center justify-between pt-2">
                 <div class="flex items-center">
                   <p class="font-bold pr-2">VOC:</p>
@@ -765,7 +765,7 @@
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
-                {% for row in ranking_results_voc %}
+                {% for row in ranking_new_obp %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
                     <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
@@ -891,8 +891,8 @@
           </div>
         </div>
         <div class="mt-6 flex justify-end gap-4">
-          {% if ranking_results_obp %}
-          <a href="/predict/export?ranking_id={{ ranking_id }}"
+          {% if ranking_new_voc %}
+          <a href="/predict/export?ranking_id={{ ranking_new_voc_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Exportar a excel
@@ -923,14 +923,14 @@
       </div>
     {% endif %}
 
-    {% if ranking_results_obp %}
+    {% if ranking_new_voc %}
 
     <div class="inline-block min-w-full align-middle">
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
-          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ voc_name }}</h3>
+          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ new_voc_name }}</h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
-            {% for row in ranking_results_obp %}
+            {% for row in ranking_new_voc %}
               <div class="flex items-center justify-between pt-2">
                 <div class="flex items-center">
                   <p class="font-bold pr-2">Proteína:</p>
@@ -960,7 +960,7 @@
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
-                {% for row in ranking_results_obp %}
+                {% for row in ranking_new_voc %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
                     <a href="/data/protein/{{row.protein_id}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>

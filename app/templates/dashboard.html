@@ -1026,7 +1026,8 @@ document.querySelectorAll("a").forEach(link => {
       href &&
       !href.startsWith("#") &&
       !href.startsWith("javascript:") &&
-      !this.target
+      !this.target  &&
+      !this.hasAttribute("data-no-loading") 
     ) {
       loadingModal.style.display = "flex";
     }

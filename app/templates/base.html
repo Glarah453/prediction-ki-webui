@@ -18,7 +18,7 @@
       <div class="w-full flex-none md:w-64">
         <div class="sidenav flex h-full flex-col border border-gray-200 shadow-md bg-white px-3 py-4 md:px-2 transition-colors duration-200">
           <a
-            class="sidenav-brand mb-2 flex h-20 items-end justify-start rounded-md bg-blue-600 p-4 md:h-40"
+            class="sidenav-brand mb-2 flex h-20 items-end justify-start rounded-md bg-[#4a3427] p-4 md:h-40"
             href="/"
           >
             <div class="w-32 text-white md:w-40">
@@ -36,8 +36,11 @@
             <!-- <nav> -->
             <a  
               href="/"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-200 
-              {% if request.url.path == '/' %}bg-sky-100 text-blue-600{% endif %}">
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              {% if request.url.path == '/' %}
+                  bg-[#C4AD97] text-[#4a3427]
+              {% endif %}"
+            >
               <img src="/static/icons/home.svg" class="w-6">
               <!-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6"> -->
               <!--   <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /> -->
@@ -46,18 +49,18 @@
             </a>
             <a 
               href="/search"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/search') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <img src="/static/icons/magnifying-glass.svg" class="w-6">
               <p class="hidden md:block">Search</p>
             </a>
             <a 
               href="/predict"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/predict') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <img src="/static/icons/table-cells.svg" class="w-6">
               <p class="hidden md:block">Prediction</p>
@@ -65,9 +68,9 @@
             <a 
               href="/contribute"
               onclick="authGuard(event, '/contribute')"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/contribute') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <!-- <img src="/static/icons/clipboard-document-list.svg" class="w-6"> -->
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6">
@@ -78,9 +81,9 @@
             
             <a 
               href="/publication"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/publication') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <!-- <img src="/static/icons/user-circle.svg" class="w-6"> -->
               <img src="/static/icons/clipboard-document-list.svg" class="w-6">
@@ -88,9 +91,9 @@
             </a>
             <a 
               href="/collaboration"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/collaboration') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <!-- <img src="/static/icons/user-circle.svg" class="w-6"> -->
               <!-- <img src="/static/icons/users.svg" class="w-6"> -->
@@ -102,9 +105,9 @@
             
             <a 
               href="/news"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/news') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <!-- <img src="/static/icons/user-circle.svg" class="w-6"> -->
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6">
@@ -116,9 +119,9 @@
             <a 
               href="/models"
               onclick="authGuard(event, '/models')"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/models') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <img src="/static/icons/chart-bar.svg" class="w-6">
               <p class="hidden md:block">Models</p>
@@ -128,9 +131,9 @@
             <a 
               href="/train"
               onclick="authGuard(event, '/train')"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/train') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <img src="/static/icons/cog-8-tooth.svg" class="w-6">
               <p class="hidden md:block">Train</p>
@@ -140,9 +143,9 @@
             <a 
               href="/dashboard"
               onclick="authGuard(event, '/dashboard')"
-              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
+              class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-[#E5DBD1] hover:text-[#6B4B38] md:flex-none md:justify-start md:p-2 md:px-3 transition-colors duration-150
               {% if request.url.path.startswith('/dashboard') %}
-                  bg-sky-100 text-blue-600
+                  bg-[#C4AD97] text-[#4a3427]
               {% endif %}">
               <img src="/static/icons/user-group.svg" class="w-6">
               <p class="hidden md:block">Dashboard</p>
@@ -155,7 +158,7 @@
             <a 
               href="/auth/logout"
               class="flex h-[48px] grow items-center justify-center gap-2 rounded-md
-                        bg-blue-500 p-3 text-white font-medium hover:bg-blue-400 hover:text-white-500
+                        bg-[#6B4B38] p-3 text-white font-medium hover:bg-[#896048] hover:text-white-500
                         md:flex-none md:text-base md:justify-between md:p-2 md:px-3"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6">
@@ -170,7 +173,7 @@
             <a 
               href="/auth"
               class="nav-link flex h-[48px] grow items-center justify-center gap-2 rounded-md
-                        bg-blue-500 p-3 text-white font-medium hover:bg-blue-400 hover:text-white-500
+                        bg-[#6B4B38] p-3 text-white font-medium hover:bg-[#896048] hover:text-white-500
                         md:flex-none md:text-base md:justify-start md:p-2 md:px-3"
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6">
@@ -289,7 +292,7 @@
             href &&
             !href.startsWith("#") &&
             !href.startsWith("javascript:") &&
-            !this.target
+            !this.target  &&
             !this.hasAttribute("data-no-loading")   // ← agregar esto
           ) {
             loadingModal.style.display = "flex";
