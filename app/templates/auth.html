@@ -202,12 +202,16 @@
         loginForm.addEventListener("submit", () => {
           loadingModal.style.display = "flex";
         });
+      } else {
+        loadingModal.style.display = "none";
       }
 
       if (registerForm) {
         registerForm.addEventListener("submit", () => {
           loadingModal.style.display = "flex";
         });
+      } else {
+        loadingModal.style.display = "none";
       }
 
       window.addEventListener("pageshow", function(e) {

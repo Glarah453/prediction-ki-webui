@@ -14,18 +14,18 @@ router = APIRouter()
 
 
 @router.get("/", response_class=HTMLResponse)
-def profile_page(request: Request):
+def publication_page(request: Request):
 
-    user = request.session.get("user")
-
-    user_id = user["id"]
-
-    result = get_user_info_by_id(user_id)
+    # user = request.session.get("user")
+    #
+    # user_id = user["id"]
+    #
+    # result = get_user_info_by_id(user_id)
     
     return templates.TemplateResponse(
         "publication.html",
         {
             "request": request,
-            "data_user": result,
+            # "data_user": result,
         }
     )

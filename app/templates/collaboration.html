@@ -7,8 +7,11 @@
 
 <div class="min-h-screen bg-gray-50 py-8 px-4">
     <div class="max-w-3xl mx-auto">
-        
-        <form action="/collaboration/send-collaboration" method="POST">
+        {% if success == True %}
+        <!-- <hr> -->
+        <p class="bg-green-500 text-white p-2 rounded-xl">Collaboration message sent!!</p>
+        {% endif %} 
+        <form id="new-form" action="/collaboration/send-collaboration" method="POST">
             <p class="text-sm font-semibold text-gray-500 uppercase mb-4 text-center">Select who you want to collaborate with</p>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
@@ -24,7 +27,7 @@
                 </label>
 
                 <label class="cursor-pointer group">
-                    <input type="radio" name="target_professor" value="xaviera.lopez.c@gmail.com" class="hidden peer">
+                    <input type="radio" name="target_professor" value="holaqace453@gmail.com" class="hidden peer">
                     <div class="bg-white border-2 border-transparent peer-checked:border-indigo-500 peer-checked:bg-indigo-50 p-4 rounded-2xl shadow-sm transition-all group-hover:shadow-md flex items-center gap-4">
                         <img src="https://lh3.googleusercontent.com/a-/ALV-UjVkAtFuHTdMJBt1edSY6sHpt_X6NmVdbRh3LQXJ-kRoV3MXK50zZg=s193-p-k-rw-no" class="w-16 h-16 rounded-xl object-cover bg-gray-100" alt="Xaviera">
                         <div>
@@ -43,6 +46,7 @@
                         <div>
                             <label class="text-xs font-semibold text-gray-400 uppercase">Contact Email</label>
                             <input type="email" name="email" required 
+                                   value="{{ data_user.email }}"
                                    class="w-full mt-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
                                    placeholder="Ej: Enter your contact email address">
                         </div>
@@ -78,5 +82,33 @@
             </p>
         </div>
     </div>
+    <div id="loading-modal"
+         style="display:none; position:fixed; top:0; left:0;
+         width:100%; height:100%; background:rgba(0,0,0,0.5);
+         align-items:center; justify-content:center; z-index:999;"
+      >
+
+      <div style="background:white; padding:30px; border-radius:12px;">
+        <div class="spinner"></div>
+      </div>
+
+    </div>
 </div>
+<script>
+const loadingModal = document.getElementById("loading-modal");
+
+const newForm = document.getElementById("new-form");
+
+if (newForm) {
+  newForm.addEventListener("submit", () => {
+    loadingModal.style.display = "flex";
+  });
+} else {
+  loadingModal.style.display = "none";
+}
+
+window.addEventListener("pageshow", function(e) {
+  loadingModal.style.display = "none";
+});
+</script>
 {% endblock %}
