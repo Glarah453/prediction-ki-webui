@@ -67,16 +67,88 @@
           <!--   </div> -->
           <!-- </div> -->
         </div>
-        <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-6">
-          <div id="viewport" class="w-full h-[400px] md:h-[550px] bg-transparent">
+        <!-- Selector de estilos 3D -->
+        
+        <!-- Fieldset selector -->
+        <fieldset class="mt-6 border border-gray-200 rounded-xl p-4 bg-white shadow-sm">
+          <legend class="text-sm font-semibold text-gray-600 px-2">Estilo de visualización 3D</legend>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button onclick="changeStyle('stick')" id="btn-stick"
+              class="style-btn active-style px-3 py-1.5 rounded-lg text-sm font-medium border border-indigo-500 bg-indigo-50 text-indigo-700 transition">
+              🧪 Stick
+            </button>
+            <button onclick="changeStyle('cartoon_rainbow')" id="btn-cartoon_rainbow"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🌈 Cartoon Espectro
+            </button>
+            <button onclick="changeStyle('cartoon_chain')" id="btn-cartoon_chain"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🔗 Cartoon Cadena
+            </button>
+            <button onclick="changeStyle('sphere')" id="btn-sphere"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              ⚪ Sphere
+            </button>
+            <button onclick="changeStyle('line')" id="btn-line"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              📏 Line
+            </button>
+            <button onclick="changeStyle('cross')" id="btn-cross"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              ✚ Cross
+            </button>
+            <button onclick="changeStyle('surface')" id="btn-surface"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🫧 Surface
+            </button>
+            <button onclick="changeStyle('cartoon_stick')" id="btn-cartoon_stick"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🎀🧪 Cartoon + Stick
+            </button>
+            <button onclick="changeStyle('cartoon_line')" id="btn-cartoon_line"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🎀📏 Cartoon + Line
+            </button>
+            <button onclick="changeStyle('cartoon_sphere')" id="btn-cartoon_sphere"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🎀⚪ Cartoon + Sphere
+            </button>
+            <button onclick="changeStyle('stick_surface')" id="btn-stick_surface"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🧪🫧 Stick + Surface
+            </button>
+            <button onclick="changeStyle('cartoon_surface')" id="btn-cartoon_surface"
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🎀🫧 Cartoon + Surface
+            </button>
+          </div>
+        </fieldset>
+
+        <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-4">
+          <div id="viewport" 
+            class="w-full h-[400px] md:h-[550px] bg-transparent"
+            data-pdb-path="{{ pdb_path_obp }}"
+          >
             {{ pdb_view | safe }}
           </div>
         </div>
       </div>
     </div>
     <br>
-    <div class="mt-6 flex justify-end gap-4">
-      <a href="/dataset/export?data_id={{ data_id }}"
+    <div class="mt-6 flex justify-end gap-3">
+      <a href="/data/download-file?path={{ pdb_path_obp | urlencode }}"
+        data-no-loading
+        class="flex h-10 items-center rounded-lg bg-gray-300 px-4 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 active:bg-gray-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="button">Export PDB</button>
+      </a>
+      
+      <a href="/data/download-file?path={{ pdbqt_path_obp | urlencode }}"
+        data-no-loading
+        class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="button">Export PDBQT</button>
+      </a>
+      <a href="/data/export?data_id={{ data_id }}"
+        data-no-loading
         class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
           <button type="button">Exportar a excel</button>
       </a>
@@ -208,18 +280,72 @@
               {{ smile_voc_len }}
           </p>
         </div>
+        <fieldset class="mt-6 border border-gray-200 rounded-xl p-4 bg-white shadow-sm">
+          <legend class="text-sm font-semibold text-gray-600 px-2">Estilo de visualización 3D</legend>
+          <div class="flex flex-wrap gap-2 mt-2">
+
+            <button onclick="changeStyleVoc('stick')" id="btn-stick"
+              class="style-btn-voc active-style px-3 py-1.5 rounded-lg text-sm font-medium border border-indigo-500 bg-indigo-50 text-indigo-700 transition">
+              🧪 Stick
+            </button>
+            <button onclick="changeStyleVoc('sphere')" id="btn-sphere"
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              ⚪ Sphere (CPK)
+            </button>
+            <button onclick="changeStyleVoc('line')" id="btn-line"
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              📏 Line
+            </button>
+            <button onclick="changeStyleVoc('cross')" id="btn-cross"
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              ✚ Cross
+            </button>
+            <button onclick="changeStyleVoc('surface')" id="btn-surface"
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🫧 Surface
+            </button>
+            <button onclick="changeStyleVoc('stick_surface')" id="btn-stick_surface"
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              🧪🫧 Stick + Surface
+            </button>
+            <button onclick="changeStyleVoc('sphere_surface')" id="btn-sphere_surface"
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              ⚪🫧 Sphere + Surface
+            </button>
+
+          </div>
+        </fieldset>
         <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-6">
-          <div id="viewport" class="w-full h-[400px] md:h-[550px] bg-transparent">
+          <div id="viewport-voc" 
+              class="w-full h-[400px] md:h-[550px] bg-transparent"
+              data-mol2-path="{{ mol2_path }}"
+            >
             {{ mol2_view | safe }}
           </div>
         </div>
       </div>
     </div>
     <br>
-    <div class="mt-6 flex justify-end gap-4">
-      <a href="/dataset/export?data_id={{ data_id }}"
+    <div class="mt-6 flex justify-end gap-3">
+      <a href="/data/download-file?path={{ pdb_path_voc | urlencode }}"
+        data-no-loading
+        class="flex h-10 items-center rounded-lg bg-gray-300 px-4 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 active:bg-gray-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="button">Export PDB</button>
+      </a>
+      <a href="/data/download-file?path={{ mol2_path | urlencode }}"
+        data-no-loading
+        class="flex h-10 items-center rounded-lg bg-yellow-500 px-4 text-sm font-medium text-gray-800 transition-colors hover:bg-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500 active:bg-yellow-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="button">Export MOL2</button>
+      </a>
+      <a href="/data/download-file?path={{ pdbqt_path_voc | urlencode }}"
+        data-no-loading
+        class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="button">Export PDBQT</button>
+      </a>
+      <a href="/data/export?data_id={{ data_id }}"
+        data-no-loading
         class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-          <button type="button">Exportar a excel</button>
+          <button type="button">Export Excel</button>
       </a>
     </div>
     <br>
@@ -336,6 +462,64 @@ function copyToClipboard(elementId) {
       }, 2000);
   }).catch(err => {
       console.error('Error al copiar: ', err);
+  });
+}
+
+
+// Cambia el estilo haciendo fetch al endpoint de FastAPI
+async function changeStyle(styleName) {
+  // Actualizar botones
+  document.querySelectorAll('.style-btn').forEach(btn => {
+    btn.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    btn.classList.add('border-gray-300', 'bg-gray-50', 'text-gray-700');
+  });
+  const activeBtn = document.getElementById('btn-' + styleName);
+  if (activeBtn) {
+    activeBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    activeBtn.classList.remove('border-gray-300', 'bg-gray-50', 'text-gray-700');
+  }
+
+  const pdbPath = document.getElementById('viewport').dataset.pdbPath;
+  const response = await fetch(`/data/pdb-view?style=${styleName}&path=${encodeURIComponent(pdbPath)}`);
+  const html = await response.text();
+
+  // Reemplazar contenido
+  const viewport = document.getElementById('viewport');
+  viewport.innerHTML = html;
+
+  // Re-ejecutar scripts inyectados via innerHTML
+  viewport.querySelectorAll('script').forEach(oldScript => {
+    const newScript = document.createElement('script');
+    newScript.textContent = oldScript.textContent;
+    document.body.appendChild(newScript);
+    document.body.removeChild(newScript);
+  });
+}
+
+
+async function changeStyleVoc(styleName) {
+  document.querySelectorAll('.style-btn-voc').forEach(btn => {
+    btn.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    btn.classList.add('border-gray-300', 'bg-gray-50', 'text-gray-700');
+  });
+  const activeBtn = document.getElementById('btn-' + styleName);
+  if (activeBtn) {
+    activeBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    activeBtn.classList.remove('border-gray-300', 'bg-gray-50', 'text-gray-700');
+  }
+
+  const mol2Path = document.getElementById('viewport-voc').dataset.mol2Path;
+  const response = await fetch(`/data/mol2-view?style=${styleName}&path=${encodeURIComponent(mol2Path)}`);
+  const html = await response.text();
+
+  const viewport = document.getElementById('viewport-voc');
+  viewport.innerHTML = html;
+
+  viewport.querySelectorAll('script').forEach(oldScript => {
+    const newScript = document.createElement('script');
+    newScript.textContent = oldScript.textContent;
+    document.body.appendChild(newScript);
+    document.body.removeChild(newScript);
   });
 }
 </script> 

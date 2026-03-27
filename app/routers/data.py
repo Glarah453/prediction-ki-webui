@@ -1,5 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, Form, Request, Depends
-from fastapi.responses import HTMLResponse, StreamingResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, StreamingResponse, RedirectResponse, FileResponse
 
 from fastapi.templating import Jinja2Templates
 from app.core.templates import templates
@@ -17,7 +17,7 @@ import pandas as pd
 # from app.services.feature_pipeline import ingest_dataset
 from app.db.utils import load_excel, normalize_columns
 from app.db.actions import ingest_dataset
-from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
+from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking, cleanup_expired_rankings
 from app.db.crud import (
     voc_alls,
     voc_info_by_id,
@@ -32,6 +32,8 @@ from app.db.crud import (
     update_training_interaction_data,
 )
 from app.ml.py3Dmol.view import view_voc_mol2, view_pdb
+import urllib.parse
+from pathlib import Path
 from typing import Optional
 
 
@@ -54,8 +56,9 @@ def get_data_protein(request: Request, id_obp: str):
         # print(protein.name, protein.id)
 
         # result_obp, name_obp, sequence_obp, pdb_obp = proteins_ki_interactions(db, id_obp)
-        result_obp, name_obp, sequence_obp, pdb_obp = proteins_ki_interactions(id_obp)
-
+        result_obp, name_obp, sequence_obp, pdb_obp, pdbqt_obp = proteins_ki_interactions(id_obp)
+        
+        cleanup_expired_rankings()
         data_id = save_ranking(
             df=result_obp,
             title=f"data ki protein {name_obp}"
@@ -63,7 +66,8 @@ def get_data_protein(request: Request, id_obp: str):
 
         estruct_2d_len = len(sequence_obp)
 
-        pdb_view = view_pdb(pdb_obp)
+        # pdb_view = view_pdb(pdb_obp)
+        pdb_view = view_pdb(pdb_obp, style_name="stick")
 
         return templates.TemplateResponse(
             "data.html",
@@ -76,6 +80,8 @@ def get_data_protein(request: Request, id_obp: str):
                 "sequence_obp_len": estruct_2d_len,
                 "sequence_obp": sequence_obp,
                 "pdb_view": pdb_view,
+                "pdb_path_obp": pdb_obp,
+                "pdbqt_path_obp": pdbqt_obp,
                 "result_obp": result_obp.to_dict(orient="records"),
                 # "result_voc": None,
                 # "result_voc": result_voc.to_dict(orient="records"),
@@ -109,8 +115,9 @@ def get_data_protein(request: Request, id_voc: str):
         # voc = db.query(VOC).filter(VOC.name == real_name).first()
 
         # result_voc, name_voc, smile_voc, mol2_voc = vocs_ki_interactions(db, id_voc)
-        result_voc, name_voc, smile_voc, mol2_voc = vocs_ki_interactions(id_voc)
+        result_voc, name_voc, smile_voc, pdb_voc, mol2_voc, pdbqt_voc = vocs_ki_interactions(id_voc)
 
+        cleanup_expired_rankings()
         data_id = save_ranking(
             df=result_voc,
             title=f"data ki voc {name_voc}"
@@ -118,7 +125,7 @@ def get_data_protein(request: Request, id_voc: str):
 
         estruct_2d_len = len(smile_voc)
 
-        mol2_view = view_voc_mol2(mol2_voc)
+        mol2_view = view_voc_mol2(mol2_voc, style_name="stick")
 
         return templates.TemplateResponse(
             "data.html",
@@ -130,6 +137,9 @@ def get_data_protein(request: Request, id_voc: str):
                 "smile_voc_len": estruct_2d_len,
                 "smile_voc": smile_voc,
                 "mol2_view": mol2_view,
+                "pdb_path_voc": pdb_voc,
+                "mol2_path": mol2_voc,
+                "pdbqt_path_voc": pdbqt_voc,
                 "result_voc": result_voc.to_dict(orient="records"),
                 "data_id": data_id,
             }
@@ -217,6 +227,48 @@ def edit_update_interactions_page(
         )
 
 
+@router.get("/pdb-view", response_class=HTMLResponse)
+async def pdb_view_api(style: str = "stick", path: str = ""):
+    html = view_pdb(path, style_name=style)
+    return HTMLResponse(content=html)
+
+@router.get("/mol2-view", response_class=HTMLResponse)
+async def mol2_view_api(style: str = "stick", path: str = ""):
+    html = view_voc_mol2(path, style_name=style)
+    return HTMLResponse(content=html)
+
+
+@router.get("/download-file")
+async def download_file(path: str):
+    BASE_DIR = Path.cwd()
+    parts = Path(path).parts
+
+    if "files_3D" in parts:
+        idx = parts.index("files_3D")
+        relative_path = Path(*parts[idx:])
+    else:
+        relative_path = Path(path).name
+
+    full_path = BASE_DIR / relative_path
+
+    if not full_path.exists():
+        raise HTTPException(status_code=404, detail="Archivo no encontrado")
+
+    # Determinar el media_type según extensión
+    suffix = full_path.suffix.lower()
+    media_types = {
+        ".pdb":  "chemical/x-pdb",
+        ".mol2": "chemical/x-mol2",
+        ".pdbqt": "chemical/x-pdbqt",
+    }
+    media_type = media_types.get(suffix, "application/octet-stream")
+
+    return FileResponse(
+        path=full_path,
+        filename=full_path.name,   # nombre que tendrá al descargarse
+        media_type=media_type
+    )
+
 
 # @router.get("/protein/{id_obp}/edit", response_class=HTMLResponse)
 # def edit_interactions_page(
@@ -284,7 +336,7 @@ def export_rankings(data_id: str):
 
     filename = f"{title.replace(' ', '_')}.xlsx"
 
-    delete_ranking(data_id)
+    # delete_ranking(data_id)
 
     return StreamingResponse(
         output,
@@ -293,6 +345,5 @@ def export_rankings(data_id: str):
             "Content-Disposition": f"attachment; filename={filename}"
         }
     )
-
 
 

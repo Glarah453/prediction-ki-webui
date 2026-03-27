@@ -82,7 +82,7 @@
             </p>
         </div>
     </div>
-    <div id="loading-modal"
+    <div id="loading-modal-collaboration"
          style="display:none; position:fixed; top:0; left:0;
          width:100%; height:100%; background:rgba(0,0,0,0.5);
          align-items:center; justify-content:center; z-index:999;"
@@ -95,20 +95,20 @@
     </div>
 </div>
 <script>
-const loadingModal = document.getElementById("loading-modal");
+const loadingModalCollaboration = document.getElementById("loading-modal-collaboration");
 
 const newForm = document.getElementById("new-form");
 
 if (newForm) {
   newForm.addEventListener("submit", () => {
-    loadingModal.style.display = "flex";
+    loadingModalCollaboration.style.display = "flex";
   });
 } else {
-  loadingModal.style.display = "none";
+  loadingModalCollaboration.style.display = "none";
 }
 
 window.addEventListener("pageshow", function(e) {
-  loadingModal.style.display = "none";
+  loadingModalCollaboration.style.display = "none";
 });
 </script>
 {% endblock %}

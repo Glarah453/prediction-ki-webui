@@ -39,9 +39,12 @@
                     <div class="relative group">
                         <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
                         <div class="relative bg-white ring-1 ring-gray-900/5 rounded-2xl p-2 shadow-2xl">
-                            <img src="static/assets/OBP_bas.gif" 
-                                 alt="Visualización OBP" 
-                                 class="rounded-xl w-full max-w-md object-cover shadow-inner">
+                        <!--     <img src="static/assets/OBP_bas.gif"  -->
+                        <!--          alt="Visualización OBP"  -->
+                        <!--          class="rounded-xl w-full max-w-md object-cover shadow-inner"> -->
+                            <div class="w-[420px] h-[320px] rounded-xl overflow-hidden"">
+                              {{ view_gif | safe }}
+                            </div>
                             <div class="mt-4 px-2 pb-2">
                                 <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
                                     Protein-Ligand Visualization

@@ -523,7 +523,7 @@ def vocs_ki_interactions(voc_id: int):
 
         # return df.to_dict(orient="records"), protein.name
         # return df, voc.id, voc.name, voc.smile, voc.source_mol2
-        return df, voc.name, voc.smile, voc.source_mol2
+        return df, voc.name, voc.smile, voc.source_pdb, voc.source_mol2, voc.source_pdbqt
 
     except Exception as e:
         raise ValueError("No se ecuentra el VOC en la Base de Datos:", e)
@@ -753,7 +753,7 @@ def proteins_ki_interactions(protein_id: int):
         # print(df)
 
         # return df.to_dict(orient="records"), protein.name
-        return df, protein.name, protein.sequence, protein.source_pdb
+        return df, protein.name, protein.sequence, protein.source_pdb, protein.source_pdbqt
 
     except Exception as e:
         raise ValueError("No se ecuentra la Proteina en la Base de Datos:", e)
