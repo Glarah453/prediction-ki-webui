@@ -1,6 +1,7 @@
 import subprocess
 import os
 from pathlib import Path
+from openbabel import pybel
 from multiprocessing import Pool
 
 BASE_DIR = Path.cwd()
@@ -21,7 +22,7 @@ def run_smina_docking(
     path_pdbqt_obp,
     path_pdbqt_voc,
     path_pdb_voc,
-    protein_id,
+    protein_name,
     voc_id,
     output_folder=DOCKING_FOLDER_RESULTS,
     log_folder=DOCKING_FOLDER_LOGS
@@ -38,8 +39,8 @@ def run_smina_docking(
     log_folder.mkdir(parents=True, exist_ok=True)
 
     # 🔥 Naming correcto
-    output_file = output_folder / f"{protein_id}_{voc_id}.sdf"
-    log_file = log_folder / f"{protein_id}_{voc_id}.txt"
+    output_file = output_folder / f"{protein_name}_{voc_id}.sdf"
+    log_file = log_folder / f"{protein_name}_{voc_id}.txt"
 
     # Ejecutable
     smina_exe = BASE_DIR / "app" / "ml" / "features" / "Smina" / "smina.static"
@@ -94,91 +95,96 @@ def run_smina_docking(
 
 
 
+def extract_sdf_descriptors(
+    sdf_path,
+    protein_id,
+    voc_id
+):
+    # Ruta absoluta
+    full_path = BASE_DIR / sdf_path
+
+    if not full_path.exists():
+        print(f"❌ ERROR: No existe archivo SDF en: {full_path}")
+        return None
+
+    try:
+        mol = next(pybel.readfile("sdf", str(full_path)))
+    except StopIteration:
+        print(f"❌ ERROR: Archivo vacío o inválido: {full_path}")
+        return None
+    except Exception as e:
+        print(f"❌ ERROR leyendo SDF: {e}")
+        return None
+
+    try:
+        descriptores = mol.calcdesc()
+
+        # Extras (igual que tu script)
+        descriptores["Masa_molecular"] = mol.molwt
+        descriptores["Carga"] = mol.charge
+
+        # 🔥 Metadata útil para DB / trazabilidad
+        # descriptores["protein_id"] = protein_id
+        # descriptores["voc_id"] = voc_id
+        # descriptores["archivo"] = str(sdf_path)
+
+        return descriptores
+
+    except Exception as e:
+        print(f"❌ ERROR calculando descriptores: {e}")
+        return None
 
 
 
 
-pdb_autobox_folder = "/files_3D/vocs_pdbs"
-output_dir = "/files_3D/docking_results"
-log_dir = "/files_3D/docking_logs"
 
-os.makedirs(output_dir, exist_ok=True)
-os.makedirs(log_dir, exist_ok=True)
+def extract_smina_log_data(
+    log_path,
+    protein_id,
+    voc_id
+):
+    full_path = BASE_DIR / log_path
 
-def docking_task(row):
-    protein_pdbqt = row['protein_pdbqt']
-    ligand_pdbqt = row['ligand_pdbqt']
+    if not full_path.exists():
+        print(f"❌ ERROR: No existe log en: {full_path}")
+        return None
 
-    ligand_name = os.path.basename(ligand_pdbqt).replace('.pdbqt', '')
-    autobox_ligand = os.path.join(pdb_autobox_folder, f"{ligand_name}.pdb")
+    mode_pattern = re.compile(r'^\s*(\d+)\s+(-?\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)')
 
-    if not os.path.exists(autobox_ligand):
-        print(f"❌ Archivo de autobox NO encontrado: {autobox_ligand}")
-        return
+    modes, affinities, rmsd_lb, rmsd_ub = [], [], [], []
 
-    prot_id = os.path.basename(protein_pdbqt).replace(".pdbqt", "")
-    output_file = os.path.join(output_dir, f"{prot_id}_{ligand_name}_docking.pdbqt")
-    log_file = os.path.join(log_dir, f"log_{prot_id}_{ligand_name}.txt")
+    try:
+        with open(full_path, 'r') as file:
+            for line in file:
+                m = mode_pattern.match(line)
+                if m:
+                    modes.append(int(m.group(1)))
+                    affinities.append(float(m.group(2)))
+                    rmsd_lb.append(float(m.group(3)))
+                    rmsd_ub.append(float(m.group(4)))
+    except Exception as e:
+        print(f"❌ ERROR leyendo log: {e}")
+        return None
 
-    command = f'/app/ml/features/Smina/smina.static --receptor "{protein_pdbqt}" --ligand "{ligand_pdbqt}" --autobox_ligand "{autobox_ligand}" --seed 42 --exhaustiveness 24 --num_modes 20 -o "{output_file}" --log "{log_file}"'
+    if not modes:
+        print(f"⚠️ WARNING: No se encontraron datos en {full_path}")
+        return None
 
-    print(f"🔹 Ejecutando docking: {ligand_name} → {prot_id}")
-    os.system(command)
+    # 🔥 Transformación estilo tu DataFrame → dict plano
+    data = {}
 
+    for i in range(len(modes)):
+        prefix = f"Fila {i+1} -"
+        data[prefix + 'Mode'] = modes[i]
+        data[prefix + 'Affinity (kcal/mol)'] = affinities[i]
+        data[prefix + 'RMSD l.b.'] = rmsd_lb[i]
+        data[prefix + 'RMSD u.b.'] = rmsd_ub[i]
 
+    # 🔥 Metadata (clave para tu pipeline)
+    # data["protein_id"] = protein_id
+    # data["voc_id"] = voc_id
+    # data["log_path"] = str(log_path)
 
-# Rutas de las carpetas donde están los PDB para autobox y donde guardar los resultados y logs
-# pdb_autobox_folder = '/files_3D/vocs_pdbs'  # Carpeta que contiene los archivos PDB para autobox
-# output_dir = "/files_3D/docking_results"
-# log_dir = "/files_3D/docking_logs"
-#
-# Crear las carpetas de salida si no existen
-os.makedirs(output_dir, exist_ok=True)
-os.makedirs(log_dir, exist_ok=True)
+    # data["best_affinity"] = min(affinities)
 
-# Función de docking para cada par proteína-ligando
-def docking_task(row):
-    protein_pdbqt = row['protein_pdbqt']
-    ligand_pdbqt = row['ligand_pdbqt']
-
-    # Buscar el archivo PDB correspondiente en la carpeta de autobox
-    ligand_name = os.path.basename(ligand_pdbqt).replace('.pdbqt', '')
-    autobox_ligand = os.path.join(pdb_autobox_folder, f"{ligand_name}.pdb")
-
-    # Verificar si el archivo PDB existe
-    if not os.path.exists(autobox_ligand):
-        print(f"Archivo de autobox no encontrado para {ligand_name}")
-        return
-
-    # Crear nombres de archivo de salida y logs
-    output_file = os.path.join(output_dir, f"{os.path.basename(protein_pdbqt).replace('.pdbqt', '')}_{ligand_name}_docking.sdf")
-    log_file = os.path.join(log_dir, f"log_{os.path.basename(protein_pdbqt).replace('.pdbqt', '')}_{ligand_name}.txt")
-
-    # Verificar rutas
-    print(f"Protein: {protein_pdbqt}, Ligand: {ligand_pdbqt}, Autobox Ligand: {autobox_ligand}")
-    print(f"Output File: {output_file}, Log File: {log_file}")
-
-    # Comando para realizar docking con smina
-    command = f'./smina.static -r "{protein_pdbqt}" -l "{ligand_pdbqt}" --autobox_ligand "{autobox_ligand}" --seed 42 --exhaustiveness 24 --num_modes 50 -o "{output_file}" --log "{log_file}"'
-    print(f"Running command: {command}")
-
-    # Ejecutar el comando
-    os.system(command)
-
-# Lista de parámetros para cada fila del DataFrame
-params_list = [row for _, row in df.iterrows()]
-
-# Ejecutar el docking en paralelo utilizando multiprocessing
-
-
-if __name__ == "__main__":
-    # main()
-    # Ejecutar sin multiprocessing
-    for _, row in df.iterrows():
-        docking_task(row)
-
-    with Pool() as pool:
-        pool.map(docking_task, params_list)
-
-
-    obabel_exe = BASE_DIR / "app" / "ml" / "features" / "Smina" / "smina.static"
+    return data

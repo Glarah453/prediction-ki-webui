@@ -8,6 +8,7 @@ import pandas as pd
 from meeko import MoleculePreparation
 from openbabel import openbabel
 from rdkit import Chem
+from mordred import Calculator, descriptors
 from rdkit.Chem import AllChem
 import subprocess
 from pathlib import Path
@@ -71,6 +72,45 @@ def calculate_descriptors_for_smiles(smiles_list):
     df = pd.DataFrame(descriptors_list)
 
     return df
+
+
+
+def generate_voc_features_mordred(smile: str) -> dict:
+    """
+    Genera descriptores Mordred a partir de un SMILES y retorna un dict limpio.
+    Optimizado para la plataforma de predicción de Ki.
+    """
+    try:
+        # 1. Convertir SMILES a objeto Mol de RDKit
+        mol = Chem.MolFromSmiles(smile)
+        if mol is None:
+            raise ValueError(f"SMILES inválido: {smile}")
+
+        # 2. Inicializar el calculador (usamos todos los descriptores 2D)
+        # Ignoramos los 3D por ahora debido a los problemas de transformación pdb/pdbqt
+        calc = Calculator(descriptors, ignore_3D=True)
+
+        # 3. Calcular descriptores
+        result = calc(mol)
+
+        # 4. Convertir a diccionario y limpiar valores no numéricos
+        # Mordred a veces devuelve objetos de error si un descriptor falla; 
+        # esto los convierte a NaN para que Pandas/XGBoost no fallen.
+        results_dict = result.asdict()
+        
+        # Limpieza: Convertir errores de Mordred a None/NaN
+        cleaned_dict = {
+            k: (float(v) if not isinstance(v, Exception) and v is not None else None) 
+            for k, v in results_dict.items()
+        }
+
+        return cleaned_dict
+
+    except Exception as e:
+        raise RuntimeError(
+            f"Error al calcular descriptores Mordred para {smile}: {e}"
+        )
+
 
 
 # df4 = df1

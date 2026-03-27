@@ -8,6 +8,7 @@ from app.db.models import (
     Protein,
     TrainingPair,
     VOCFeatures,
+    VOCFeaturesMordred,
     ProteinFeatures,
     TrainingPair,
     SminaTrainingPair,
@@ -27,8 +28,15 @@ from app.core.task_cache import (
 )
 # from app.db.models import Protein, VOC, TrainingPair, SminaTrainingPair
 # from app.ml.features.esm_pipeline import ProteinPipeline
-from app.ml.features.voc_features import generate_voc_features, convert_smile_to_pdb, convert_pdb_to_mol2, convert_pdb_to_pdbqt
-from app.ml.features.protein_features import generate_protein_features, convert_sequence_to_pdb, convert_protein_to_pdbqt, delete_pdb_clean
+from app.ml.features.voc_features import (
+    generate_voc_features, convert_smile_to_pdb, convert_pdb_to_mol2, convert_pdb_to_pdbqt, generate_voc_features_mordred
+)
+from app.ml.features.protein_features import (
+    generate_protein_features, convert_sequence_to_pdb, convert_protein_to_pdbqt, delete_pdb_clean
+)
+from app.ml.features.smina_control import (
+    run_smina_docking, extract_sdf_descriptors, extract_smina_log_data
+)
 import pandas as pd
 import os
 import io
@@ -40,8 +48,12 @@ import math
 chile_tz = pytz.timezone('America/Santiago')
 
 
-VOC_FEATURE_SET = "padelpy_v1"
-PROTEIN_FEATURE_SET = "pypro3_v1"
+VOC_FEATURE_SET = "padelpy_v2"
+PROTEIN_FEATURE_SET = "pypro3_v2"
+
+MORDRED_FEATURE_SET = "mordred_v2"
+
+SMINA_FEATURE_SET = "smina_v2"
 
 PDB_FOLDER_VOCS = "/files_3D/vocs_pdbs"
 MOL2_FOLDER_VOCS = "/files_3D/vocs_mols"
@@ -227,6 +239,16 @@ def ingest_dataset(df, user_id, task_id: str):
                     feature_set=VOC_FEATURE_SET,
                     features=voc_desc
                 ))
+
+                voc_desc_mordred = generate_voc_features_mordred(smile)
+                voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')                
+
+                db.add(VOCFeaturesMordred(
+                    user_id=user_id,
+                    voc_id=voc.id,
+                    feature_set=MORDRED_FEATURE_SET,
+                    features=voc_desc_mordred
+                ))
                 # Mensaje de creación de nuevo compuesto
                 append_task_message(task_id, f"✨ Nuevo compuesto registrado: {row.compound_name}")
 
@@ -292,6 +314,8 @@ def ingest_dataset(df, user_id, task_id: str):
                 # Mensaje de creación de nueva proteína
                 append_task_message(task_id, f"🧬 Nueva proteína registrada: {row.protein_name}")
 
+            
+            
 
             # =====================
             # TRAINING PAIR
@@ -314,8 +338,58 @@ def ingest_dataset(df, user_id, task_id: str):
                 inserted["pairs"] += 1
                 if new_entry_pair.version_set != "v1":
                     append_task_message(task_id, f"🔄 Actualizada interacción a {new_entry_pair.version_set}: {row.compound_name} <-> {row.protein_name}")
+                else:
+                    append_task_message(task_id, f"🧬 Nueva interacción registrada: {row.compound_name} <-> {row.protein_name}")
                 # Aquí puedes mandar el mensaje de "Versión X creada" al task_id
                 # Lista de campos opcionales a verificar
+
+                if  pdbqt_file_protein and path_pdbqt and path_pdb:
+                    append_task_message(task_id, f"✨🧬 Ejecutando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+
+                    path_sdf, path_log = run_smina_docking(
+                        path_pdbqt_obp=pdbqt_file_protein,
+                        path_pdbqt_voc=path_pdbqt,
+                        path_pdb_voc=path_pdb,
+                        protein_id=protein.name,
+                        voc_id=voc.id
+                    )
+                    if path_sdf and path_log:
+                        created_files.append(path_sdf)
+                        created_files.append(path_log)
+
+                        print("Exito al crear los archivos de smina docking")
+                        append_task_message(task_id, f"✨🧬 Ejecutando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+
+                        desc_sdf = extract_sdf_descriptors(
+                            sdf_path=path_sdf,
+                            protein_id=protein.name,
+                            voc_id=voc.id
+                        )
+
+                        log_data = extract_smina_log_data(
+                            log_path=path_log,
+                            protein_id=protein.name,
+                            voc_id=voc.id
+                        )
+
+                        final_vector_smina_descriptor = {**desc_sdf, **log_data}
+
+                        new_extry_smina = SminaTrainingPair(
+                            user_id=user_id,
+                            protein_id=protein.id,
+                            voc_id=voc.id,
+                            training_pair_id=new_entry_pair.id,
+                            feature_set=SMINA_FEATURE_SET, 
+                            features=final_vector_smina_descriptor
+                            # npn_concentration=npn,
+                            # ic50=ic50,
+                        )
+
+                        db.add(new_extry_smina)
+
+                        append_task_message(task_id, f"✨🧬 Ejecutando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+
+
                 datos_newa = [
                     # ("npn", row.npn),
                     # ("ic50", row.ic50),
@@ -569,8 +643,21 @@ def ingest_interaction(
             db.add(new_entry_pair)
             db.flush()
             inserted["pairs"] += 1
+
             if new_entry_pair.version_set != "v1":
                 append_task_message(task_id, f"🔄 Actualizada interacción a {new_entry_pair.version_set}: {compound_name} <-> {protein_name}")
+
+            # new_extry_smina = SminaTrainingPair(
+            #     user_id=user_id,
+            #     protein_id=protein.id,
+            #     voc_id=voc.id,
+            #     training_pair_id=new_entry_pair.id,
+            #     feature_set=PROTEIN_FEATURE_SET, 
+            #     features=prot_desc
+            #     # npn_concentration=npn,
+            #     # ic50=ic50,
+            # )
+
             # Aquí puedes mandar el mensaje de "Versión X creada" al task_id
             # Lista de campos opcionales a verificar
             datos_newa = [
@@ -681,6 +768,7 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
         affinity=aff_value,
         version_set=new_version
     )
+
     
     return new_entry
 

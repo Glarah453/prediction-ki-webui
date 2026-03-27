@@ -167,7 +167,7 @@ def convert_protein_to_pdbqt(input_pdb_path, output_folder=PDBQT_FOLDER_PROTEINS
         #     except Exception as e:
         #         print(f"⚠️ No se pudo borrar el temporal (está en uso): {e}")
 
-        prepare_receptor(in_file, out_file)  
+        prepare_receptor(input_path, full_pdbqt_path)  
 
         with open(full_pdbqt_path, "w") as f:
             f.write(pdbqt_string)
