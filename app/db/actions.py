@@ -43,6 +43,7 @@ import io
 from datetime import datetime, timedelta
 import pytz
 import math
+import json
 
 
 chile_tz = pytz.timezone('America/Santiago')
@@ -158,6 +159,13 @@ def ingest_dataset(df, user_id, task_id: str):
         for i, row in enumerate(df.itertuples(index=False), 1):
         # for row in df.itertuples(index=False):
 
+            # ✅ Inicializar variables por fila para evitar UnboundLocalError
+            path_pdb = None
+            path_mol2 = None
+            path_pdbqt = None
+            pdb_file_protein = None
+            pdbqt_file_protein = None
+
             # 🛑 VERIFICACIÓN DE CANCELACIÓN (Usando tu lógica existente)
             if is_task_cancelled(task_id):
                 append_task_message(task_id,  f"⛔ Ingesta cancelada por el usuario en la fila {i}/{total_rows}")
@@ -233,24 +241,31 @@ def ingest_dataset(df, user_id, task_id: str):
 
                 voc_desc = generate_voc_features(smile)
                 voc_desc = pd.to_numeric(voc_desc, errors='coerce')
+                voc_desc_clean = clean_nan(voc_desc.to_dict() if hasattr(voc_desc, 'to_dict') else dict(voc_desc))
                 db.add(VOCFeatures(
                     user_id=user_id,
                     voc_id=voc.id,
                     feature_set=VOC_FEATURE_SET,
-                    features=voc_desc
+                    features=voc_desc_clean
                 ))
 
                 voc_desc_mordred = generate_voc_features_mordred(smile)
-                voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')                
+                voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')
+                voc_desc_mordred_clean = clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))
 
                 db.add(VOCFeaturesMordred(
                     user_id=user_id,
                     voc_id=voc.id,
                     feature_set=MORDRED_FEATURE_SET,
-                    features=voc_desc_mordred
+                    features=voc_desc_mordred_clean
                 ))
                 # Mensaje de creación de nuevo compuesto
                 append_task_message(task_id, f"✨ Nuevo compuesto registrado: {row.compound_name}")
+
+            # ✅ Si ya existía o se acaba de crear, leer rutas desde el objeto
+            path_pdb = voc.source_pdb
+            path_mol2 = voc.source_mol2
+            path_pdbqt = voc.source_pdbqt
 
             # =====================
             # PROTEIN
@@ -305,16 +320,20 @@ def ingest_dataset(df, user_id, task_id: str):
                         raise ValueError(f"No se pudo generar el PDBQT para {row.protein_name}")
 
                 prot_desc = generate_protein_features(sequence)
+                prot_desc = pd.to_numeric(prot_desc, errors='coerce')
+                prot_desc_clean = clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
                 db.add(ProteinFeatures(
                     user_id=user_id,
                     protein_id=protein.id,
                     feature_set=PROTEIN_FEATURE_SET, 
-                    features=prot_desc
+                    features=prot_desc_clean
                 ))
                 # Mensaje de creación de nueva proteína
                 append_task_message(task_id, f"🧬 Nueva proteína registrada: {row.protein_name}")
 
-            
+            # ✅ Igual para proteína
+            pdb_file_protein = protein.source_pdb
+            pdbqt_file_protein = protein.source_pdbqt
             
 
             # =====================
@@ -343,14 +362,14 @@ def ingest_dataset(df, user_id, task_id: str):
                 # Aquí puedes mandar el mensaje de "Versión X creada" al task_id
                 # Lista de campos opcionales a verificar
 
-                if  pdbqt_file_protein and path_pdbqt and path_pdb:
+                if pdbqt_file_protein and path_pdb and path_pdbqt:
                     append_task_message(task_id, f"✨🧬 Ejecutando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
 
                     path_sdf, path_log = run_smina_docking(
                         path_pdbqt_obp=pdbqt_file_protein,
                         path_pdbqt_voc=path_pdbqt,
                         path_pdb_voc=path_pdb,
-                        protein_id=protein.name,
+                        protein_name=protein.name,
                         voc_id=voc.id
                     )
                     if path_sdf and path_log:
@@ -358,7 +377,7 @@ def ingest_dataset(df, user_id, task_id: str):
                         created_files.append(path_log)
 
                         print("Exito al crear los archivos de smina docking")
-                        append_task_message(task_id, f"✨🧬 Ejecutando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+                        append_task_message(task_id, f"✨🧬✅ Exito en Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
 
                         desc_sdf = extract_sdf_descriptors(
                             sdf_path=path_sdf,
@@ -372,22 +391,31 @@ def ingest_dataset(df, user_id, task_id: str):
                             voc_id=voc.id
                         )
 
-                        final_vector_smina_descriptor = {**desc_sdf, **log_data}
+                        # ✅ Verificar antes de mergear
+                        if desc_sdf is None or log_data is None:
+                            append_task_message(task_id, f"⚠️ No se pudieron extraer descriptores de docking para {row.compound_name} <-> {row.protein_name}, se omite SminaTrainingPair.")
+                        else:
 
-                        new_extry_smina = SminaTrainingPair(
-                            user_id=user_id,
-                            protein_id=protein.id,
-                            voc_id=voc.id,
-                            training_pair_id=new_entry_pair.id,
-                            feature_set=SMINA_FEATURE_SET, 
-                            features=final_vector_smina_descriptor
-                            # npn_concentration=npn,
-                            # ic50=ic50,
-                        )
+                            final_vector_smina_descriptor = {**desc_sdf, **log_data}
 
-                        db.add(new_extry_smina)
+                            final_vector_smina_descriptor = clean_nan(final_vector_smina_descriptor)
 
-                        append_task_message(task_id, f"✨🧬 Ejecutando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+                            new_extry_smina = SminaTrainingPair(
+                                user_id=user_id,
+                                protein_id=protein.id,
+                                voc_id=voc.id,
+                                training_pair_id=new_entry_pair.id,
+                                feature_set=SMINA_FEATURE_SET, 
+                                features=final_vector_smina_descriptor
+                                # npn_concentration=npn,
+                                # ic50=ic50,
+                            )
+
+                            db.add(new_extry_smina)
+
+                            append_task_message(task_id, f"✨🧬 Guardando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+                    else:
+                        append_task_message(task_id, f"⚠️ Docking falló para {row.compound_name} <-> {row.protein_name}, se omite.")
 
 
                 datos_newa = [
@@ -773,4 +801,12 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
     return new_entry
 
 
-
+def clean_nan(obj):
+    """Reemplaza NaN e Inf por None recursivamente en dicts/listas."""
+    if isinstance(obj, dict):
+        return {k: clean_nan(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [clean_nan(v) for v in obj]
+    elif isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+        return None
+    return obj

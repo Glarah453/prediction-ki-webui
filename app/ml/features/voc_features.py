@@ -268,10 +268,59 @@ def clean_and_minimize_pdb(pdb_path):
 #         return None
 #
 
+# def convert_pdb_to_pdbqt(input_pdb_path, voc_id, output_folder=PDBQT_FOLDER_VOCS):
+#     print("🔴🔴🔴 ENTRANDO A convert_pdb_to_pdbqt 🔴🔴🔴")  # ← primera línea
+#     # --- RECONSTRUCCIÓN DE RUTA INPUT ---
+#     input_path = BASE_DIR / input_pdb_path
+#
+#     output_folder = Path(output_folder)
+#     output_folder.mkdir(parents=True, exist_ok=True)
+#     full_pdbqt_path = output_folder / f"{voc_id}.pdbqt"
+#
+#     if not input_path.exists():
+#         print(f"❌ ERROR: El archivo PDB de entrada no existe: {input_path}")
+#         return None
+#
+#     try:
+#         # # Pasamos la ruta COMPLETA a la función de limpieza
+#         # mol = clean_and_minimize_pdb(input_path)
+#         # if mol is None:
+#         #     return None
+#         #
+#         # prep = MoleculePreparation()
+#         # prep.prepare(mol)
+#         # pdbqt_string = prep.write_pdbqt_string()
+#
+#         input_path = str(input_path)
+#         full_pdbqt_path = str(full_pdbqt_path)
+#
+#         # ✅ Esperar que el archivo esté completamente escrito
+#         time.sleep(0.3)
+#
+#         size = os.path.getsize(input_path)
+#         print(f"DEBUG tamaño archivo: {size} bytes")
+#
+#         if size == 0:
+#             print(f"❌ Archivo PDB vacío: {input_path}")
+#             return None
+#
+#
+#         prepare_ligand(input_path, full_pdbqt_path)
+#
+#
+#         # with open(full_pdbqt_path, "w") as f:
+#         #     f.write(pdbqt_string)
+#
+#         print(f"✅ PDBQT creado en: {full_pdbqt_path}")
+#         # return str(full_pdbqt_path.relative_to(BASE_DIR))
+#         return str(Path(full_pdbqt_path).relative_to(BASE_DIR))
+#     except Exception as e:
+#         print(f"❌ Error PDBQT id {voc_id}: {e}")
+#         return None
+
+
 def convert_pdb_to_pdbqt(input_pdb_path, voc_id, output_folder=PDBQT_FOLDER_VOCS):
-    # --- RECONSTRUCCIÓN DE RUTA INPUT ---
     input_path = BASE_DIR / input_pdb_path
-    
     output_folder = Path(output_folder)
     output_folder.mkdir(parents=True, exist_ok=True)
     full_pdbqt_path = output_folder / f"{voc_id}.pdbqt"
@@ -281,23 +330,47 @@ def convert_pdb_to_pdbqt(input_pdb_path, voc_id, output_folder=PDBQT_FOLDER_VOCS
         return None
 
     try:
-        # # Pasamos la ruta COMPLETA a la función de limpieza
-        # mol = clean_and_minimize_pdb(input_path)
-        # if mol is None:
-        #     return None
-        #
-        # prep = MoleculePreparation()
-        # prep.prepare(mol)
-        # pdbqt_string = prep.write_pdbqt_string()
+        # ✅ Convertir a str puro explícitamente
+        input_str = str(input_path)
+        output_str = str(full_pdbqt_path)
 
-        prepare_ligand(input_path, full_pdbqt_path)
+        ext = os.path.splitext(input_str)[1][1:].lower()
 
+        obc = openbabel.OBConversion()
+        obc.SetInAndOutFormats(ext, "pdbqt")
+        mol = openbabel.OBMol()
 
-        with open(full_pdbqt_path, "w") as f:
-            f.write(pdbqt_string)
-            
-        print(f"✅ PDBQT creado en: {full_pdbqt_path}")
-        return str(full_pdbqt_path.relative_to(BASE_DIR))
+        print(f"[1/5] Cargando ligando: {input_str}")
+        obc.ReadFile(mol, input_str)  # ← str puro, sin Path
+
+        print(f"  → Átomos: {mol.NumAtoms()}")
+
+        mol.AddHydrogens()
+
+        coords_missing = False
+        for atom in openbabel.OBMolAtomIter(mol):
+            x, y, z = atom.GetX(), atom.GetY(), atom.GetZ()
+            if abs(x) < 1e-6 and abs(y) < 1e-6 and abs(z) < 1e-6:
+                coords_missing = True
+                break
+
+        if coords_missing:
+            print("[3/5] Faltan coordenadas → generando estructura 3D...")
+            builder = openbabel.OBBuilder()
+            builder.Build(mol)
+        else:
+            print("[3/5] Coordenadas correctas")
+
+        print("[4/5] Calculando cargas Gasteiger...")
+        charge = openbabel.OBChargeModel.FindType("gasteiger")
+        charge.ComputeCharges(mol)
+
+        print("[5/5] Escribiendo PDBQT...")
+        obc.WriteFile(mol, output_str)  # ← str puro, sin Path
+
+        print(f"✅ PDBQT creado en: {output_str}")
+        return str(Path(full_pdbqt_path).relative_to(BASE_DIR))
+
     except Exception as e:
         print(f"❌ Error PDBQT id {voc_id}: {e}")
         return None

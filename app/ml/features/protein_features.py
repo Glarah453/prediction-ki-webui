@@ -124,56 +124,19 @@ def convert_protein_to_pdbqt(input_pdb_path, output_folder=PDBQT_FOLDER_PROTEINS
     # parser = PDBParser(QUIET=True)
     
     try:
-        # structure = parser.get_structure("prot", str(input_path))
-        # for model in structure:
-        #     for chain in model:
-        #         for residue in list(chain):
-        #             if residue.get_resname().strip() == "HOH":
-        #                 chain.detach_child(residue.id)
-        #
-        # # Ruta temporal completa
-        # clean_pdb_path = output_folder / filename.replace(".pdb", "_clean.pdb")
-        #
-        # # Guardar PDB limpio
-        # io = PDBIO()
-        # io.set_structure(structure)
-        # io.save(str(clean_pdb_path))
-        #
-        # # FIX PARA WINDOWS: Forzar limpieza de IO antes de seguir
-        # del io
-        #
-        # # Conversión con OpenBabel
-        # obConversion = openbabel.OBConversion()
-        # obConversion.SetInAndOutFormats("pdb", "pdbqt")
-        # mol = openbabel.OBMol()
-        #
-        # success = obConversion.ReadFile(mol, str(clean_pdb_path))
-        # if not success:
-        #     raise Exception("OpenBabel no pudo leer el PDB temporal.")
 
         full_pdbqt_path = output_folder / filename.replace(".pdb", ".pdbqt")
-        # obConversion.WriteFile(mol, str(full_pdbqt_path))
 
-        # # Intento de eliminación del temporal
-        # if clean_pdb_path.exists():
-        #     # Pequeña pausa para asegurar que OpenBabel soltó el archivo
-        #     mol.Clear()
-        #     del mol
-        #     del obConversion
-        #     time.sleep(0.2) 
-        #     try:
-        #         os.remove(clean_pdb_path)
-        #         print(f"✅ Temporal {clean_pdb_path.name} eliminado.")
-        #     except Exception as e:
-        #         print(f"⚠️ No se pudo borrar el temporal (está en uso): {e}")
+        input_path = str(input_path)
+        full_pdbqt_path = str(full_pdbqt_path)
 
         prepare_receptor(input_path, full_pdbqt_path)  
 
-        with open(full_pdbqt_path, "w") as f:
-            f.write(pdbqt_string)
+        # with open(full_pdbqt_path, "w") as f:
+        #     f.write(pdbqt_string)
 
         # Retornar ruta relativa para la DB
-        return str(full_pdbqt_path.relative_to(BASE_DIR))
+        return str(Path(full_pdbqt_path).relative_to(BASE_DIR))
 
     except Exception as e:
         print(f"❌ Error en conversión de proteína {filename}: {e}")
