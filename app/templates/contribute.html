@@ -544,6 +544,13 @@ async function pollTask(taskId) {
         text_bar.innerText = data.progress + "%";
     }
 
+    const time = document.getElementById("time");
+
+    if (time && data.times && time.innerText !== data.times) {
+    // if (data.times) {
+        time.innerText = "⏳ " + data.times;
+    }
+
     // 3. Actualizar mensaje de estado (Ej: "Procesando fila 10/100")
     if (msg_trial && data.message) {
         msg_trial.innerText = "🔍 " + data.message;

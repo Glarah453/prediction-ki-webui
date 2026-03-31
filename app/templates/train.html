@@ -1335,6 +1335,7 @@ async function pollTask(taskId) {
             li.className = "text-[13px] text-gray-600 mb-1";
             li.textContent = msg.text;
             ul.appendChild(li);
+            ul.scrollTop = ul.scrollHeight;
         });
 
         lastMessageCount = data.messages.length;
