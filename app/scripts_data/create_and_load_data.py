@@ -445,7 +445,7 @@ def main():
         load_training_pairs(db)
         load_smina_training_pairs(db)
         # create_smina_pairs()
-        # load_smina_descriptors_pairs(db)
+        load_smina_descriptors_pairs(db)
         end_time = time.time()
         print("Time total: ", end_time - start_time)
     finally:

@@ -9,8 +9,8 @@ from app.core.cloudinary_upload import upload_news_image, delete_news_image   # 
 # from app.core.pagination import generate_pagination
 from app.db.crud import (
     get_changes_with_training_pairs,
-    # get_changes_with_proteins,
-    # get_changes_with_vocs,
+    get_changes_with_proteins,
+    get_changes_with_vocs,
     get_all_users,
     get_user_info_by_id,
     update_role_user,
@@ -45,6 +45,8 @@ def _admin_or_403(request: Request):
 def dashboard_page(request: Request, tab: str = "tabla_pair"):
     try:
         change_pairs = get_changes_with_training_pairs()
+        change_proteins = get_changes_with_proteins()
+        change_vocs = get_changes_with_vocs()
         alls_users   = get_all_users()
         news_items   = admin_news_list()
 
@@ -52,13 +54,17 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
         alls_users['last_edit'] = alls_users['last_edit'].astype(object).where(
             alls_users['last_edit'].notna(), other=None
         )
-        print(change_pairs)
-        print(alls_users)
-        print(news_items)
+        # print(change_pairs)
+        # print(change_proteins)
+        # print(change_vocs)
+        # print(alls_users)
+        # print(news_items)
  
         return templates.TemplateResponse("dashboard.html", {
             "request":      request,
             "change_pairs": change_pairs.to_dict(orient="records"),
+            "change_proteins": change_proteins.to_dict(orient="records"),
+            "change_vocs": change_vocs.to_dict(orient="records"),
             "alls_users":   alls_users.to_dict(orient="records"),
             "news_items":   news_items.to_dict(orient="records"),
             "active_tab":   tab,

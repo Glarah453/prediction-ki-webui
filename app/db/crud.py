@@ -14,8 +14,8 @@ from app.db.models import (
     TrainingPair,
     SminaTrainingPair,
     ChangeDataTrainingPairs,
-    # ChangeDataProtein,
-    # ChangeDataVOC
+    ChangeDataProtein,
+    ChangeDataVOC
 
 )
 from datetime import datetime, timedelta
@@ -217,88 +217,88 @@ def get_changes_with_training_pairs():
 
         
 
-# def get_changes_with_proteins():
-#     db: Session = SessionLocal()
-#     try:
-#         query = (
-#             db.query(
-#                 # Usuario que hizo el cambio
-#                 User.username.label("edited_by"),
-#                 User.photo_url.label("user_avatar"),
-#                 User.role.label("user_role"),
-#                 User.email.label("email"),
-#                 # Proteína y VOC
-#                 Protein.id.label("protein_id"),
-#                 Protein.name.label("protein_name"),
-#                 # Detalle del cambio
-#                 ChangeDataProtein.column_name,
-#                 ChangeDataProtein.old_value,
-#                 ChangeDataProtein.new_value,
-#                 ChangeDataProtein.is_new,
-#                 ChangeDataProtein.date_edit,
-#             )
-#             .join(Protein, ChangeDataProtein.protein_id == Protein.id)
-#             .join(User, ChangeDataProtein.user_id == User.id)
-#             # .join(Protein, TrainingPair.protein_id == Protein.id)
-#             # .join(VOC, TrainingPair.voc_id == VOC.id)
-#             .order_by(ChangeDataProtein.date_edit.desc())
-#             .all()
-#         )
-#         # return query
-#         #
-#         df = pd.DataFrame([row._mapping for row in query])
-#         # df['id_pair'] = df['id_pair'].astype(str)
-#
-#         # print(df)
-#
-#         return df
-#
-#     except Exception as e:
-#         raise ValueError("No se puede obtener los datos de la db...", e)
-#     finally:
-#         db.close()
-#
-#
-# def get_changes_with_vocs():
-#     db: Session = SessionLocal()
-#     try:
-#         query = (
-#             db.query(
-#                 # Usuario que hizo el cambio
-#                 User.username.label("edited_by"),
-#                 User.photo_url.label("user_avatar"),
-#                 User.role.label("user_role"),
-#                 User.email.label("email"),
-#                 # Proteína y VOC
-#                 VOC.id.label("voc_id"),
-#                 VOC.name.label("voc_name"),
-#                 # Detalle del cambio
-#                 ChangeDataVOC.column_name,
-#                 ChangeDataVOC.old_value,
-#                 ChangeDataVOC.new_value,
-#                 ChangeDataVOC.is_new,
-#                 ChangeDataVOC.date_edit,
-#             )
-#             .join(VOC, ChangeDataVOC.voc_id == VOC.id)
-#             .join(User, ChangeDataVOC.user_id == User.id)
-#             # .join(Protein, TrainingPair.protein_id == Protein.id)
-#             # .join(VOC, TrainingPair.voc_id == VOC.id)
-#             .order_by(ChangeDataVOC.date_edit.desc())
-#             .all()
-#         )
-#         # return query
-#         #
-#         df = pd.DataFrame([row._mapping for row in query])
-#         # df['id_pair'] = df['id_pair'].astype(str)
-#
-#         # print(df)
-#
-#         return df
-#
-#     except Exception as e:
-#         raise ValueError("No se puede obtener los datos de la db...", e)
-#     finally:
-#         db.close()
+def get_changes_with_proteins():
+    db: Session = SessionLocal()
+    try:
+        query = (
+            db.query(
+                # Usuario que hizo el cambio
+                # User.username.label("edited_by"),
+                User.photo_url.label("user_avatar"),
+                User.role.label("user_role"),
+                User.email.label("email"),
+                # Proteína y VOC
+                Protein.id.label("protein_id"),
+                Protein.name.label("protein_name"),
+                # Detalle del cambio
+                ChangeDataProtein.column_name,
+                ChangeDataProtein.old_value,
+                ChangeDataProtein.new_value,
+                # ChangeDataProtein.is_new,
+                ChangeDataProtein.date_edit,
+            )
+            .join(Protein, ChangeDataProtein.protein_id == Protein.id)
+            .join(User, ChangeDataProtein.user_id == User.id)
+            # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # .join(VOC, TrainingPair.voc_id == VOC.id)
+            .order_by(ChangeDataProtein.date_edit.desc())
+            .all()
+        )
+        # return query
+        #
+        df = pd.DataFrame([row._mapping for row in query])
+        # df['id_pair'] = df['id_pair'].astype(str)
+
+        # print(df)
+
+        return df
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
+
+
+def get_changes_with_vocs():
+    db: Session = SessionLocal()
+    try:
+        query = (
+            db.query(
+                # Usuario que hizo el cambio
+                # User.username.label("edited_by"),
+                User.photo_url.label("user_avatar"),
+                User.role.label("user_role"),
+                User.email.label("email"),
+                # Proteína y VOC
+                VOC.id.label("voc_id"),
+                VOC.name.label("voc_name"),
+                # Detalle del cambio
+                ChangeDataVOC.column_name,
+                ChangeDataVOC.old_value,
+                ChangeDataVOC.new_value,
+                # ChangeDataVOC.is_new,
+                ChangeDataVOC.date_edit,
+            )
+            .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            .join(User, ChangeDataVOC.user_id == User.id)
+            # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # .join(VOC, TrainingPair.voc_id == VOC.id)
+            .order_by(ChangeDataVOC.date_edit.desc())
+            .all()
+        )
+        # return query
+        #
+        df = pd.DataFrame([row._mapping for row in query])
+        # df['id_pair'] = df['id_pair'].astype(str)
+
+        # print(df)
+
+        return df
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+    finally:
+        db.close()
 
 
 def get_all_users():
