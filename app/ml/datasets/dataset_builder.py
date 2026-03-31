@@ -74,9 +74,11 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
     # -----------------------------
     # 2️⃣ VOC features (Carga de descriptores químicos)
     # -----------------------------
-    voc_feats = db.query(VOCFeatures.voc_id, VOCFeatures.features).filter(
-        VOCFeatures.feature_set == VOC_FEATURE_SET
-    ).all()
+    # voc_feats = db.query(VOCFeatures.voc_id, VOCFeatures.features).filter(
+    #     VOCFeatures.feature_set == VOC_FEATURE_SET
+    # ).all()
+
+    voc_feats = db.query(VOCFeatures.voc_id, VOCFeatures.features).all()
 
     df_voc = pd.DataFrame(voc_feats, columns=["voc_id", "features"])
     df_voc = pd.concat([
@@ -88,9 +90,11 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
     # -----------------------------
     # 3️⃣ Protein features (Carga de descriptores de proteína)
     # -----------------------------
-    prot_feats = db.query(ProteinFeatures.protein_id, ProteinFeatures.features).filter(
-        ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
-    ).all()
+    # prot_feats = db.query(ProteinFeatures.protein_id, ProteinFeatures.features).filter(
+    #     ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
+    # ).all()
+
+    prot_feats = db.query(ProteinFeatures.protein_id, ProteinFeatures.features).all()
 
     df_prot = pd.DataFrame(prot_feats, columns=["protein_id", "features"])
     df_prot = pd.concat([
@@ -182,11 +186,15 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
     # -----------------------------
     # 2️⃣ VOC features
     # -----------------------------
+    # voc_feats = db.query(
+    #     VOCFeatures.voc_id,
+    #     VOCFeatures.features
+    # ).filter(
+    #     VOCFeatures.feature_set == VOC_FEATURE_SET
+    # ).all()
     voc_feats = db.query(
         VOCFeatures.voc_id,
         VOCFeatures.features
-    ).filter(
-        VOCFeatures.feature_set == VOC_FEATURE_SET
     ).all()
 
     df_voc = pd.DataFrame(voc_feats, columns=["voc_id", "features"])
@@ -200,11 +208,16 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
     # -----------------------------
     # 3️⃣ Protein features
     # -----------------------------
+    # prot_feats = db.query(
+    #     ProteinFeatures.protein_id,
+    #     ProteinFeatures.features
+    # ).filter(
+    #     ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
+    # ).all()
+
     prot_feats = db.query(
         ProteinFeatures.protein_id,
         ProteinFeatures.features
-    ).filter(
-        ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
     ).all()
 
     df_prot = pd.DataFrame(prot_feats, columns=["protein_id", "features"])
@@ -223,6 +236,26 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
         .merge(df_voc, on="voc_id", how="inner")
         .merge(df_prot, on="protein_id", how="inner")
     )
+
+
+    # print("df_pairs:", len(df_pairs))
+    # print("df_voc:", len(df_voc))
+    # print("df_prot:", len(df_prot))
+    #
+    #
+    # print("pairs únicos voc:", df_pairs["voc_id"].nunique())
+    # print("voc con features:", df_voc["voc_id"].nunique())
+    #
+    # print("pairs únicos protein:", df_pairs["protein_id"].nunique())
+    # print("protein con features:", df_prot["protein_id"].nunique())
+    #
+    #
+    # missing_voc = set(df_pairs["voc_id"]) - set(df_voc["voc_id"])
+    # missing_prot = set(df_pairs["protein_id"]) - set(df_prot["protein_id"])
+    #
+    # print("VOC faltantes:", missing_voc)
+    # print("Proteínas faltantes:", missing_prot)
+
 
 
     cols_to_drop = ["voc_id", "protein_id"]
@@ -301,11 +334,17 @@ def build_raw_dataset_smina_evaluation(db: Session, versions_list: list, n_data=
     # -----------------------------
     # 2️⃣ VOC Mordred features
     # -----------------------------
+    # voc_feats = db.query(
+    #     VOCFeaturesMordred.voc_id,
+    #     VOCFeaturesMordred.features
+    # ).filter(
+    #     VOCFeaturesMordred.feature_set == VOC_FEATURE_MORDRED_SET
+    # ).all()
+
+
     voc_feats = db.query(
         VOCFeaturesMordred.voc_id,
         VOCFeaturesMordred.features
-    ).filter(
-        VOCFeaturesMordred.feature_set == VOC_FEATURE_MORDRED_SET
     ).all()
 
     df_voc = pd.DataFrame(voc_feats, columns=["voc_id", "features"])
@@ -318,11 +357,16 @@ def build_raw_dataset_smina_evaluation(db: Session, versions_list: list, n_data=
     # -----------------------------
     # 3️⃣ Protein features
     # -----------------------------
+    # prot_feats = db.query(
+    #     ProteinFeatures.protein_id,
+    #     ProteinFeatures.features
+    # ).filter(
+    #     ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
+    # ).all()
+
     prot_feats = db.query(
         ProteinFeatures.protein_id,
         ProteinFeatures.features
-    ).filter(
-        ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
     ).all()
 
     df_prot = pd.DataFrame(prot_feats, columns=["protein_id", "features"])
@@ -389,6 +433,7 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
     # Consulta final uniendo con SminaTrainingPair para traer los features
     query = (
         select(
+            # SminaTrainingPair.id,
             subq_pairs.c.id,
             subq_pairs.c.voc_id,
             subq_pairs.c.protein_id,
@@ -421,11 +466,17 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
     # -----------------------------
     # 2️⃣ VOC Mordred features
     # -----------------------------
+    # voc_feats = db.query(
+    #     VOCFeaturesMordred.voc_id,
+    #     VOCFeaturesMordred.features
+    # ).filter(
+    #     VOCFeaturesMordred.feature_set == VOC_FEATURE_MORDRED_SET
+    # ).all()
+
+
     voc_feats = db.query(
         VOCFeaturesMordred.voc_id,
         VOCFeaturesMordred.features
-    ).filter(
-        VOCFeaturesMordred.feature_set == VOC_FEATURE_MORDRED_SET
     ).all()
 
     df_voc = pd.DataFrame(voc_feats, columns=["voc_id", "features"])
@@ -438,11 +489,17 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
     # -----------------------------
     # 3️⃣ Protein features
     # -----------------------------
+    # prot_feats = db.query(
+    #     ProteinFeatures.protein_id,
+    #     ProteinFeatures.features
+    # ).filter(
+    #     ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
+    # ).all()
+
+
     prot_feats = db.query(
         ProteinFeatures.protein_id,
         ProteinFeatures.features
-    ).filter(
-        ProteinFeatures.feature_set == PROTEIN_FEATURE_SET
     ).all()
 
     df_prot = pd.DataFrame(prot_feats, columns=["protein_id", "features"])

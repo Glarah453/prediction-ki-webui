@@ -1,17 +1,55 @@
 
 from app.db.database import SessionLocal
-from app.ml.datasets.dataset_builder import build_raw_dataset, build_raw_dataset_smina
+from sqlalchemy import func, desc, select, cast, Integer
+from sqlalchemy.orm import Session
+# from app.ml.datasets.dataset_builder import build_raw_dataset, build_raw_dataset_smina
 # from app.ml.preprocess import preprocess_dataset
 import pandas as pd
 
+from app.db.models import (
+    User,
+    Sessions,
+    Protein,
+    ProteinFeatures,
+    VOC,
+    VOCFeatures,
+    VOCFeaturesMordred,
+    TrainingPair,
+    SminaTrainingPair,
+    ChangeDataTrainingPairs,
+    # ChangeDataProtein,
+    # ChangeDataVOC
+
+)
+
 
 def main():
-    db = SessionLocal()
+    # db = SessionLocal()
+    db: Session = SessionLocal()
 
     try:
-        # df = build_raw_dataset(db)
-        df = build_raw_dataset_smina(db)
-        print("Dataset crudo:", df.shape)
+        query = db.query(
+                # Usuario que hizo el cambio
+                # User.id,
+                # User.username,
+                TrainingPair.user_id,
+                TrainingPair.voc_id,
+                # User.country,
+                # User.institute,
+                TrainingPair.protein_id,
+                TrainingPair.affinity,
+                # TrainingPair.version_set,
+            ).all()
+            # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            # .join(User, ChangeDataVOC.user_id == User.id)
+            # # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # # .join(VOC, TrainingPair.voc_id == VOC.id)
+            # .order_by(User.created_it.desc())
+            
+        # return query
+        #
+        df = pd.DataFrame(query, columns=["user_id","voc_id","protein_id", "affinity"])
+        print("Dataset TrainingPair crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
@@ -21,12 +59,119 @@ def main():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_smina_proccesed.xlsx")
-        print("Dataset Guardado.....")
+        df.to_excel("dataset_trainingpair_proccesed.xlsx")
+        print("Dataset TrainingPair Guardado.....")
 
     finally:
         db.close()
 
 
+def main2():
+    # db = SessionLocal()
+    db: Session = SessionLocal()
+
+    try:
+        query = db.query(
+                # Usuario que hizo el cambio
+                # User.id,
+                # User.username,
+                SminaTrainingPair.user_id,
+                SminaTrainingPair.training_pair_id,
+                SminaTrainingPair.voc_id,
+                # User.institute,
+                SminaTrainingPair.protein_id,
+                SminaTrainingPair.features,
+                # TrainingPair.version_set,
+            ).all()
+            # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            # .join(User, ChangeDataVOC.user_id == User.id)
+            # # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # # .join(VOC, TrainingPair.voc_id == VOC.id)
+            # .order_by(User.created_it.desc())
+            
+        
+
+
+        df = pd.DataFrame(query, columns=["user_id","training_pair_id","voc_id","protein_id", "features"])
+        df = pd.concat([
+            df.drop(columns="features"),
+            df["features"].apply(pd.Series)
+        ], axis=1)
+
+        df = df.apply(pd.to_numeric, errors='coerce')
+            # return query
+        #
+        # df = pd.DataFrame([row._mapping for row in query])
+        print("Dataset SminaTrainingPair crudo:\n", df.shape)
+        print(df)
+
+        # data = preprocess_dataset(df)
+
+        # print("X_train:", data["X_train"].shape)
+        # print("X_test:", data["X_test"].shape)
+        # print("y_train:", data["y_train"].shape)
+        # print("y_test:", data["y_test"].shape)
+
+        df.to_excel("dataset_sminatrainingpair_proccesed.xlsx")
+        print("Dataset SminaTrainingPair Guardado.....")
+
+    finally:
+        db.close()
+
+
+def main3():
+    # db = SessionLocal()
+    db: Session = SessionLocal()
+
+    try:
+        query = db.query(
+                # Usuario que hizo el cambio
+                # User.id,
+                # User.username,
+                VOCFeaturesMordred.voc_id,
+                # User.institute,
+                # VOCFeaturesMordred.protein_id,
+                VOCFeaturesMordred.features,
+                # TrainingPair.version_set,
+            ).all()
+            # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            # .join(User, ChangeDataVOC.user_id == User.id)
+            # # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # # .join(VOC, TrainingPair.voc_id == VOC.id)
+            # .order_by(User.created_it.desc())
+            
+        
+
+
+        df = pd.DataFrame(query, columns=["voc_id", "features"])
+        df = pd.concat([
+            df.drop(columns="features"),
+            df["features"].apply(pd.Series)
+        ], axis=1)
+
+        df = df.apply(pd.to_numeric, errors='coerce')
+            # return query
+        #
+        # df = pd.DataFrame([row._mapping for row in query])
+        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print(df)
+
+        # data = preprocess_dataset(df)
+
+        # print("X_train:", data["X_train"].shape)
+        # print("X_test:", data["X_test"].shape)
+        # print("y_train:", data["y_train"].shape)
+        # print("y_test:", data["y_test"].shape)
+
+        df.to_excel("dataset_mordred_proccesed.xlsx")
+        print("Dataset VOCFeaturesMordred Guardado.....")
+
+    finally:
+        db.close()
+
+
+
 if __name__ == "__main__":
-    main()
+    # main()
+    # main2()
+    main3()

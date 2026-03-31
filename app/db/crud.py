@@ -127,7 +127,14 @@ def count_data():
         ).scalar()
 
         # Conteo para la tabla 3D (Smina)
-        count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
+        count_3d = db.execute(
+            select(func.count()).select_from(subq)
+            .join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq.c.id)
+            .where(subq.c.rn == 1)
+        ).scalar()
+
+
+        # print("count_3D: ",count_3d)
 
         return count_1d_2d, count_3d
 

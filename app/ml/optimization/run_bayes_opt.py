@@ -76,6 +76,8 @@ def run_training_opt_with_task(
             # =========================
             # dataset = build_raw_dataset(db, n_data=int(form["xgb_cant_data"]))
             dataset_original = build_raw_dataset_train(db, n_data=int(form["cant_data"]))
+            print("dataset_train: \n", dataset_original)
+
             versiones_finales = sorted(dataset_original['version_set'].unique().tolist(), 
                            key=lambda x: int(x.replace('v', '')))
             
@@ -127,6 +129,8 @@ def run_training_opt_with_task(
             # =========================
             # dataset = build_raw_dataset_smina(db, n_data=int(form["lgbm_cant_data"]))
             dataset_original = build_raw_dataset_smina_train(db, n_data=int(form["cant_data"]))
+            
+            print("dataset_smina: \n", dataset_original)
 
             versiones_finales = sorted(dataset_original['version_set'].unique().tolist(), 
                            key=lambda x: int(x.replace('v', '')))
