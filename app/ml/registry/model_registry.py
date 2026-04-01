@@ -73,11 +73,41 @@ class ModelRegistry:
 
     def list_by_framework(self, framework: str) -> list[dict]:
         models = self.metadata["models"].get(framework, {})
+        # print("dentro de registry: ", models)
+        #
+        # all_models = []
+        #
+        # return [
+        #     {"name": version_name}
+        #     for version_name in models.keys()
+        # ]
 
-        return [
-            {"name": version_name}
-            for version_name in models.keys()
-        ]
+        all_models = []
+
+        for version_name, info in models.items():
+            model_info = self.get_model_info(version_name)
+            model_dir = Path(model_info["path"])
+
+            features_path = model_dir / "feature_config.json"
+            
+            with open(features_path, "r") as f:
+                feature_config = json.load(f)
+
+            all_models.append({
+                "framework": framework,
+                "name": version_name,
+                "metric": feature_config["metric"],
+                "score": feature_config["score"],
+                "n_data": feature_config["n_data"],
+                "n_features": feature_config["n_features"],
+                **info
+            })
+
+
+        # print(all_models)
+        return all_models
+
+
 
     def get(self, model_id: str):
 

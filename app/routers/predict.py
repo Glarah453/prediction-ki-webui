@@ -38,6 +38,7 @@ from app.db.crud import (
     get_all_protein_features,
     get_all_voc_mordred_features,
 )
+from app.db.crud_features import get_smina_dataset_filtered, build_smina_prediction_dataset, build_prediction_dataset
 # from app.db.models import VOC, Protein, VOCFeatures, ProteinFeatures
 from app.ml.prediction.predictor import KiPredictor
 from app.ml.registry.model_registry import ModelRegistry
@@ -147,9 +148,34 @@ def predict_page(request: Request):
 
         registry = ModelRegistry()
         models = registry.list_all_models()
+        print("\n models: ", models)
+        models_xgb = registry.list_by_framework("xgb")
+        print("\n models_xgb: ", models_xgb)
+
+
 
         data = get_all_persisted_data(request)
         cleanup_expired_rankings()
+
+        smina_voc = get_smina_dataset_filtered(voc_id=223)
+        smina_voc2 = build_smina_prediction_dataset(voc_id=223)
+        #
+        print("smina_voc : \n", smina_voc)
+        print("\nsmina_voc2 : \n", smina_voc2)
+        # print("\nsmina_voc2 MP: \n", smina_voc2["MP"])
+        #
+        #
+        # # print("voc_1d : \n", vocs_features)
+        #
+        #
+        # smina_obp = get_smina_dataset_filtered(protein_id=64)
+        # smina_obp2 = build_smina_prediction_dataset(protein_id=64)
+        #
+        #
+        # print("\nsmina_obp : \n", smina_obp)
+        # print("\nsmina_obp2 : \n", smina_obp2)
+        # print("\nsmina_obp2 MP: \n", smina_obp2["MP"])
+        # print("protein_1d : \n", protein_features)
 
         # last_prediction = None
         #
@@ -169,6 +195,7 @@ def predict_page(request: Request):
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 # Pasamos los resultados recuperados
                 "result": data["last_prediction"],
                 "ranking_obp": data["ranking_obp"],
@@ -223,6 +250,7 @@ def predict_submit(
 
         registry = ModelRegistry()
         models = registry.list_all_models()
+        models_xgb = registry.list_by_framework("xgb")
 
         data = get_all_persisted_data(request)
         cleanup_expired_rankings()
@@ -309,6 +337,7 @@ def predict_submit(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "result": result,
                 # "result": data["last_prediction"],
                 "ranking_obp": data["ranking_obp"],
@@ -352,6 +381,7 @@ def predict_submit(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "error": str(e),
                 "active_tab": "single"
             }
@@ -376,6 +406,7 @@ def predict_ranking_obp(
 
     registry = ModelRegistry()
     models = registry.list_all_models()
+    models_xgb = registry.list_by_framework("xgb")
 
     try:
         # protein = db.query(Protein).filter_by(id=protein_id).first()
@@ -388,29 +419,42 @@ def predict_ranking_obp(
         # predictor = KiPredictor(model_name=model_name)
         predictor = KiPredictor(model_bundle)
 
-        # protein_features = predictor._get_protein_features(protein.id)
-        protein_features = get_protein_features(protein.id)
+        if model_name.startswith("xgb"):
+            # protein_features = predictor._get_protein_features(protein.id)
+            # protein_features = get_protein_features(protein.id)
+            #
+            # # voc_rows = get_all_voc_features(predictor.voc_feature_set)
+            # voc_rows = get_all_voc_features()
+            # # voc_rows_mordred = get_all_voc_mordred_features(predictor.voc_feature_mordred_set)
+            #
+            # rows = []
+            #
+            # for voc_id, voc_name, voc_feat in voc_rows:
+            #     row = {}
+            #
+            #     for k, v in voc_feat.items():
+            #         # row[f"voc_{k}"] = v
+            #         row[k] = v
+            #     for k, v in protein_features.items():
+            #         # row[f"prot_{k}"] = v
+            #         row[k] = v
+            #
+            #     row["voc_id"] = voc_id
+            #     row["voc_name"] = voc_name
+            #     rows.append(row)
+            #
+            # df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
 
-        voc_rows = get_all_voc_features(predictor.voc_feature_set)
-        # voc_rows_mordred = get_all_voc_mordred_features(predictor.voc_feature_mordred_set)
+            df = build_prediction_dataset(protein_id=protein.id)
 
-        rows = []
+        elif model_name.startswith("lgbm"):
+        
+            df = build_smina_prediction_dataset(protein_id=protein.id)
 
-        for voc_id, voc_name, voc_feat in voc_rows:
-            row = {}
 
-            for k, v in voc_feat.items():
-                # row[f"voc_{k}"] = v
-                row[k] = v
-            for k, v in protein_features.items():
-                # row[f"prot_{k}"] = v
-                row[k] = v
 
-            row["voc_id"] = voc_id
-            row["voc_name"] = voc_name
-            rows.append(row)
 
-        df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
+        print(df)
         df = df.replace('', 0)
         df = df.reindex(columns=predictor.expected_features, fill_value=0)
 
@@ -467,6 +511,7 @@ def predict_ranking_obp(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "ranking_obp": df_top.to_dict(orient="records"),
                 "ranking_protein_id": protein.id,
                 "ranking_protein_name": protein.name,
@@ -511,6 +556,7 @@ def predict_ranking_obp(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "error": str(e),
                 "active_tab": "ranking_obp_x_vocs"
             }
@@ -533,6 +579,7 @@ def predict_ranking_voc(
 
     registry = ModelRegistry()
     models = registry.list_all_models()
+    models_xgb = registry.list_by_framework("xgb")
 
     try:
         # voc = db.query(VOC).filter_by(id=voc_id).first()
@@ -545,31 +592,44 @@ def predict_ranking_voc(
         # predictor = KiPredictor(model_name=model_name)
         predictor = KiPredictor(model_bundle)
 
-        # vocs_features = predictor._get_voc_features(voc.id)
-        vocs_features = get_voc_features(voc.id)
-        # vocs_features_mordred = get_mordred_features(voc.id)
+        if model_name.startswith("xgb"):
+            # vocs_features = predictor._get_voc_features(voc.id)
+            # vocs_features = get_voc_features(voc.id)
+            # # vocs_features_mordred = get_mordred_features(voc.id)
+            #
+            #
+            # # protein_rows = get_all_protein_features(predictor.protein_feature_set)
+            # protein_rows = get_all_protein_features()
+            #
+            # rows = []
+            #
+            # for prot_id, prot_name, prot_feat in protein_rows:
+            #     row = {}
+            #
+            #     for k, v in prot_feat.items():
+            #         # row[f"voc_{k}"] = v
+            #         row[k] = v
+            #     for k, v in vocs_features.items():
+            #         # row[f"prot_{k}"] = v
+            #         row[k] = v
+            #
+            #     row["obp_id"] = prot_id
+            #     row["obp_name"] = prot_name
+            #     # row["obp_kd"] = prot_kd
+            #     rows.append(row)
+            #
+            # df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
+
+            df = build_prediction_dataset(voc_id=voc.id)
+
+        elif model_name.startswith("lgbm"):
+        
+            df = build_smina_prediction_dataset(voc_id=voc.id)
+            
+
+        print(df)
 
 
-        protein_rows = get_all_protein_features(predictor.protein_feature_set)
-
-        rows = []
-
-        for prot_id, prot_name, prot_feat in protein_rows:
-            row = {}
-
-            for k, v in prot_feat.items():
-                # row[f"voc_{k}"] = v
-                row[k] = v
-            for k, v in vocs_features.items():
-                # row[f"prot_{k}"] = v
-                row[k] = v
-
-            row["obp_id"] = prot_id
-            row["obp_name"] = prot_name
-            # row["obp_kd"] = prot_kd
-            rows.append(row)
-
-        df = pd.DataFrame(rows).set_index(["obp_id", "obp_name"])
         df = df.replace('', 0)
         df = df.reindex(columns=predictor.expected_features, fill_value=0)
 
@@ -584,7 +644,7 @@ def predict_ranking_voc(
         df = df.sort_values("Affinity_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
-        export_df = df_top[["obp_id", "obp_name", "Affinity_log", "Ki_uM"]]
+        export_df = df_top[["protein_id", "protein_name", "Affinity_log", "Ki_uM"]]
 
 
         data = get_all_persisted_data(request)
@@ -636,6 +696,7 @@ def predict_ranking_voc(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "ranking_voc": df_top.to_dict(orient="records"),
                 "rank_voc_id": voc.id,
                 "rank_voc_name": voc.name,
@@ -681,6 +742,7 @@ def predict_ranking_voc(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "error": str(e),
                 "active_tab": "ranking_voc_x_obps"
             }
@@ -707,9 +769,9 @@ def ranking_new_protein(
 
         registry = ModelRegistry()
         models = registry.list_all_models()
-        print(models)
-        model_xgb = registry.list_by_framework("xgb")
-        print(model_xgb)
+        # print(models)
+        models_xgb = registry.list_by_framework("xgb")
+        # print(models_xgb)
 
         data = get_all_persisted_data(request)
         # sequence = "".join(sequence.split())
@@ -790,6 +852,7 @@ def ranking_new_protein(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "new_protein_name": protein_name,
                 "sequence": sequence,
                 "top_k": top_k,
@@ -837,6 +900,7 @@ def ranking_new_protein(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "error": str(e),
                 "active_tab": "ranking_new_protein"
             }
@@ -860,9 +924,9 @@ def ranking_new_voc(
 
         registry = ModelRegistry()
         models = registry.list_all_models()
-        print(models)
-        model_type = registry.list_by_framework("xgb")
-        print(model_type)
+        # print(models)
+        models_xgb = registry.list_by_framework("xgb")
+        # print(models_xgb)
 
         data = get_all_persisted_data(request)
 
@@ -942,6 +1006,7 @@ def ranking_new_voc(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "new_voc_name": voc_name,
                 "smiles": smile,
                 "top_k": top_k,
@@ -988,6 +1053,7 @@ def ranking_new_voc(
                 "count_vocs": count_vocs,
                 "count_obps": count_obps,
                 "models": models,
+                "models_xgb": models_xgb,
                 "error": str(e),
                 "active_tab": "ranking_new_voc"
             }

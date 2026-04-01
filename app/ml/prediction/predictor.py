@@ -130,7 +130,8 @@ class KiPredictor:
         prot_feat = generate_protein_features(protein_sequence)
 
         # Todos los features de VOCs
-        voc_rows = get_all_voc_features(self.voc_feature_set)
+        # voc_rows = get_all_voc_features(self.voc_feature_set)
+        voc_rows = get_all_voc_features()
 
         rows = []
         voc_ids = []
@@ -233,7 +234,8 @@ class KiPredictor:
         voc_feat = generate_voc_features(voc_smile)
 
         # todos los features de proteins
-        protein_rows = get_all_protein_features(self.protein_feature_set)
+        # protein_rows = get_all_protein_features(self.protein_feature_set)
+        protein_rows = get_all_protein_features()
 
         rows = []
         prot_ids = []

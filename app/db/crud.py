@@ -560,14 +560,15 @@ def get_voc_features(voc_id: int) -> dict:
         db.close()
 
 
-def get_all_voc_features(voc_feature_set: str) -> dict:
+# def get_all_voc_features(voc_feature_set: str) -> dict:
+def get_all_voc_features() -> dict:
     db: Session = SessionLocal()
 
     try:
         voc_rows = (
             db.query(VOC.id, VOC.name, VOCFeatures.features)
             .join(VOCFeatures)
-            .filter(VOCFeatures.feature_set == voc_feature_set)
+            # .filter(VOCFeatures.feature_set == voc_feature_set)
             .all()
         )
 
@@ -582,14 +583,15 @@ def get_all_voc_features(voc_feature_set: str) -> dict:
         db.close()
 
 
-def get_all_voc_mordred_features(voc_feature_set: str) -> dict:
+# def get_all_voc_mordred_features(voc_feature_set: str) -> dict:
+def get_all_voc_mordred_features() -> dict:
     db: Session = SessionLocal()
 
     try:
         voc_rows = (
             db.query(VOC.id, VOC.name, VOCFeaturesMordred.features)
             .join(VOCFeaturesMordred)
-            .filter(VOCFeaturesMordred.feature_set == voc_feature_set)
+            # .filter(VOCFeaturesMordred.feature_set == voc_feature_set)
             .all()
         )
 
@@ -642,8 +644,20 @@ def get_smina_features(voc_id: int, protein_id: int) -> dict:
             .first()
         )
         if not rec:
+            rec2 = (
+                db.query(SminaDescriptorsPair)
+                .filter_by(
+                    voc_id=voc_id,
+                    protein_id=protein_id,
+                    feature_set="smina_v1"
+                )
+                # .one_or_none()
+                .first()
+            )
+            if not rec2:
             # raise ValueError("VOC features not found")
-            raise ValueError("No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost")
+                raise ValueError("No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost")
+            return rec2.features
         return rec.features
     
     except Exception as e:
@@ -791,14 +805,15 @@ def get_protein_features(protein_id: int) -> dict:
     finally:
         db.close()
 
-def get_all_protein_features(protein_feature_set: str) -> dict:
+# def get_all_protein_features(protein_feature_set: str) -> dict:
+def get_all_protein_features() -> dict:
     db: Session = SessionLocal()
 
     try:
         protein_rows = (
             db.query(Protein.id, Protein.name, ProteinFeatures.features)
             .join(ProteinFeatures)
-            .filter(ProteinFeatures.feature_set == protein_feature_set)
+            # .filter(ProteinFeatures.feature_set == protein_feature_set)
             .all()
         )
         if not protein_rows:
