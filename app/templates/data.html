@@ -166,7 +166,8 @@
                   <!-- <p> </p> -->
                   <a href="/data/compound/{{row.id_voc}}" class="text-blue-600 font-medium">{{ row.VOC }}</a>
                 </div>
-                {% if user.role == "admin" %}
+                {#% if user.role == "admin" %#}
+                {% if user %}
                 <div class="flex justify-end gap-2">
                   <a
                   href="/data/interactions/{{row.id_pair}}/edit?type_data=protein&id_data={{id_obp}}"
@@ -184,7 +185,7 @@
                   <p class="text-xs text-gray-500">Version:  {{ row.Version_set }}</p>
                   <!-- <p class="text-xs text-gray-500">NPN:  {{ row.NPN }}</p> -->
                   <!-- <p class="text-xs text-gray-500">Kd:  {{ row.Kd }}</p> -->
-                  <!-- <p class="text-xs text-gray-500">IC50:  {{ row.IC50 }}</p> -->
+                  <p class="text-xs text-gray-500">IC50:  {{ row.IC50 }}</p>
                   <p class="text-xs text-gray-700">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
                 </div>
               </div>
@@ -200,9 +201,10 @@
                   <th scope="col" class="px-3 py-5 font-medium">Version</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">NPN</th> -->
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Kd</th> -->
-                  <!-- <th scope="col" class="px-3 py-5 font-medium">IC50</th> -->
+                  <th scope="col" class="px-3 py-5 font-medium">IC50</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
-                  {% if user.role == "admin" %}
+                  {#% if user.role == "admin" %#}
+                  {% if user %}
                   <th scope="col" className="relative py-3 pl-6 pr-3">
                     <span className="sr-only">Edit</span>
                   </th>
@@ -219,9 +221,10 @@
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Version_set }}</td>
                   <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.NPN }}</td> -->
                   <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.Kd }}</td> -->
-                  <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.IC50 }}</td> -->
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.IC50 }}</td>
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
-                  {% if user.role == "admin" %}
+                  {#% if user.role == "admin" %#}
+                  {% if user %}
                   <td class="whitespace-nowrap py-3 pl-6 pr-6">
                     <div class="flex justify-between">
                       <a
@@ -361,7 +364,8 @@
                   <!-- <p> </p> -->
                   <a href="/data/protein/{{row.id_obp}}" class="text-blue-600 font-medium">{{ row.Protein }}</a>
                 </div>
-                {% if user.role == "admin" %}
+                {#% if user.role == "admin" %#}
+                {% if user %}
                 <div class="flex justify-end gap-2">
                   <a
                     href="/data/interactions/{{row.id_pair}}/edit?type_data=compound&id_data={{id_voc}}"
@@ -379,7 +383,7 @@
                   <p class="text-xs text-gray-500">Version:  {{ row.Version_set }}</p>
                   <!-- <p class="text-xs text-gray-500">NPN:  {{ row.NPN }}</p> -->
                   <!-- <p class="text-xs text-gray-500">Kd:  {{ row.Kd }}</p> -->
-                  <!-- <p class="text-xs text-gray-500">IC50:  {{ row.IC50 }}</p> -->
+                  <p class="text-xs text-gray-500">IC50:  {{ row.IC50 }}</p>
                   <p class="text-xs text-gray-700">Affinity Ki (uM):  {{ row.Ki_uM }}</p>
                 </div>
               </div>
@@ -395,9 +399,10 @@
                   <th scope="col" class="px-3 py-5 font-medium">Version</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">NPN</th> -->
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Kd</th> -->
-                  <!-- <th scope="col" class="px-3 py-5 font-medium">IC50</th> -->
+                  <th scope="col" class="px-3 py-5 font-medium">IC50</th>
                   <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
-                  {% if user.role == "admin" %}
+                  {#% if user.role == "admin" %#}
+                  {% if user %}
                   <th scope="col" className="relative py-3 pl-6 pr-3">
                     <span className="sr-only">Edit</span>
                   </th>
@@ -415,9 +420,10 @@
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Version_set }}</td>
                   <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.NPN }}</td> -->
                   <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.Kd }}</td> -->
-                  <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.IC50 }}</td> -->
+                  <td class="whitespace-nowrap px-3 py-3">{{ row.IC50 }}</td>
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Ki_uM }}</td>
-                  {% if user.role == "admin" %}
+                  {#% if user.role == "admin" %#}
+                  {% if user %}
                   <td class="whitespace-nowrap py-3 pl-6 pr-3">
                     <div class="flex justify-between gap-3">
                       <a

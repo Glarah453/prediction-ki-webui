@@ -80,21 +80,25 @@ def get_all_persisted_data(request: Request):
             if template_key == "ranking_obp":
                 persisted["ranking_protein_id"] = meta.get("ranking_protein_id")
                 persisted["ranking_protein_name"] = meta.get("ranking_protein_name")
+                persisted["model_rank_prot"] = meta.get("model_rank_prot")
             
             elif template_key == "ranking_voc":
                 # Aquí asumo los nombres de tus metas para el ranking de VOCs
                 persisted["rank_voc_id"] = meta.get("rank_voc_id")
                 persisted["rank_voc_name"] = meta.get("rank_voc_name")
+                persisted["model_rank_voc"] = meta.get("model_rank_voc")
 
             elif template_key == "ranking_new_obp":
                 # Aquí asumo los nombres de tus metas para el ranking de VOCs
                 # persisted["rank_voc_id"] = meta.get("rank_voc_id")
                 persisted["new_protein_name"] = meta.get("new_protein_name")
+                persisted["model_rank_new_prot"] = meta.get("model_rank_new_prot")
 
             elif template_key == "ranking_new_voc":
                 # Aquí asumo los nombres de tus metas para el ranking de VOCs
                 # persisted["rank_voc_id"] = meta.get("rank_voc_id")
                 persisted["new_voc_name"] = meta.get("new_voc_name")
+                persisted["model_rank_new_voc"] = meta.get("model_rank_new_voc")
                 
             # Puedes seguir con los otros tipos (ranking_new_obp, etc.)
         else:
@@ -105,16 +109,20 @@ def get_all_persisted_data(request: Request):
             if template_key == "ranking_obp":
                 persisted["ranking_protein_id"] = None
                 persisted["ranking_protein_name"] = None
+                persisted["model_rank_prot"] = None
             # Inicializamos en None para evitar errores en Jinja2
             elif template_key == "ranking_voc":
                 persisted["rank_voc_id"] = None
                 persisted["rank_voc_name"] = None
+                persisted["model_rank_voc"] = None
 
             elif template_key == "ranking_new_obp":
                 persisted["new_protein_name"] = None
+                persisted["model_rank_new_prot"] = None
 
             elif template_key == "ranking_new_voc":
                 persisted["new_voc_name"] = None
+                persisted["model_rank_new_voc"] = None
 
     # 2. Recuperar la predicción simple (el JSON de 2 valores)
     pred_raw = request.cookies.get("last_prediction")
@@ -148,20 +156,20 @@ def predict_page(request: Request):
 
         registry = ModelRegistry()
         models = registry.list_all_models()
-        print("\n models: ", models)
         models_xgb = registry.list_by_framework("xgb")
-        print("\n models_xgb: ", models_xgb)
+        # print("\n models: ", models)
+        # print("\n models_xgb: ", models_xgb)
 
 
 
         data = get_all_persisted_data(request)
         cleanup_expired_rankings()
 
-        smina_voc = get_smina_dataset_filtered(voc_id=223)
-        smina_voc2 = build_smina_prediction_dataset(voc_id=223)
-        #
-        print("smina_voc : \n", smina_voc)
-        print("\nsmina_voc2 : \n", smina_voc2)
+        # smina_voc = get_smina_dataset_filtered(voc_id=223)
+        # smina_voc2 = build_smina_prediction_dataset(voc_id=223)
+        # #
+        # print("smina_voc : \n", smina_voc)
+        # print("\nsmina_voc2 : \n", smina_voc2)
         # print("\nsmina_voc2 MP: \n", smina_voc2["MP"])
         #
         #
@@ -202,16 +210,20 @@ def predict_page(request: Request):
                 "ranking_obp_id": data["ranking_obp_id"],
                 "ranking_protein_id": data["ranking_protein_id"],
                 "ranking_protein_name": data["ranking_protein_name"],
+                "model_rank_prot": data["model_rank_prot"],
                 "ranking_voc": data["ranking_voc"],
                 "ranking_voc_id": data["rank_voc_id"],
                 "rank_voc_id": data["ranking_protein_id"],
                 "rank_voc_name": data["rank_voc_name"],
+                "model_rank_voc": data["model_rank_voc"],
                 "ranking_new_obp": data["ranking_new_obp"],
                 "ranking_new_obp_id": data["ranking_new_obp_id"],
                 "new_protein_name": data["new_protein_name"],
+                "model_rank_new_prot": data["model_rank_new_prot"],
                 "ranking_new_voc": data["ranking_new_voc"],
                 "ranking_new_voc_id": data["ranking_new_voc_id"],
                 "new_voc_name": data["new_voc_name"],
+                "model_rank_new_voc": data["model_rank_new_voc"],
                 # "result": None,
                 "error": None,
                 "active_tab": "single"
@@ -303,6 +315,7 @@ def predict_submit(
                 "voc_id": voc_id,
                 "voc_name": voc.name if voc else f"VOC id={voc_id}",
                 "protein_id": protein_id,
+                "model_name": model_name,
                 "protein_name": protein.name if protein else f"Protein id={protein_id}",
                 "Affinity_log": prediction["Affinity_log"],
                 "Ki_nM": prediction["Ki_nM"],
@@ -344,16 +357,20 @@ def predict_submit(
                 "ranking_obp_id": data["ranking_obp_id"],
                 "ranking_protein_id": data["ranking_protein_id"],
                 "ranking_protein_name": data["ranking_protein_name"],
+                "model_rank_prot": data["model_rank_prot"],
                 "ranking_voc": data["ranking_voc"],
                 "ranking_voc_id": data["rank_voc_id"],
                 "rank_voc_id": data["ranking_protein_id"],
                 "rank_voc_name": data["rank_voc_name"],
+                "model_rank_voc": data["model_rank_voc"],
                 "ranking_new_obp": data["ranking_new_obp"],
                 "ranking_new_obp_id": data["ranking_new_obp_id"],
                 "new_protein_name": data["new_protein_name"],
+                "model_rank_new_prot": data["model_rank_new_prot"],
                 "ranking_new_voc": data["ranking_new_voc"],
                 "ranking_new_voc_id": data["ranking_new_voc_id"],
                 "new_voc_name": data["new_voc_name"],
+                "model_rank_new_voc": data["model_rank_new_voc"],
                 "error": error,
                 "active_tab": "single"
             }
@@ -479,7 +496,7 @@ def predict_ranking_obp(
             title=f"ranking {model_name} protein {protein.name} best top {top_k}",
             meta={
                 "type": "ranking_obp_x_vocs",
-                "model": model_name,
+                "model_rank_prot": model_name,
                 "ranking_protein_id": protein.id,
                 "ranking_protein_name": protein.name,
                 "top_k": top_k
@@ -515,6 +532,7 @@ def predict_ranking_obp(
                 "ranking_obp": df_top.to_dict(orient="records"),
                 "ranking_protein_id": protein.id,
                 "ranking_protein_name": protein.name,
+                "model_rank_prot": model_name,
                 "ranking_obp_top_k": top_k,
                 "ranking_obp_model_name": model_name,
                 # "ranking_id": ranking_id,
@@ -523,14 +541,17 @@ def predict_ranking_obp(
                 "result": data["last_prediction"],
                 "ranking_voc": data["ranking_voc"],
                 "ranking_voc_id": data["ranking_voc_id"],
-                "rank_voc_id": data["ranking_protein_id"],
+                "rank_voc_id": data["rank_voc_id"],
                 "rank_voc_name": data["rank_voc_name"],
+                "model_rank_voc": data["model_rank_voc"],
                 "ranking_new_obp": data["ranking_new_obp"],
                 "ranking_new_obp_id": data["ranking_new_obp_id"],
+                "model_rank_new_prot": data["model_rank_new_prot"],
                 "new_protein_name": data["new_protein_name"],
                 "ranking_new_voc": data["ranking_new_voc"],
                 "ranking_new_voc_id": data["ranking_new_voc_id"],
                 "new_voc_name": data["new_voc_name"],
+                "model_rank_new_voc": data["model_rank_new_voc"],
                 "active_tab": "ranking_obp_x_vocs"
             }
         )
@@ -627,7 +648,7 @@ def predict_ranking_voc(
             df = build_smina_prediction_dataset(voc_id=voc.id)
             
 
-        print(df)
+        # print(df)
 
 
         df = df.replace('', 0)
@@ -655,7 +676,7 @@ def predict_ranking_voc(
             title=f"ranking {model_name} voc {voc.id} best top {top_k}",
             meta={
                 "type": "ranking_voc_x_obps",
-                "model": model_name,
+                "model_rank_voc": model_name,
                 "rank_voc_id": voc.id,
                 "rank_voc_name": voc.name,
                 "top_k": top_k
@@ -700,6 +721,7 @@ def predict_ranking_voc(
                 "ranking_voc": df_top.to_dict(orient="records"),
                 "rank_voc_id": voc.id,
                 "rank_voc_name": voc.name,
+                "model_rank_voc": model_name,
                 "ranking_voc_top_k": top_k,
                 "ranking_voc_model_name": model_name,
                 "result": data["last_prediction"],
@@ -707,14 +729,17 @@ def predict_ranking_voc(
                 "ranking_obp_id": data["ranking_obp_id"],
                 "ranking_protein_id": data["ranking_protein_id"],
                 "ranking_protein_name": data["ranking_protein_name"],
+                "model_rank_prot": data["model_rank_prot"],
                 # "ranking_voc": data["ranking_voc"],
                 # "ranking_voc_id": data["ranking_voc_id"],
                 "ranking_new_obp": data["ranking_new_obp"],
                 "ranking_new_obp_id": data["ranking_new_obp_id"],
                 "new_protein_name": data["new_protein_name"],
+                "model_rank_new_prot": data["model_rank_new_prot"],
                 "ranking_new_voc": data["ranking_new_voc"],
                 "ranking_new_voc_id": data["ranking_new_voc_id"],
                 "new_voc_name": data["new_voc_name"],
+                "model_rank_new_voc": data["model_rank_new_voc"],
                 # "ranking_id": ranking_id,
                 "ranking_voc_id": ranking_id,
                 "active_tab": "ranking_voc_x_obps"
@@ -797,7 +822,13 @@ def ranking_new_protein(
             cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking proteína nueva {protein_name} best top {top_k}"
+                title=f"Ranking proteína nueva {protein_name} best top {top_k}",
+                meta={
+                    "type": "ranking_voc_x_obps",
+                    "model_rank_new_prot": model_name,
+                    "new_protein_name": protein_name,
+                    "top_k": top_k
+                }
             )
 
         elif model_name.startswith("lgbm"):
@@ -820,7 +851,7 @@ def ranking_new_protein(
                 title=f"Ranking proteína nueva {protein_name} best top {top_k}",
                 meta={
                     "type": "ranking_voc_x_obps",
-                    "model": model_name,
+                    "model_rank_new_prot": model_name,
                     "new_protein_name": protein_name,
                     "top_k": top_k
                 }
@@ -857,6 +888,7 @@ def ranking_new_protein(
                 "sequence": sequence,
                 "top_k": top_k,
                 "ranking_new_obp": df_top.to_dict("records"),
+                "model_rank_new_prot": model_name,
                 # "ranking_protein_id": protein.id,
                 # "ranking_obp_top_k": top_k,
                 # "ranking_obp_model_name": model_name,
@@ -865,15 +897,18 @@ def ranking_new_protein(
                 "ranking_obp_id": data["ranking_obp_id"],
                 "ranking_protein_id": data["ranking_protein_id"],
                 "ranking_protein_name": data["ranking_protein_name"],
+                "model_rank_prot": data["model_rank_prot"],
                 "ranking_voc": data["ranking_voc"],
                 "ranking_voc_id": data["rank_voc_id"],
                 "rank_voc_id": data["ranking_protein_id"],
                 "rank_voc_name": data["rank_voc_name"],
+                "model_rank_voc": data["model_rank_voc"],
                 # "ranking_new_obp": data["ranking_new_obp"],
                 # "ranking_new_obp_id": data["ranking_new_obp_id"],
                 "ranking_new_voc": data["ranking_new_voc"],
                 "ranking_new_voc_id": data["ranking_new_voc_id"],
                 "new_voc_name": data["new_voc_name"],
+                "model_rank_new_voc": data["model_rank_new_voc"],
                 "ranking_new_obp_id": ranking_id,
                 "active_tab": "ranking_new_protein"
             }
@@ -952,7 +987,13 @@ def ranking_new_voc(
             cleanup_expired_rankings()
             ranking_id = save_ranking(
                 df=df_top,
-                title=f"Ranking VOC nuevo {voc_name} best top {top_k}"
+                title=f"Ranking VOC nuevo {voc_name} best top {top_k}",
+                meta={
+                    "type": "ranking_voc_x_obps",
+                    "model_rank_new_voc": model_name,
+                    "new_voc_name": voc_name,
+                    "top_k": top_k
+                }
             )
 
         elif model_name.startswith("lgbm"):
@@ -975,7 +1016,7 @@ def ranking_new_voc(
                 title=f"Ranking VOC nuevo {voc_name} best top {top_k}",
                 meta={
                     "type": "ranking_voc_x_obps",
-                    "model": model_name,
+                    "model_rank_new_voc": model_name,
                     "new_voc_name": voc_name,
                     "top_k": top_k
                 }
@@ -1011,6 +1052,7 @@ def ranking_new_voc(
                 "smiles": smile,
                 "top_k": top_k,
                 "ranking_new_voc": df_top.to_dict("records"),
+                "model_rank_new_voc": model_name,
                 # "ranking_protein_id": protein.id,
                 # "ranking_obp_top_k": top_k,
                 # "ranking_obp_model_name": model_name,
@@ -1019,12 +1061,16 @@ def ranking_new_voc(
                 "ranking_obp_id": data["ranking_obp_id"],
                 "ranking_protein_id": data["ranking_protein_id"],
                 "ranking_protein_name": data["ranking_protein_name"],
+                "model_rank_prot": data["model_rank_prot"],
                 "ranking_voc": data["ranking_voc"],
                 "ranking_voc_id": data["rank_voc_id"],
                 "rank_voc_id": data["ranking_protein_id"],
                 "rank_voc_name": data["rank_voc_name"],
+                "model_rank_voc": data["model_rank_voc"],
                 "ranking_new_obp": data["ranking_new_obp"],
                 "ranking_new_obp_id": data["ranking_new_obp_id"],
+                "new_protein_name": data["new_protein_name"],
+                "model_rank_new_prot": data["model_rank_new_prot"],
                 # "ranking_new_voc": data["ranking_new_voc"],
                 # "ranking_new_voc_id": data["ranking_new_voc_id"],
                 "ranking_new_voc_id": ranking_id,

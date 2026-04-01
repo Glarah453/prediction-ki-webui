@@ -181,7 +181,7 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <!-- <h4>Resultado</h4> -->
-          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultado</h3>
+          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultado con Modelo {{ result.model_name }}</h3>
           <div class="flex items-center justify-between pt-2">
             <div class="flex items-center">
               <p class="font-bold pr-2">Nombre Proteina:</p>
@@ -346,7 +346,7 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
           <h3 class="text-lg font-semibold mb-3 md:pt-0">
-            Resultados <a href="/data/protein/{{ranking_protein_id}}" class="text-blue-600 font-medium">{{ ranking_protein_name }}</a>
+            Resultados <a href="/data/protein/{{ranking_protein_id}}" class="text-blue-600 font-medium">{{ ranking_protein_name }}</a> con Modelo {{model_rank_prot}}
           </h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_obp %}
@@ -537,7 +537,7 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
           <h3 class="text-lg font-semibold mb-3 md:pt-0">
-            Resultados <a href="/data/compound/{{rank_voc_id}}" class="text-blue-600 font-medium">{{ rank_voc_name }}</a>
+            Resultados <a href="/data/compound/{{rank_voc_id}}" class="text-blue-600 font-medium">{{ rank_voc_name }}</a> con Modelo {{model_rank_voc}}
           </h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_voc %}
@@ -734,7 +734,7 @@
     <div class="inline-block min-w-full align-middle">
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
-          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ new_protein_name }}</h3>
+          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ new_protein_name }} con Modelo {{model_rank_new_prot}}</h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_new_obp %}
               <div class="flex items-center justify-between pt-2">
@@ -928,7 +928,7 @@
     <div class="inline-block min-w-full align-middle">
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
-          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ new_voc_name }}</h3>
+          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ new_voc_name }} con Modelo {{model_rank_new_voc}}</h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_new_voc %}
               <div class="flex items-center justify-between pt-2">

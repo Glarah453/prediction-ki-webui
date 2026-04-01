@@ -509,7 +509,7 @@ def vocs_ki_interactions(voc_id: int):
                 Protein.name,
                 Protein.sequence,
                 # TrainingPair.npn_concentration,
-                # TrainingPair.ic50,
+                TrainingPair.ic50,
                 TrainingPair.affinity,
                 TrainingPair.version_set
             )
@@ -523,7 +523,7 @@ def vocs_ki_interactions(voc_id: int):
         df = pd.DataFrame(
             training_rows, 
             # columns=["id_pair","VOC","smile", "id_obp", "Protein","sequence","NPN","IC50","Ki_uM", "Version_set"]
-            columns=["id_pair","VOC","smile", "id_obp", "Protein","sequence","Ki_uM", "Version_set"]
+            columns=["id_pair","VOC","smile", "id_obp", "Protein","sequence", "IC50", "Ki_uM", "Version_set"]
         )
         df['id_pair'] = df['id_pair'].astype(str)
         # print(df)
@@ -754,7 +754,7 @@ def proteins_ki_interactions(protein_id: int):
                 VOC.name,
                 VOC.smile,
                 # TrainingPair.npn_concentration,
-                # TrainingPair.ic50,
+                TrainingPair.ic50,
                 TrainingPair.affinity,
                 TrainingPair.version_set
             )
@@ -768,7 +768,7 @@ def proteins_ki_interactions(protein_id: int):
         df = pd.DataFrame(
             training_rows, 
             # columns=["id_pair","Protein","sequence", "id_voc", "VOC","smile","NPN","IC50","Ki_uM","Version_set"]
-            columns=["id_pair","Protein","sequence", "id_voc", "VOC","smile","Ki_uM","Version_set"]
+            columns=["id_pair","Protein","sequence", "id_voc", "VOC","smile", "IC50", "Ki_uM", "Version_set"]
         )
         df['id_pair'] = df['id_pair'].astype(str)
         # print(df)
@@ -898,7 +898,8 @@ def get_training_interaction_data(pair_id):
 
 
 # def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50, affinity=None, role=None):
-def update_training_interaction_data(user_id, pair_id, affinity=None, role=None):
+def update_training_interaction_data(user_id, pair_id, ic50, affinity=None, role=None):
+# def update_training_interaction_data(user_id, pair_id, affinity=None, role=None):
     db: Session = SessionLocal()
     try:
         training_data = get_training_interaction_data(pair_id)
@@ -916,12 +917,12 @@ def update_training_interaction_data(user_id, pair_id, affinity=None, role=None)
         #         date_edit=datetime.now(chile_tz)
         #     ))
         #
-        # if ic50 != training_data.ic50:
-        #     db.add(ChangeDataTrainingPairs(
-        #         user_id=user_id, training_pair_id=pair_id, column_name="ic50",
-        #         old_value=training_data.ic50, new_value=ic50,
-        #         date_edit=datetime.now(chile_tz)
-        #     ))
+        if ic50 != training_data.ic50:
+            db.add(ChangeDataTrainingPairs(
+                user_id=user_id, training_pair_id=pair_id, column_name="ic50",
+                old_value=training_data.ic50, new_value=ic50,
+                date_edit=datetime.now(chile_tz)
+            ))
 
         # ✅ Lógica Especial para Admin y Affinity
         if role == "admin" and affinity is not None:

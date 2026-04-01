@@ -330,6 +330,7 @@ def ingest_dataset(df, user_id, task_id: str):
                     user_id,
                     protein.id,
                     voc.id,
+                    row.ic50,
                     affinity
                 )
 
@@ -346,18 +347,41 @@ def ingest_dataset(df, user_id, task_id: str):
                     else:
                         append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {row.compound_name} <-> {row.protein_name}")
 
-                    if not pd.isna(affinity) and affinity not in ["", 0]:
-                        log_cambio = ChangeDataTrainingPairs(
-                            user_id=user_id,
-                            training_pair_id=new_pair.id,
-                            column_name="affinity",
-                            old_value=None,
-                            new_value=affinity,
-                            # is_new=True,
-                            date_edit=datetime.now(chile_tz)
-                        )
-                        db.add(log_cambio)
+                    datos_newa = [
+                        # ("npn", row.npn),
+                        ("ic50", row.ic50),
+                        # ("npn", row.npn),
+                        # ("ic50", row.ic50),
+                        ("affinity", affinity)
+                    ]
 
+                    for nombre_col, valor in datos_newa:
+                        # Solo registramos si el valor no es None o string vacío
+                        # if valor not in [None, "", 0]: 
+                        if not pd.isna(valor) and valor not in ["", 0]:
+                            log_cambio = ChangeDataTrainingPairs(
+                                user_id=user_id,
+                                training_pair_id=new_entry_pair.id,
+                                column_name=nombre_col,
+                                old_value=None,
+                                new_value=valor,
+                                # is_new=True,
+                                date_edit=datetime.now(chile_tz)
+                            )
+                            db.add(log_cambio)
+
+                    # if not pd.isna(affinity) and affinity not in ["", 0]:
+                    #     log_cambio = ChangeDataTrainingPairs(
+                    #         user_id=user_id,
+                    #         training_pair_id=new_pair.id,
+                    #         column_name="affinity",
+                    #         old_value=None,
+                    #         new_value=affinity,
+                    #         # is_new=True,
+                    #         date_edit=datetime.now(chile_tz)
+                    #     )
+                    #     db.add(log_cambio)
+                    #
                     # =====================
                     # SMINA
                     # =====================
@@ -692,7 +716,7 @@ def ingest_interaction(
             protein.id, 
             voc.id, 
             # npn,
-            # ic50, 
+            ic50, 
             affinity
         )
         
@@ -706,18 +730,41 @@ def ingest_interaction(
                 append_task_message(task_id, f"🔄 Actualizada interacción a {new_entry_pair.version_set}: {row.compound_name} <-> {row.protein_name}")
             else:
                 append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {row.compound_name} <-> {row.protein_name}")
+
+            datos_newa = [
+                # ("npn", row.npn),
+                ("ic50", ic50),
+                # ("npn", row.npn),
+                # ("ic50", row.ic50),
+                ("affinity", affinity)
+            ]
+
+            for nombre_col, valor in datos_newa:
+                # Solo registramos si el valor no es None o string vacío
+                # if valor not in [None, "", 0]: 
+                if not pd.isna(valor) and valor not in ["", 0]:
+                    log_cambio = ChangeDataTrainingPairs(
+                        user_id=user_id,
+                        training_pair_id=new_entry_pair.id,
+                        column_name=nombre_col,
+                        old_value=None,
+                        new_value=valor,
+                        # is_new=True,
+                        date_edit=datetime.now(chile_tz)
+                    )
+                    db.add(log_cambio)
                 
-            if not pd.isna(affinity) and affinity not in ["", 0]:
-                log_cambio = ChangeDataTrainingPairs(
-                    user_id=user_id,
-                    training_pair_id=new_pair.id,
-                    column_name="affinity",
-                    old_value=None,
-                    new_value=affinity,
-                    # is_new=True,
-                    date_edit=datetime.now(chile_tz)
-                )
-                db.add(log_cambio)
+            # if not pd.isna(affinity) and affinity not in ["", 0]:
+            #     log_cambio = ChangeDataTrainingPairs(
+            #         user_id=user_id,
+            #         training_pair_id=new_pair.id,
+            #         column_name="affinity",
+            #         old_value=None,
+            #         new_value=affinity,
+            #         # is_new=True,
+            #         date_edit=datetime.now(chile_tz)
+            #     )
+            #     db.add(log_cambio)
 
             # =====================
             # SMINA

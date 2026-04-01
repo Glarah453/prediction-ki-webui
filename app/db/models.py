@@ -224,7 +224,7 @@ class TrainingPair(Base):
     voc_id = Column(Integer, ForeignKey("vocs.id"), nullable=False)
     protein_id = Column(Integer, ForeignKey("proteins.id"), nullable=False)
     # npn_concentration = Column(Float, nullable=True)
-    # ic50 = Column(Float, nullable=True)
+    ic50 = Column(Float, nullable=True)
     affinity = Column(Float, nullable=False)
     version_set = Column(String, default="v1", nullable=False)  # ej: pypro3_v1_nozeros
     created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)

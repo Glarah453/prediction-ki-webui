@@ -170,23 +170,23 @@ def insert_interaction(
     sequence: str = Form(...),
     # npn: str = Form(None), 
     # kd: str = Form(None),
-    # ic50: str = Form(None),    
+    ic50: str = Form(None),    
     affinity: float = Form(...),
 ):
     try:
         # # Función rápida para convertir a float o dejar en None
-        # def to_float(val):
-        #     if val is None or str(val).strip() == "":
-        #         return None
-        #     try:
-        #         return float(str(val).replace(',', '.'))
-        #     except:
-        #         return None
+        def to_float(val):
+            if val is None or str(val).strip() == "":
+                return None
+            try:
+                return float(str(val).replace(',', '.'))
+            except:
+                return None
         #
         # # Ahora sí, tienes los valores listos para la DB o el modelo de ML
         # val_npn = to_float(npn)
         # val_kd = to_float(kd)
-        # val_ic50 = to_float(ic50)
+        val_ic50 = to_float(ic50)
         
         user = request.session.get("user")
         user_id = user["id"]
@@ -210,7 +210,7 @@ def insert_interaction(
             sequence,
             # val_npn,
             # val_kd,
-            # val_ic50,
+            val_ic50,
             affinity,
             user_id,
             task_id,
