@@ -1,4 +1,5 @@
 from sqlalchemy import func, literal, desc, select, cast, Integer
+from sqlalchemy import or_, func
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
@@ -191,7 +192,10 @@ def ingest_dataset(df, user_id, task_id: str):
                 # =====================
                 # VOC
                 # =====================
-                voc = db.query(VOC).filter(VOC.name == row.compound_name).first()
+                # voc = db.query(VOC).filter(VOC.name == row.compound_name).first()
+
+
+                voc = find_voc(db, row.compound_name, row.smile)
 
                 if not voc:
                     if not row.smile:
@@ -575,6 +579,7 @@ def ingest_interaction(
 
         voc = db.query(VOC).filter(VOC.name == compound_name).first()
 
+
         if not voc:
             if not smile:
                 raise ValueError(f"SMILES vacío para {compound_name}")
@@ -890,6 +895,53 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
 
     
     return new_entry
+
+
+
+def find_voc(db, compound_name, smile):
+    # Limpiar nombre para comparación
+    name_clean = compound_name.strip().lower()
+    
+    # 1. Búsqueda exacta primero (más rápido)
+    voc = db.query(VOC).filter(
+        func.lower(VOC.name) == name_clean
+    ).first()
+    if voc:
+        return voc
+
+    # 2. Búsqueda por similitud — el nombre del excel está contenido en el nombre de la db
+    # o el nombre de la db está contenido en el nombre del excel
+    voc = db.query(VOC).filter(
+        or_(
+            func.lower(VOC.name).contains(name_clean),
+            func.lower(func.cast(name_clean, String)).contains(func.lower(VOC.name))
+        )
+    ).first()
+    if voc:
+        return voc
+
+    # 3. Búsqueda por partes del nombre separadas por / en la db
+    # Ejemplo: "beta-myrcene / myrcene" → buscar si "myrcene" está en alguna parte
+    name_parts = [p.strip().lower() for p in name_clean.replace('-', ' ').split()]
+    for part in name_parts:
+        if len(part) > 4:  # ignorar palabras muy cortas
+            voc = db.query(VOC).filter(
+                func.lower(VOC.name).contains(part)
+            ).first()
+            if voc:
+                return voc
+
+    # 4. Fallback: comparar por SMILE
+    if smile:
+        smile_clean = "".join(smile.split()).upper()
+        voc = db.query(VOC).filter(
+            func.upper(VOC.smile) == smile_clean
+        ).first()
+        if voc:
+            return voc
+
+    return None
+
 
 
 def clean_nan(obj):
