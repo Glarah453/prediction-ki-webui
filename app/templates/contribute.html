@@ -112,17 +112,17 @@
         </div>
       </form>
     </div>
-    <div id="cancel-modal" style="display:none; position:fixed; top:0; left:0; 
+    <div id="cancel-modal-excel" style="display:none; position:fixed; top:0; left:0; 
       width:100%; height:100%; background:rgba(0,0,0,0.5); 
       align-items:center; justify-content:center; z-index: 100;">
 
       <div style="background:white; padding:20px; border-radius:10px; z-index: 101;">
         <p>¿Seguro que deseas cancelar el proceso?</p>
         <div class="mt-2 flex justify-end gap-4">
-          <button onclick="confirmCancel()" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button onclick="confirmCancelExcel()" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Sí, cancelar
           </button>
-          <button onclick="closeCancelModal()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button onclick="closeCancelModalExcel()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             No
           </button>
         </div>
@@ -649,22 +649,24 @@ document.querySelector('form').addEventListener('submit', function(e) {
 // Caso: Carga de Excel (Primer Tab)
 
 
-function openCancelModal() {
-    document.getElementById("cancel-modal").style.display = "flex";
+function openCancelModalExcel() {
+    document.getElementById("cancel-modal-excel").style.display = "flex";
 }
 
-function closeCancelModal() {
-    document.getElementById("cancel-modal").style.display = "none";
+function closeCancelModalExcel() {
+    document.getElementById("cancel-modal-excel").style.display = "none";
 }
 
-async function confirmCancel() {
-  if(pollingTimeout === null){
-    closeCancelModal();
-    return;
-  } else {
-    await fetch(`/tasks/cancel_excel/${taskId}`, { method: "POST" });
-    closeCancelModal();
-  }
+async function confirmCancelExcel() {
+  await fetch(`/tasks/cancel_excel/${taskId}`, { method: "POST" });
+  closeCancelModalExcel();
+  // if(pollingTimeout === null){
+  //   closeCancelModal();
+  //   return;
+  // } else {
+  //   await fetch(`/tasks/cancel_excel/${taskId}`, { method: "POST" });
+  //   closeCancelModal();
+  // }
 }
 
 function filterSelect(inputId, selectId) {

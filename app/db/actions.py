@@ -1,5 +1,4 @@
-from sqlalchemy import func, literal, desc, select, cast, Integer
-from sqlalchemy import or_, func
+from sqlalchemy import func, literal, desc, select, cast, Integer, String, or_
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
@@ -184,6 +183,7 @@ def ingest_dataset(df, user_id, task_id: str):
                 # 🔥 VALIDACIÓN AFINIDAD
                 # =====================
                 affinity = row.affinity
+                ic50 = row.ic50 if hasattr(row, "ic50") else 0
 
                 if pd.isna(affinity) or not (0 < affinity < 10000):
                     append_task_message(task_id, f"⚠️ Fila {i}: afinidad inválida ({affinity}) en interacción {row.compound_name} <-> {row.protein_name}, se omite.")
@@ -195,75 +195,180 @@ def ingest_dataset(df, user_id, task_id: str):
                 # voc = db.query(VOC).filter(VOC.name == row.compound_name).first()
 
 
-                voc = find_voc(db, row.compound_name, row.smile)
+                voc = find_by_name_or_smile(db, VOC, row.compound_name, row.smile)
 
                 if not voc:
-                    if not row.smile:
-                        raise ValueError(f"SMILES vacío para {row.compound_name}")
+                    # Busca en la tabla secundaria
+                    compound_ref = find_by_name_or_smile(db, VOC, row.compound_name, row.smile)
+                    
+                    if compound_ref:
+                        # ✅ Encontrado en tabla secundaria → usar sus datos para crear VOC
+                        smile = "".join(compound_ref.smile.split()).upper()  # usar SMILE de la referencia
+                        
+                        voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
 
-                    smile = "".join(row.smile.split()).upper()
-                    voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
+                        path_pdb = convert_smile_to_pdb(smile, voc_id_new)
+                        if not path_pdb:
+                            raise ValueError(f"No se pudo generar PDB para {row.compound_name}")
 
-                    path_pdb = convert_smile_to_pdb(smile, voc_id_new)
-                    if not path_pdb:
-                        raise ValueError(f"No se pudo generar PDB para {row.compound_name}")
+                        path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
+                        path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
 
-                    path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
-                    path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
+                        if not path_mol2 or not path_pdbqt:
+                            raise ValueError(f"Error conversión 3D VOC: {row.compound_name}")
+                        
+                        created_files.extend([path_pdb, path_mol2, path_pdbqt])
+                        created_files_global.extend(created_files)
+                        
+                        voc = VOC(
+                            user_id=user_id,
+                            name=compound_ref.name,  # usar nombre canónico de la referencia
+                            smile=smile,
+                            source_pdb=path_pdb,
+                            source_mol2=path_mol2,
+                            source_pdbqt=path_pdbqt
+                        )
+                        db.add(voc)
+                        db.flush()
+                        append_task_message(task_id, f"✨ VOC creado desde referencia: {compound_ref.name}")
 
-                    if not path_mol2 or not path_pdbqt:
-                        raise ValueError(f"Error conversión 3D VOC: {row.compound_name}")
+                    else:
+                        # ❌ No está en ninguna tabla → crear desde cero con SMILES del excel
+                        if not row.smile:
+                            raise ValueError(f"SMILES vacío para {row.compound_name}")
+                        
+                        smile = "".join(row.smile.split()).upper()
+                        voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
 
-                    created_files.extend([path_pdb, path_mol2, path_pdbqt])
-                    created_files_global.extend(created_files)
+                        path_pdb = convert_smile_to_pdb(smile, voc_id_new)
+                        if not path_pdb:
+                            raise ValueError(f"No se pudo generar PDB para {row.compound_name}")
 
-                    voc = VOC(
-                        user_id=user_id,
-                        name=row.compound_name,
-                        smile=smile,
-                        source_pdb=path_pdb,
-                        source_mol2=path_mol2,
-                        source_pdbqt=path_pdbqt
-                    )
-                    db.add(voc)
-                    db.flush()
+                        path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
+                        path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
+                        if not path_mol2 or not path_pdbqt:
+                            raise ValueError(f"Error conversión 3D VOC: {row.compound_name}")
+                        
+                        created_files.extend([path_pdb, path_mol2, path_pdbqt])
+                        created_files_global.extend(created_files)
+                        
+                        voc = VOC(
+                            user_id=user_id,
+                            name=row.compound_name,
+                            smile=smile,
+                            source_pdb=path_pdb,
+                            source_mol2=path_mol2,
+                            source_pdbqt=path_pdbqt
+                        )
+                        db.add(voc)
+                        db.flush()
+                        append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
 
-                    change_voc_new = ChangeDataVOC(
-                        user_id=user_id,
-                        voc_id=voc.id,
-                        column_name="new_voc",
-                        old_value=None,
-                        new_value=None,
-                        # is_new=True,
-                        date_edit=datetime.now(chile_tz)
-                    )
+                    # Esto se ejecuta tanto si vino de referencia como si fue desde cero
+                    if voc.id not in [v for v in created_voc_ids]:  # evitar duplicar logs
+                        change_voc_new = ChangeDataVOC(
+                            user_id=user_id,
+                            voc_id=voc.id,
+                            column_name="new_voc",
+                            old_value=None,
+                            new_value=None,
+                            date_edit=datetime.now(chile_tz)
+                        )
+                        db.add(change_voc_new)
+                        inserted["vocs"] += 1
 
-                    db.add(change_voc_new)
-
-                    inserted["vocs"] += 1
-
-                    # Features VOC
-                    voc_desc = generate_voc_features(smile)
-                    voc_desc = pd.to_numeric(voc_desc, errors='coerce')
-                    db.add(VOCFeatures(
-                        user_id=user_id,
-                        voc_id=voc.id,
-                        feature_set=VOC_FEATURE_SET,
-                        features=clean_nan(voc_desc.to_dict() if hasattr(voc_desc, 'to_dict') else dict(voc_desc))
-                    ))
-
-                    voc_desc_mordred = generate_voc_features_mordred(smile)
-                    voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')
-                    db.add(VOCFeaturesMordred(
-                        user_id=user_id,
-                        voc_id=voc.id,
-                        feature_set=MORDRED_FEATURE_SET,
-                        features=clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))                    ))
-                    created_voc_ids.append(voc.id)
-                    append_task_message(task_id, f"✨ Nuevo compuesto registrado: {row.compound_name}")
+                        voc_desc = generate_voc_features(smile)
+                        voc_desc = pd.to_numeric(voc_desc, errors='coerce')
+                        db.add(VOCFeatures(
+                            user_id=user_id,
+                            voc_id=voc.id,
+                            feature_set=VOC_FEATURE_SET,
+                            features=clean_nan(voc_desc.to_dict() if hasattr(voc_desc, 'to_dict') else dict(voc_desc))
+                        ))
+                        voc_desc_mordred = generate_voc_features_mordred(smile)
+                        voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')
+                        db.add(VOCFeaturesMordred(
+                            user_id=user_id,
+                            voc_id=voc.id,
+                            feature_set=MORDRED_FEATURE_SET,
+                            features=clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))
+                        ))
+                        created_voc_ids.append(voc.id)
 
                 path_pdb = voc.source_pdb
                 path_pdbqt = voc.source_pdbqt
+                # voc = find_voc(db, row.compound_name, row.smile)
+                # voc = find_by_name_or_smile(db, VOC, row.compound_name, row.smile)
+                #
+                # if not voc:
+                #     if not row.smile:
+                #         raise ValueError(f"SMILES vacío para {row.compound_name}")
+                #
+                #     smile = "".join(row.smile.split()).upper()
+                #     voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
+                #
+                #     path_pdb = convert_smile_to_pdb(smile, voc_id_new)
+                #     if not path_pdb:
+                #         raise ValueError(f"No se pudo generar PDB para {row.compound_name}")
+                #
+                #     path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
+                #     path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
+                #
+                #     if not path_mol2 or not path_pdbqt:
+                #         raise ValueError(f"Error conversión 3D VOC: {row.compound_name}")
+                #
+                #     created_files.extend([path_pdb, path_mol2, path_pdbqt])
+                #     created_files_global.extend(created_files)
+                #
+                #     voc = VOC(
+                #         user_id=user_id,
+                #         name=row.compound_name,
+                #         smile=smile,
+                #         source_pdb=path_pdb,
+                #         source_mol2=path_mol2,
+                #         source_pdbqt=path_pdbqt
+                #     )
+                #     db.add(voc)
+                #     db.flush()
+                #
+                #     change_voc_new = ChangeDataVOC(
+                #         user_id=user_id,
+                #         voc_id=voc.id,
+                #         column_name="new_voc",
+                #         old_value=None,
+                #         new_value=None,
+                #         # is_new=True,
+                #         date_edit=datetime.now(chile_tz)
+                #     )
+                #
+                #     db.add(change_voc_new)
+                #
+                #     inserted["vocs"] += 1
+                #
+                #     # Features VOC
+                #     voc_desc = generate_voc_features(smile)
+                #     voc_desc = pd.to_numeric(voc_desc, errors='coerce')
+                #     db.add(VOCFeatures(
+                #         user_id=user_id,
+                #         voc_id=voc.id,
+                #         feature_set=VOC_FEATURE_SET,
+                #         features=clean_nan(voc_desc.to_dict() if hasattr(voc_desc, 'to_dict') else dict(voc_desc))
+                #     ))
+                #
+                #     voc_desc_mordred = generate_voc_features_mordred(smile)
+                #     voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')
+                #     db.add(VOCFeaturesMordred(
+                #         user_id=user_id,
+                #         voc_id=voc.id,
+                #         feature_set=MORDRED_FEATURE_SET,
+                #         features=clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))       
+                #     ))
+                #
+                #     created_voc_ids.append(voc.id)
+                #     append_task_message(task_id, f"✨ Nuevo compuesto registrado: {row.ompound_name}")
+                #
+                # path_pdb = voc.source_pdb
+                # path_pdbqt = voc.source_pdbqt
 
                 # =====================
                 # PROTEIN
@@ -334,7 +439,7 @@ def ingest_dataset(df, user_id, task_id: str):
                     user_id,
                     protein.id,
                     voc.id,
-                    row.ic50,
+                    ic50,
                     affinity
                 )
 
@@ -353,7 +458,7 @@ def ingest_dataset(df, user_id, task_id: str):
 
                     datos_newa = [
                         # ("npn", row.npn),
-                        ("ic50", row.ic50),
+                        ("ic50", ic50),
                         # ("npn", row.npn),
                         # ("ic50", row.ic50),
                         ("affinity", affinity)
@@ -365,7 +470,7 @@ def ingest_dataset(df, user_id, task_id: str):
                         if not pd.isna(valor) and valor not in ["", 0]:
                             log_cambio = ChangeDataTrainingPairs(
                                 user_id=user_id,
-                                training_pair_id=new_entry_pair.id,
+                                training_pair_id=new_pair.id,
                                 column_name=nombre_col,
                                 old_value=None,
                                 new_value=valor,
@@ -543,7 +648,7 @@ def ingest_interaction(
     sequence: str,
     # npn: float,
     # kd: float,
-    # ic50: float,
+    ic50: float,
     affinity: float,
     user_id,
     task_id: str
@@ -572,6 +677,7 @@ def ingest_interaction(
         # =====================
      
         # affinity = row.affinity
+        ic50 = ic50 if ic50 else 0
 
         if pd.isna(affinity) or not (0 < affinity < 10000):
             append_task_message(task_id, f"⚠️ afinidad inválida ({affinity}).")
@@ -854,7 +960,8 @@ def ingest_interaction(
         db.close()
 
 # def insert_interaction(session, task_id, user_id, p_id, v_id, npn, ic50, aff_value):
-def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
+def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
+# def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
     # 1. Buscamos la última versión completa (no solo el número)
     session.expire_all() 
 
@@ -888,7 +995,7 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
         protein_id=p_id,
         voc_id=v_id,
         # npn_concentration=npn,
-        # ic50=ic50,
+        ic50=ic50,
         affinity=aff_value,
         version_set=new_version
     )
@@ -898,47 +1005,89 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
 
 
 
-def find_voc(db, compound_name, smile):
-    # Limpiar nombre para comparación
-    name_clean = compound_name.strip().lower()
-    
-    # 1. Búsqueda exacta primero (más rápido)
-    voc = db.query(VOC).filter(
-        func.lower(VOC.name) == name_clean
-    ).first()
-    if voc:
-        return voc
+# def find_voc(db, compound_name, smile):
+#     # Limpiar nombre para comparación
+#     name_clean = compound_name.strip().lower()
+#
+#     # 1. Búsqueda exacta primero (más rápido)
+#     voc = db.query(VOC).filter(
+#         func.lower(VOC.name) == name_clean
+#     ).first()
+#     if voc:
+#         return voc
+#
+#     # 2. Búsqueda por similitud — el nombre del excel está contenido en el nombre de la db
+#     # o el nombre de la db está contenido en el nombre del excel
+#     voc = db.query(VOC).filter(
+#         or_(
+#             func.lower(VOC.name).contains(name_clean),
+#             func.lower(func.cast(name_clean, String)).contains(func.lower(VOC.name))
+#         )
+#     ).first()
+#     if voc:
+#         return voc
+#
+#     # 3. Búsqueda por partes del nombre separadas por / en la db
+#     # Ejemplo: "beta-myrcene / myrcene" → buscar si "myrcene" está en alguna parte
+#     name_parts = [p.strip().lower() for p in name_clean.replace('-', ' ').split()]
+#     for part in name_parts:
+#         if len(part) > 4:  # ignorar palabras muy cortas
+#             voc = db.query(VOC).filter(
+#                 func.lower(VOC.name).contains(part)
+#             ).first()
+#             if voc:
+#                 return voc
+#
+#     # 4. Fallback: comparar por SMILE
+#     if smile:
+#         smile_clean = "".join(smile.split()).upper()
+#         voc = db.query(VOC).filter(
+#             func.upper(VOC.smile) == smile_clean
+#         ).first()
+#         if voc:
+#             return voc
+#
+#     return None
 
-    # 2. Búsqueda por similitud — el nombre del excel está contenido en el nombre de la db
-    # o el nombre de la db está contenido en el nombre del excel
-    voc = db.query(VOC).filter(
+
+def find_by_name_or_smile(db, model, compound_name, smile):
+    name_clean = compound_name.strip().lower()
+
+    # 1. Exacta
+    result = db.query(model).filter(
+        func.lower(model.name) == name_clean
+    ).first()
+    if result:
+        return result
+
+    # 2. Contenido en el nombre de la db o viceversa
+    result = db.query(model).filter(
         or_(
-            func.lower(VOC.name).contains(name_clean),
-            func.lower(func.cast(name_clean, String)).contains(func.lower(VOC.name))
+            func.lower(model.name).contains(name_clean),
+            func.lower(model.name).op('~')(name_clean.replace(' ', '|'))  # regex OR
         )
     ).first()
-    if voc:
-        return voc
+    if result:
+        return result
 
-    # 3. Búsqueda por partes del nombre separadas por / en la db
-    # Ejemplo: "beta-myrcene / myrcene" → buscar si "myrcene" está en alguna parte
+    # 3. Por partes del nombre
     name_parts = [p.strip().lower() for p in name_clean.replace('-', ' ').split()]
     for part in name_parts:
-        if len(part) > 4:  # ignorar palabras muy cortas
-            voc = db.query(VOC).filter(
-                func.lower(VOC.name).contains(part)
+        if len(part) > 4:
+            result = db.query(model).filter(
+                func.lower(model.name).contains(part)
             ).first()
-            if voc:
-                return voc
+            if result:
+                return result
 
-    # 4. Fallback: comparar por SMILE
+    # 4. Fallback por SMILE
     if smile:
         smile_clean = "".join(smile.split()).upper()
-        voc = db.query(VOC).filter(
-            func.upper(VOC.smile) == smile_clean
+        result = db.query(model).filter(
+            func.upper(model.smile) == smile_clean
         ).first()
-        if voc:
-            return voc
+        if result:
+            return result
 
     return None
 
