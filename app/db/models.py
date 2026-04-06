@@ -147,11 +147,28 @@ class VOC(Base):
     user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
     name = Column(String, unique=True, index=True)
     smile = Column(String, nullable=False)
+    obps = Column(Integer, nullable=True)
+    molecular_formula = Column(String, nullable=True)
     source_pdb = Column(String, nullable=False)
     source_mol2 = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
     created_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
     last_edit = Column(DateTime, nullable=True)
+
+
+
+class VOCiOBPdb(Base):
+    __tablename__ = "vocs_iobpdb"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), default=1, nullable=False)
+    name = Column(String, unique=True, index=True)
+    smile = Column(String, nullable=False)
+    cas_number = Column(String, nullable=False)
+    obps = Column(Integer, nullable=False)
+    molecular_formula = Column(String, nullable=False)
+    dated_it = Column(DateTime, default=datetime.now(chile_tz), nullable=False)
+
 
 
 class Protein(Base):
@@ -162,6 +179,15 @@ class Protein(Base):
     name = Column(String, unique=True, index=True)
     # kd_npn = Column(Float, nullable=True)
     sequence = Column(String, nullable=False)
+    binding_protein_type = Column(String, nullable=True)
+    source_paper = Column(String, nullable=True)
+    binding_assay = Column(String, nullable=True)
+    binding_value_units = Column(String, nullable=True)
+    species = Column(String, nullable=True)
+    aa_sequence_signal_peptide = Column(String, nullable=True)
+    cystine_count = Column(Integer, nullable=True)
+    assession_number_id = Column(String, nullable=True)
+    unitprot_id = Column(String, nullable=True)
     source_pdb = Column(String, nullable=False)
     source_pdbqt = Column(String, nullable=False)
     is_new = Column(Boolean, default=False)

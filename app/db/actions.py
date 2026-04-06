@@ -5,6 +5,7 @@ from app.db.database import get_db
 from app.db.models import (
     User,
     VOC,
+    VOCiOBPdb,
     Protein,
     TrainingPair,
     VOCFeatures,
@@ -199,7 +200,7 @@ def ingest_dataset(df, user_id, task_id: str):
 
                 if not voc:
                     # Busca en la tabla secundaria
-                    compound_ref = find_by_name_or_smile(db, VOC, row.compound_name, row.smile)
+                    compound_ref = find_by_name_or_smile(db, VOCiOBPdb, row.compound_name, row.smile)
                     
                     if compound_ref:
                         # ✅ Encontrado en tabla secundaria → usar sus datos para crear VOC
@@ -230,7 +231,7 @@ def ingest_dataset(df, user_id, task_id: str):
                         )
                         db.add(voc)
                         db.flush()
-                        append_task_message(task_id, f"✨ VOC creado desde referencia: {compound_ref.name}")
+                        append_task_message(task_id, f"✨ Nuevo compuesto registrado: {compound_ref.name}")
 
                     else:
                         # ❌ No está en ninguna tabla → crear desde cero con SMILES del excel
@@ -262,7 +263,8 @@ def ingest_dataset(df, user_id, task_id: str):
                         )
                         db.add(voc)
                         db.flush()
-                        append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
+                        # append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
+                        append_task_message(task_id, f"✨ Nuevo compuesto registrado: {row.compound_name}")
 
                     # Esto se ejecuta tanto si vino de referencia como si fue desde cero
                     if voc.id not in [v for v in created_voc_ids]:  # evitar duplicar logs

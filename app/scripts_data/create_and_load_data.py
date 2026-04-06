@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.db.models import (
     User,
     VOC, 
+    VOCiOBPdb,
     Protein, 
     VOCFeatures, 
     VOCFeaturesMordred, 
@@ -24,8 +25,11 @@ SMINA_FEATURE_SET = "smina_v1"
 VOC_FEATURE_MORDRED_SET = "mordred_v1"
 
 # SMINA_EXCEL = "original_data/dataset_smina - 1458x3057.xlsx"
-VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
-PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
+# VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
+VOC_EXCEL = "original_data/cov_descriptors_normalized11.xlsx"
+VOC_IOBPDB_EXCEL = "original_data/df_obps_covs_info_all_filtrered_recorted.xlsx"
+# PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
+PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors111.xlsx"
 # TRAIN_EXCEL = "original_data/dataset_original_44_normalized.xlsx"
 TRAIN_EXCEL = "original_data/dataset_trainingpair_proccesed.xlsx"
 # SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed.xlsx"
@@ -96,7 +100,8 @@ def get_or_create_protein(db: Session, name: str, sequence: str, source_pdb: str
 def load_vocs(db: Session):
     df = pd.read_excel(VOC_EXCEL)
 
-    base_cols = ["Unnamed: 0","Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+    # base_cols = ["Unnamed: 0","Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+    base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
@@ -107,6 +112,8 @@ def load_vocs(db: Session):
         voc = VOC(
             name=row["Compound name"],
             smile=row["Smiles"], 
+            obps=row["OBPs"],
+            molecular_formula=row["Molecular formula"],
             source_pdb=row["ligand_pdb"],
             source_mol2=row["ligand_mol2"],
             source_pdbqt=row["ligand_pdbqt"]
@@ -148,13 +155,69 @@ def load_vocs(db: Session):
     print(f"✔  {count} VOCs y descriptores cargados")
 
 
+def load_vocs_iobpdb(db: Session):
+    df = pd.read_excel(VOC_IOBPDB_EXCEL)
+
+    # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+    # descriptor_cols = [c for c in df.columns if c not in base_cols]
+    # df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    #
+    count = 0
+    for _, row in df.iterrows():
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        # if not voc:
+        voc = VOCiOBPdb(
+            name=row["Compound name"],
+            smile=row["Smiles"], 
+            cas_number=row["CAS-number"],
+            obps=row["OBPs"],
+            molecular_formula=row["Molecular formula"]
+        )
+        db.add(voc)
+        # db.commit()
+        # db.flush()   # ⬅ NO commit aquí
+        # db.refresh(voc)
+        # voc = get_or_create_voc(
+        #     db, 
+        #     row["Compound name"], 
+        #     row["Smiles"], 
+        #     row["ligand_pdb"], 
+        #     row["ligand_mol2"], 
+        #     row["ligand_pdbqt"]
+        # )
+
+        # exists = (
+        #     db.query(VOCFeatures)
+        #     .filter_by(voc_id=voc.id, feature_set=VOC_FEATURE_SET)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        # features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].fillna(0).to_dict()
+        # features = row[descriptor_cols].to_dict()
+        #
+        # record = VOCFeatures(
+        #     voc_id=voc.id,
+        #     feature_set=VOC_FEATURE_SET,
+        #     features=features
+        # )
+        # db.add(record)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} VOCs iOBPdb cargados")
+
+
 # ==============================
 # LOAD PROTEINS + FEATURES
 # ==============================
 def load_proteins(db: Session):
     df = pd.read_excel(PROTEIN_EXCEL)
 
-    base_cols = ["Binding Protein Name", "AA Sequence W/O signal peptide", "protein_pdb", "protein_pdbqt"]
+    # base_cols = ["Binding Protein Name", "AA Sequence W/O signal peptide", "protein_pdb", "protein_pdbqt"]
+    base_cols = ["Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
@@ -174,6 +237,15 @@ def load_proteins(db: Session):
         protein = Protein(
             name=row["Binding Protein Name"],
             sequence=row["AA Sequence W/O signal peptide"],
+            binding_protein_type=row["Binding Protein Type"],
+            source_paper=row["Source(s)"],
+            binding_assay=row["Binding Assay"],
+            binding_value_units=row["Binding Value: Units"],
+            species=row["Species"],
+            aa_sequence_signal_peptide=row["AA Sequence"],
+            cystine_count=row["Cystine count"],
+            assession_number_id=row["Accession number / ID"],
+            unitprot_id=row["UniProtID"],
             source_pdb=row["protein_pdb"],
             source_pdbqt=row["protein_pdbqt"]
         )
@@ -440,6 +512,7 @@ def main():
         create_tables()
         insert_user_zero(db)
         load_vocs(db)
+        load_vocs_iobpdb(db)
         load_proteins(db)
         load_vocs_features_mordred(db)
         load_training_pairs(db)
