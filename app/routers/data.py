@@ -166,7 +166,8 @@ def edit_interactions_page(
     id_data: str,
 ):
     user = request.session.get("user")
-    if user and user["role"] == "admin":
+    # if user and user["role"] == "admin":
+    if user:
         training_data = get_training_interaction_data(id_pair)
         # print(training_data.id)
         # print(training_data[1])
@@ -195,11 +196,12 @@ def edit_update_interactions_page(
     type_data: str = Form(...),
     id_data: int = Form(...),
     # npn_concentration: float = Form(...),
-    # ic50: float = Form(...),
+    ic50: Optional[float] = Form(None),
     affinity: Optional[float] = Form(None), # <--- Campo opcional
 ):
     user = request.session.get("user")
-    if not user and not user["role"] == "admin":
+    # if not user and not user["role"] == "admin":
+    if not user:
         return RedirectResponse(url="/login", status_code=303)
 
     try:
@@ -207,7 +209,7 @@ def edit_update_interactions_page(
         user_id = user["id"]
         # Pasamos el rol y la afinidad a la función de la DB
         training_data_result = update_training_interaction_data(
-            user_id, id_pair,  affinity, user.get("role")
+            user_id, id_pair, ic50, affinity, user.get("role")
             # user_id, id_pair, npn_concentration, ic50, affinity, user.get("role")
         )
 
@@ -221,7 +223,7 @@ def edit_update_interactions_page(
                 "error": str(e),
                 "training_data": training_data,
                 # "npn_concentration": npn_concentration,
-                # "ic50": ic50,
+                "ic50": ic50,
                 "affinity_ki": affinity # Mantener el valor en caso de error
             }
         )

@@ -877,7 +877,7 @@ def get_training_interaction_data(pair_id):
                 VOC.name,
                 Protein.name,
                 # TrainingPair.npn_concentration,
-                # TrainingPair.ic50,
+                TrainingPair.ic50,
                 TrainingPair.affinity,
                 TrainingPair.version_set
             )
@@ -898,7 +898,7 @@ def get_training_interaction_data(pair_id):
 
 
 # def update_training_interaction_data(user_id, pair_id, npn_concentration, ic50, affinity=None, role=None):
-def update_training_interaction_data(user_id, pair_id, ic50, affinity=None, role=None):
+def update_training_interaction_data(user_id, pair_id, ic50=None, affinity=None, role=None):
 # def update_training_interaction_data(user_id, pair_id, affinity=None, role=None):
     db: Session = SessionLocal()
     try:
@@ -917,12 +917,23 @@ def update_training_interaction_data(user_id, pair_id, ic50, affinity=None, role
         #         date_edit=datetime.now(chile_tz)
         #     ))
         #
-        if ic50 != training_data.ic50:
-            db.add(ChangeDataTrainingPairs(
-                user_id=user_id, training_pair_id=pair_id, column_name="ic50",
-                old_value=training_data.ic50, new_value=ic50,
-                date_edit=datetime.now(chile_tz)
-            ))
+        if ic50 is not None:
+            # Convertimos ambos a float para asegurar compatibilidad total
+            nuevo_valor = float(ic50)
+            valor_antiguo = float(training_data.ic50) if training_data.ic50 is not None else 0.0
+
+            if nuevo_valor != valor_antiguo:
+                print(f"Registrando cambio ic50: {valor_antiguo} -> {nuevo_valor}")
+                
+                db.add(ChangeDataTrainingPairs(
+                    user_id=user_id, 
+                    training_pair_id=pair_id, 
+                    column_name="ic50",
+                    old_value=valor_antiguo, # Ahora es float garantizado
+                    new_value=nuevo_valor,   # Ahora es float garantizado
+                    date_edit=datetime.now(chile_tz)
+                ))
+                update_fields["ic50"] = nuevo_valor
 
         # ✅ Lógica Especial para Admin y Affinity
         if role == "admin" and affinity is not None:
