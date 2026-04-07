@@ -130,6 +130,7 @@ def upload_dataset(
             df,
             user_id,
             task_id,
+            filepath
         )
 
         return templates.TemplateResponse(

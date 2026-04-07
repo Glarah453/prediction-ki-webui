@@ -138,7 +138,7 @@ def insert_voc_features(
 
 
 
-def ingest_dataset(df, user_id, task_id: str):
+def ingest_dataset(df, user_id, task_id: str, filepath):
 
     db: Session = SessionLocal()
     total_rows = len(df)
@@ -640,6 +640,12 @@ def ingest_dataset(df, user_id, task_id: str):
 
     finally:
         db.close()
+        if os.path.exists(filepath):
+            try:
+                os.remove(filepath)
+                print(f"Archivo eliminado: {filepath}")
+            except Exception as e:
+                print(f"Error al eliminar archivo: {e}")
 
 
 
