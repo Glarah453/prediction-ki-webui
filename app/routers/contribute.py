@@ -220,7 +220,7 @@ def insert_interaction(
             "contribute.html",
             {
                 "request": request,
-                "loading": True,  # <--- FUERZA ESTO AQUÍ
+                "loading_insert": True,  # <--- FUERZA ESTO AQUÍ
                 # "loading_create": True,
                 # "vocs": vocs,
                 # "proteins": proteins,

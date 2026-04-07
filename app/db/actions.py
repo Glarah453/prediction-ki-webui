@@ -225,13 +225,15 @@ def ingest_dataset(df, user_id, task_id: str):
                             user_id=user_id,
                             name=compound_ref.name,  # usar nombre canónico de la referencia
                             smile=smile,
+                            obps=compound_ref.obps,
+                            molecular_formula=compound_ref.molecular_formula,
                             source_pdb=path_pdb,
                             source_mol2=path_mol2,
                             source_pdbqt=path_pdbqt
                         )
                         db.add(voc)
                         db.flush()
-                        append_task_message(task_id, f"✨ Nuevo compuesto registrado: {compound_ref.name}")
+                        append_task_message(task_id, f"🔄✨ Nuevo compuesto registrado desde referencia: {compound_ref.name}")
 
                     else:
                         # ❌ No está en ninguna tabla → crear desde cero con SMILES del excel
@@ -264,7 +266,7 @@ def ingest_dataset(df, user_id, task_id: str):
                         db.add(voc)
                         db.flush()
                         # append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
-                        append_task_message(task_id, f"✨ Nuevo compuesto registrado: {row.compound_name}")
+                        append_task_message(task_id, f"❇️✨ Nuevo compuesto registrado: {row.compound_name}")
 
                     # Esto se ejecuta tanto si vino de referencia como si fue desde cero
                     if voc.id not in [v for v in created_voc_ids]:  # evitar duplicar logs
@@ -633,6 +635,7 @@ def ingest_dataset(df, user_id, task_id: str):
 
         append_task_message(task_id, "🧹⛔ Proceso cancelado y limpiado completamente....")
         update_task(task_id, status="cancelled", alert="⛔ Proceso cancelado y limpiado completamente.")
+        db.close()
         fail_task(task_id, e)
 
     finally:
@@ -682,63 +685,93 @@ def ingest_interaction(
         ic50 = ic50 if ic50 else 0
 
         if pd.isna(affinity) or not (0 < affinity < 10000):
-            append_task_message(task_id, f"⚠️ afinidad inválida ({affinity}).")
-            raise e
+            # append_task_message(task_id, f"⚠️ afinidad inválida ({affinity}).")
+            raise ValueError(f"⚠️Afinidad inválida ({affinity})")
 
-        voc = db.query(VOC).filter(VOC.name == compound_name).first()
-
+        voc = find_by_name_or_smile(db, VOC, compound_name, smile)
 
         if not voc:
-            if not smile:
-                raise ValueError(f"SMILES vacío para {compound_name}")
-
-            voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
-
-            smile = "".join(smile.split()).upper()
+            # Busca en la tabla secundaria
+            compound_ref = find_by_name_or_smile(db, VOCiOBPdb, compound_name, smile)
             
-            # 2. Generar archivos físicamente y obtener RUTAS
-            path_pdb = convert_smile_to_pdb(smile, voc_id_new)
-            print(path_pdb)
-            if path_pdb:
+            if compound_ref:
+                # ✅ Encontrado en tabla secundaria → usar sus datos para crear VOC
+                smile = "".join(compound_ref.smile.split()).upper()  # usar SMILE de la referencia
+                
+                voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
+
+                path_pdb = convert_smile_to_pdb(smile, voc_id_new)
+                if not path_pdb:
+                    raise ValueError(f"No se pudo generar PDB para {compound_name}")
+
                 path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
-                path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new) # Corregido error de conversión
+                path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
 
-                # VALIDACIÓN DE SEGURIDAD
-                if path_mol2 and path_pdbqt:
-                    # Registrar para borrar si algo sale mal
-                    for path in [path_pdb, path_mol2, path_pdbqt]:
-                        if path: created_files.append(path)
+                if not path_mol2 or not path_pdbqt:
+                    raise ValueError(f"Error conversión 3D VOC: {compound_name}")
+                
+                created_files.extend([path_pdb, path_mol2, path_pdbqt])
+                # created_files_global.extend(created_files)
+                
+                voc = VOC(
+                    user_id=user_id,
+                    name=compound_ref.name,  # usar nombre canónico de la referencia
+                    smile=smile,
+                    obps=compound_ref.obps,
+                    molecular_formula=compound_ref.molecular_formula,
+                    source_pdb=path_pdb,
+                    source_mol2=path_mol2,
+                    source_pdbqt=path_pdbqt
+                )
+                db.add(voc)
+                db.flush()
+                append_task_message(task_id, f"🔄✨ Nuevo compuesto registrado desde referencia: {compound_ref.name}")
 
-                    # 3. Crear registro en DB con las rutas obtenidas
-                    voc = VOC(
-                        user_id=user_id,
-                        name=compound_name,
-                        smile=smile,
-                        source_pdb=path_pdb,
-                        source_mol2=path_mol2,
-                        source_pdbqt=path_pdbqt
-                    )
-                    db.add(voc)
-                    db.flush()
-                    update_task(task_id, progress=15)
-
-                    change_voc_new = ChangeDataVOC(
-                        user_id=user_id,
-                        voc_id=voc.id,
-                        column_name="new_voc",
-                        old_value=None,
-                        new_value=None,
-                        # is_new=True,
-                        date_edit=datetime.now(chile_tz)
-                    )
-
-                    db.add(change_voc_new)
-
-                    inserted["vocs"] += 1
-                else:
-                    raise ValueError(f"Fallo en conversión 3D para el VOC: {compound_name}")
             else:
-                raise ValueError(f"No se pudo generar el PDB base para el VOC: {compound_name}")
+                # ❌ No está en ninguna tabla → crear desde cero con SMILES del excel
+                if not smile:
+                    raise ValueError(f"SMILES vacío para {compound_name}")
+                
+                smile = "".join(smile.split()).upper()
+                voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
+
+                path_pdb = convert_smile_to_pdb(smile, voc_id_new)
+                if not path_pdb:
+                    raise ValueError(f"No se pudo generar PDB para {compound_name}")
+
+                path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
+                path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
+                if not path_mol2 or not path_pdbqt:
+                    raise ValueError(f"Error conversión 3D VOC: {compound_name}")
+                
+                created_files.extend([path_pdb, path_mol2, path_pdbqt])
+                # created_files_global.extend(created_files)
+                
+                voc = VOC(
+                    user_id=user_id,
+                    name=compound_name,
+                    smile=smile,
+                    source_pdb=path_pdb,
+                    source_mol2=path_mol2,
+                    source_pdbqt=path_pdbqt
+                )
+                db.add(voc)
+                db.flush()
+                # append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
+                append_task_message(task_id, f"❇️✨ Nuevo compuesto registrado: {compound_name}")
+
+            # Esto se ejecuta tanto si vino de referencia como si fue desde cero
+            # if voc.id not in [v for v in created_voc_ids]:  # evitar duplicar logs
+            change_voc_new = ChangeDataVOC(
+                user_id=user_id,
+                voc_id=voc.id,
+                column_name="new_voc",
+                old_value=None,
+                new_value=None,
+                date_edit=datetime.now(chile_tz)
+            )
+            db.add(change_voc_new)
+            inserted["vocs"] += 1
 
             voc_desc = generate_voc_features(smile)
             voc_desc = pd.to_numeric(voc_desc, errors='coerce')
@@ -746,10 +779,88 @@ def ingest_interaction(
                 user_id=user_id,
                 voc_id=voc.id,
                 feature_set=VOC_FEATURE_SET,
-                features=voc_desc
+                features=clean_nan(voc_desc.to_dict() if hasattr(voc_desc, 'to_dict') else dict(voc_desc))
             ))
-            # Mensaje de creación de nuevo compuesto
-            append_task_message(task_id, f"✨ Nuevo compuesto registrado: {compound_name}")
+            voc_desc_mordred = generate_voc_features_mordred(smile)
+            voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')
+            db.add(VOCFeaturesMordred(
+                user_id=user_id,
+                voc_id=voc.id,
+                feature_set=MORDRED_FEATURE_SET,
+                features=clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))
+            ))
+            # created_voc_ids.append(voc.id)
+
+        path_pdb = voc.source_pdb
+        path_pdbqt = voc.source_pdbqt
+
+
+
+        # voc = db.query(VOC).filter(VOC.name == compound_name).first()
+        #
+        #
+        # if not voc:
+        #     if not smile:
+        #         raise ValueError(f"SMILES vacío para {compound_name}")
+        #
+        #     voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
+        #
+        #     smile = "".join(smile.split()).upper()
+        #
+        #     # 2. Generar archivos físicamente y obtener RUTAS
+        #     path_pdb = convert_smile_to_pdb(smile, voc_id_new)
+        #     print(path_pdb)
+        #     if path_pdb:
+        #         path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
+        #         path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new) # Corregido error de conversión
+        #
+        #         # VALIDACIÓN DE SEGURIDAD
+        #         if path_mol2 and path_pdbqt:
+        #             # Registrar para borrar si algo sale mal
+        #             for path in [path_pdb, path_mol2, path_pdbqt]:
+        #                 if path: created_files.append(path)
+        #
+        #             # 3. Crear registro en DB con las rutas obtenidas
+        #             voc = VOC(
+        #                 user_id=user_id,
+        #                 name=compound_name,
+        #                 smile=smile,
+        #                 source_pdb=path_pdb,
+        #                 source_mol2=path_mol2,
+        #                 source_pdbqt=path_pdbqt
+        #             )
+        #             db.add(voc)
+        #             db.flush()
+        #             update_task(task_id, progress=15)
+        #
+        #             change_voc_new = ChangeDataVOC(
+        #                 user_id=user_id,
+        #                 voc_id=voc.id,
+        #                 column_name="new_voc",
+        #                 old_value=None,
+        #                 new_value=None,
+        #                 # is_new=True,
+        #                 date_edit=datetime.now(chile_tz)
+        #             )
+        #
+        #             db.add(change_voc_new)
+        #
+        #             inserted["vocs"] += 1
+        #         else:
+        #             raise ValueError(f"Fallo en conversión 3D para el VOC: {compound_name}")
+        #     else:
+        #         raise ValueError(f"No se pudo generar el PDB base para el VOC: {compound_name}")
+        #
+        #     voc_desc = generate_voc_features(smile)
+        #     voc_desc = pd.to_numeric(voc_desc, errors='coerce')
+        #     db.add(VOCFeatures(
+        #         user_id=user_id,
+        #         voc_id=voc.id,
+        #         feature_set=VOC_FEATURE_SET,
+        #         features=voc_desc
+        #     ))
+        #     # Mensaje de creación de nuevo compuesto
+        #     append_task_message(task_id, f"✨ Nuevo compuesto registrado: {compound_name}")
 
         update_task(task_id, progress=33)
         # =====================
@@ -772,8 +883,9 @@ def ingest_interaction(
                 
                 # VALIDACIÓN ANTES DE INSERTAR
                 if pdbqt_file_protein:
-                    created_files.append(pdb_file_protein)
-                    created_files.append(pdbqt_file_protein)
+                    # created_files.append(pdb_file_protein)
+                    # created_files.append(pdbqt_file_protein)
+                    created_files.extend([pdb_file, pdbqt_file])
 
                     protein = Protein(
                         user_id=user_id,
@@ -806,21 +918,25 @@ def ingest_interaction(
                     raise ValueError(f"No se pudo generar el PDBQT para {protein_name}")
 
             prot_desc = generate_protein_features(sequence)
+            prot_desc = pd.to_numeric(prot_desc, errors='coerce')
             db.add(ProteinFeatures(
                 user_id=user_id,
                 protein_id=protein.id,
                 feature_set=PROTEIN_FEATURE_SET, 
-                features=prot_desc
+                features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
             ))
             # Mensaje de creación de nueva proteína
             append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
 
+        pdbqt_file_protein = protein.source_pdbqt
 
         update_task(task_id, progress=66)
 
         # =====================
         # TRAINING PAIR
         # =====================
+
+        # print("print voc: ", voc.id)
 
         new_entry_pair = insert_interaction(
             db, 
@@ -840,9 +956,9 @@ def ingest_interaction(
             inserted["pairs"] += 1
 
             if new_entry_pair.version_set != "v1":
-                append_task_message(task_id, f"🔄 Actualizada interacción a {new_entry_pair.version_set}: {row.compound_name} <-> {row.protein_name}")
+                append_task_message(task_id, f"🔄 Actualizada interacción a {new_entry_pair.version_set}: {compound_name} <-> {protein_name}")
             else:
-                append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {row.compound_name} <-> {row.protein_name}")
+                append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {compound_name} <-> {protein_name}")
 
             datos_newa = [
                 # ("npn", row.npn),
@@ -894,7 +1010,7 @@ def ingest_interaction(
 
                 if path_sdf and path_log:
                     created_files.extend([path_sdf, path_log])
-                    append_task_message(task_id, f"✨🧬✅ Exito en Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+                    append_task_message(task_id, f"✨🧬✅ Exito en Docking Molecular para interacción: {compound_name} <-> {protein_name}")
 
                     desc_sdf = extract_sdf_descriptors(path_sdf, protein.name, voc.id)
                     log_data = extract_smina_log_data(path_log, protein.name, voc.id)
@@ -904,18 +1020,18 @@ def ingest_interaction(
                             user_id=user_id,
                             protein_id=protein.id,
                             voc_id=voc.id,
-                            training_pair_id=new_pair.id,
+                            training_pair_id=new_entry_pair.id,
                             feature_set=SMINA_FEATURE_SET,
                             features=clean_nan({**desc_sdf, **log_data})
                         ))
-                        append_task_message(task_id, f"✨🧬🗂️ Guardando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+                        append_task_message(task_id, f"✨🧬🗂️ Guardando Docking Molecular para interacción: {compound_name} <-> {protein_name}")
                     else:
-                        append_task_message(task_id, f"⚠️ Obtención de Descriptores Docking falló para {row.compound_name} <-> {row.protein_name}, se omite.")
+                        append_task_message(task_id, f"⚠️ Obtención de Descriptores Docking falló para {compound_name} <-> {protein_name}, se omite.")
                 else:
-                    append_task_message(task_id, f"⚠️ Docking falló para {row.compound_name} <-> {row.protein_name}, se omite.")
+                    append_task_message(task_id, f"⚠️ Docking falló para {compound_name} <-> {protein_name}, se omite.")
             else:
 
-                append_task_message(task_id, f"⚠️ No se encuentran los archivos .pdb y .pdbqt para {row.compound_name} <-> {row.protein_name}, se omite el Docking.")
+                append_task_message(task_id, f"⚠️ No se encuentran los archivos .pdb y .pdbqt para {compound_name} <-> {protein_name}, se omite el Docking.")
 
         else:
             # Opcional: Mandar mensaje al task_id diciendo que ya existía
@@ -947,9 +1063,11 @@ def ingest_interaction(
         
         if isinstance(e, InterruptedError):
             update_task(task_id, status="cancelled", alert="⛔ Proceso cancelado y archivos borrados.")
+            db.close()
         else:
             fail_task(task_id, e)
             append_task_message(task_id, f"❌ ERROR EN LA INGESTA: {str(e)}")
+            db.close()
             raise e
 
     # except Exception as e:
@@ -965,6 +1083,7 @@ def ingest_interaction(
 def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
 # def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
     # 1. Buscamos la última versión completa (no solo el número)
+    # try:
     session.expire_all() 
 
     # Buscamos la última versión real
@@ -1004,6 +1123,9 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
 
     
     return new_entry
+
+    # finally:
+    #     session.close()
 
 
 

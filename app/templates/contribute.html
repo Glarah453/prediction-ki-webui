@@ -45,7 +45,7 @@
               <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Compound name</th>
               <th scope="col" class="px-3 py-5 font-medium">Protein name</th>
               <th scope="col" class="px-3 py-5 font-medium">Smiles</th>
-              <th scope="col" class="px-3 py-5 font-medium">Sequence</th>
+              <th scope="col" class="px-3 py-5 font-medium">Sequence W/O signal peptide</th>
               <!-- <th scope="col" class="px-3 py-5 font-medium">NPN (Opcional)</th> -->
               <!-- <th scope="col" class="px-3 py-5 font-medium">Kd (Opcional)</th> -->
               <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
@@ -255,7 +255,7 @@
         </div>
         <div class="mb-4">
           <div class="flex items-center gap-1.5 mb-2">
-            <label for="sequence" class="block text-sm font-medium">Secuencia Aminoácidos Sin Signal Peptide</label>
+            <label for="sequence" class="block text-sm font-medium">AA Sequence W/O signal peptide</label>
             <div class="group relative flex items-center">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
@@ -294,47 +294,6 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-4">
-
-          <div class="flex-1 min-w-[100px]">
-            <!-- <div class="mb-4"> -->
-            <div class="flex items-center gap-1.5 mb-2">
-              <label for="ic50_input" class="block text-sm font-medium">IC50 (uM) (Opcional)</label>
-              <div class="group relative flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
-                </svg>
-
-                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                  Concentración del compuesto necesaria para inhibir o desplazar el 50% de la sonda fluorescente vinculada a la proteína. Es una medida práctica de la eficacia del competidor.
-                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
-                </div>
-              </div>
-            </div>
-            <!-- <label for="ic50_input" class="mb-2 block text-sm font-medium"> -->
-            <!--   IC50 (uM) (Opcional) -->
-            <!-- </label> -->
-            <!-- <br> -->
-            <div class="relative">
-              <input 
-                type="number" 
-                id="ic50_input" 
-                name="ic50"
-                value=""
-                step="0.01"
-                min="0"
-                max="500"
-                placeholder="Ej: 25.4" 
-                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                required
-              >
-              <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" />
-              </svg>
-              <!-- <br> -->
-            </div>
-            <!-- </div> -->
-          </div>
           <div class="flex-1 min-w-[100px]">
             <!-- <div class="mb-4"> -->
             <div class="flex items-center gap-1.5 mb-2">
@@ -360,12 +319,51 @@
                 id="affinity_in" 
                 name="affinity"
                 value=""
-                step="0.01"
+                step="0.0000001"
                 min="0.01"
                 max="500"
                 placeholder="Ej: 15.3" 
                 class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
                 required
+              >
+              <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" />
+              </svg>
+              <!-- <br> -->
+            </div>
+            <!-- </div> -->
+          </div>
+          <div class="flex-1 min-w-[100px]">
+            <!-- <div class="mb-4"> -->
+            <div class="flex items-center gap-1.5 mb-2">
+              <label for="ic50_input" class="block text-sm font-medium">IC50 (uM) (Opcional)</label>
+              <div class="group relative flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                </svg>
+
+                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                  Concentración del compuesto necesaria para inhibir o desplazar el 50% de la sonda fluorescente vinculada a la proteína. Es una medida práctica de la eficacia del competidor.
+                  <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                </div>
+              </div>
+            </div>
+            <!-- <label for="ic50_input" class="mb-2 block text-sm font-medium"> -->
+            <!--   IC50 (uM) (Opcional) -->
+            <!-- </label> -->
+            <!-- <br> -->
+            <div class="relative">
+              <input 
+                type="number" 
+                id="ic50_input" 
+                name="ic50"
+                value=""
+                step="0.0000001"
+                min="0"
+                max="500"
+                placeholder="Ej: 25.4" 
+                class="opcional-bio peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
               >
               <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
@@ -413,6 +411,28 @@
     <p id="end" class="text-gray-700 font-medium"></p>
     <hr class="border-gray-200 mt-1 mb-1">
     <p id="time"  class=" text-gray-700 font-medium"></p>
+  </div>
+  <hr class="border-gray-700 mt-3 mb-3">
+  <ul id="task-messages" class="m-2"></ul>
+  {% endif %}
+  {% if loading_insert %}
+  <div id="loader">
+    <div class="progress mt-3 m-2 relative w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+      <div id="progress-bar"
+           class="progress-bar bg-blue-500 h-full rounded-full transition-all duration-500"
+           role="progressbar"
+           style="width: 0%;">
+        <span id="progress-text" class="absolute inset-0 flex items-center justify-center text-sm font-bold text-white mix-blend-difference">
+          0%
+        </span>
+        <!-- 0% -->
+      </div>
+    </div>
+    <p id="msg-trial" class="text-gray-700 font-medium"></p>
+    <p id="alert" class="text-gray-700 font-medium"></p>
+    <p id="end" class="text-gray-700 font-medium"></p>
+    <hr class="border-gray-200 mt-1 mb-1">
+    <!-- <p id="time"  class=" text-gray-700 font-medium"></p> -->
   </div>
   <hr class="border-gray-700 mt-3 mb-3">
   <ul id="task-messages" class="m-2"></ul>
@@ -530,7 +550,19 @@ if ("{{ loading }}" === "True"){
     (function() {
       const taskId = "{{ task_id }}";
       if (taskId) {
-          console.log("Iniciando poll para Excel:", taskId);
+          // console.log("Iniciando poll para Excel:", taskId);
+          pollTask(taskId); 
+      }
+    })();
+}
+
+const loading_insert = "{{ loading_insert }}";
+if ("{{ loading_insert }}" === "True"){
+    // Usamos un bloque autoejecutable para evitar colisiones de variables
+    (function() {
+      const taskId = "{{ task_id }}";
+      if (taskId) {
+          // console.log("Iniciando poll para Excel:", taskId);
           pollTask(taskId); 
       }
     })();
@@ -539,7 +571,7 @@ if ("{{ loading }}" === "True"){
 
 let pollingTimeout = null;
 let lastMessageCount = 0;
-
+let currentExcelTaskId = "{{ task_id }}";
 
 // async function pollTask(taskId, suffix = "") {
 async function pollTask(taskId) {
@@ -658,7 +690,8 @@ function closeCancelModalExcel() {
 }
 
 async function confirmCancelExcel() {
-  await fetch(`/tasks/cancel_excel/${taskId}`, { method: "POST" });
+  if (!currentExcelTaskId) return;
+  await fetch(`/tasks/cancel_excel/${currentExcelTaskId}`, { method: "POST" });
   closeCancelModalExcel();
   // if(pollingTimeout === null){
   //   closeCancelModal();
