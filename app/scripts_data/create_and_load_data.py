@@ -17,6 +17,7 @@ from app.db.models import (
 )
 from app.db.database import SessionLocal
 import time
+import os
 
 
 VOC_FEATURE_SET = "padelpy_v1"
@@ -58,8 +59,8 @@ def create_tables():
 def insert_user_zero(db: Session) -> User:
     user = User(
         # username="user_zero", 
-        email="soporte.ki.prediction@gmail.com", 
-        password_hash="$2b$12$L4dSXayh.T3mu2dWsQUTHeX9wuBDGSrG21qrgeY7SREjxH5kQhylC", 
+        email=os.getenv("MAIL_USERNAME"), 
+        password_hash=os.getenv("PASSWORD_HASH"), 
         photo_url="https://ui-avatars.com/api/?name=user_zero&size=128&background=64748b&color=fff", 
         # country="Chile",
         # institute="UCM",
@@ -67,6 +68,17 @@ def insert_user_zero(db: Session) -> User:
         is_verified=True,
     )
     db.add(user)
+    user2 = User(
+        # username="user_zero", 
+        email=os.getenv("MAIL_USERNAME2"), 
+        password_hash=os.getenv("PASSWORD_HASH2"), 
+        photo_url="https://ui-avatars.com/api/?name=GL&size=128&background=64748b&color=eee", 
+        # country="Chile",
+        # institute="UCM",
+        role="user",
+        is_verified=True,
+    )
+    db.add(user2)
     db.commit()
     print(f"✔  Usuario Insertado!!!")
 

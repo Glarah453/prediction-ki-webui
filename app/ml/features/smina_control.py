@@ -196,8 +196,8 @@ def run_smina_docking(
         ]
 
     try:
-        print(f"DEBUG smina_wsl path: {smina_wsl}")
-        print(f"DEBUG cmd: {cmd}")
+        # print(f"DEBUG smina_wsl path: {smina_wsl}")
+        # print(f"DEBUG cmd: {cmd}")
         result = subprocess.run(
             cmd,
             check=True,

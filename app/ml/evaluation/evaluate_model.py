@@ -6,7 +6,7 @@ from app.ml.preprocessing.preprocess import preprocess_dataset
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import pandas as pd
 
-def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame):
+def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_name: str):
     """
     model_bundle viene del registry.get()
     """
@@ -23,7 +23,8 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame):
         scaler=scaler,
         # n_data=feature_config["n_data"],
         expected_features=feature_config["features"],
-        random_state=feature_config["random_state"]
+        random_state=feature_config["random_state"],
+        model_name=model_name
         # scaler=model_bundle["scaler"],
         # feature_set=model_bundle["feature_set"],
         # target=model_bundle["target"]

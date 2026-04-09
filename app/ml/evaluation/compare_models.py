@@ -58,7 +58,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
                 progress=40 + (i - 1) * 40
             )
 
-            metrics = evaluate_model(model, scaler, feature_config, df)
+            metrics = evaluate_model(model, scaler, feature_config, df, model_name)
             # print("metrics:", metrics["r2"])
             results[model_name] = metrics
             configs[model_name] = feature_config

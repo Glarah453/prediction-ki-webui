@@ -258,7 +258,7 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
 
 
 
-    cols_to_drop = ["voc_id", "protein_id"]
+    cols_to_drop = ["voc_id", "protein_id", "Unnamed: 0_x"]
     if "Unnamed: 0" in df.columns:
         cols_to_drop.append("Unnamed: 0")
     
@@ -522,6 +522,7 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
     # 5️⃣ Limpieza y N_DATA
     # -----------------------------
     # Mantenemos version_set hasta el final por si quieres extraerla para el JSON
+    # cols_to_drop = ["voc_id", "protein_id", "Unnamed: 0_x", "Unnamed: 0_y"]
     cols_to_drop = ["voc_id", "protein_id"]
     if "Unnamed: 0" in df.columns:
         cols_to_drop.append("Unnamed: 0")

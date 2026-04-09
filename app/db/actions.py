@@ -143,7 +143,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
     db: Session = SessionLocal()
     total_rows = len(df)
 
-    inserted = {"vocs": 0, "proteins": 0, "pairs": 0}
+    inserted = {"vocs": 0, "proteins": 0, "pairs": 0, "update": 0}
     errors = 0
 
     avg_time = 0.0
@@ -172,22 +172,37 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                 if is_task_cancelled(task_id):
                     raise InterruptedError("Cancelado por el usuario")
 
-                append_task_message(task_id, f"{'=' * 10}📥 Procesando fila {i}/{total_rows} {'=' * 10}")
+                append_task_message(task_id, f"{'=' * 20}📥 Procesando fila {i}/{total_rows} {'=' * 20}")
                 update_task(
                     task_id,
                     progress=progress,
-                    times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
-                    message=f"📥 Procesando fila {i}/{total_rows}"
+                    times=f"⌛⏱️ Tiempo Promedio = {promedio_time} | Tiempo Estimado = {time_estimed} | Tiempo Restante = {time_restard}⏱️⌛",
+                    message=f"📥 Procesando fila {i}/{total_rows} | ❇️ success: {inserted['pairs']} | 🔄 Updates: {inserted['update']} | ⚠️ Errors: {errors}"
                 )
+
+                # =====================
+                # 🔥 EXTRACCIÓN Y LIMPIEZA SEGURA
+                # =====================
+                # Convertimos a string y limpiamos SOLO si es texto. 
+                # Si es NaN o número, lo manejamos con cuidado.
+
+                compound_name = str(row.compound_name).strip() if pd.notna(row.compound_name) else ""
+                protein_name = str(row.protein_name).strip() if pd.notna(row.protein_name) else ""
+                smile = str(row.smile).strip() if pd.notna(row.smile) else ""
+                sequence = str(row.sequence).strip() if pd.notna(row.sequence) else ""
 
                 # =====================
                 # 🔥 VALIDACIÓN AFINIDAD
                 # =====================
-                affinity = row.affinity
-                ic50 = row.ic50 if hasattr(row, "ic50") else 0
+                #affinity = row.affinity
+                #ic50 = row.ic50 if hasattr(row, "ic50") else 0
+                    
+                # Para los numéricos, usamos pd.to_numeric para asegurar que sean floats y no strings
+                affinity = pd.to_numeric(row.affinity, errors='coerce')
+                ic50 = pd.to_numeric(getattr(row, "ic50", 0), errors='coerce')
 
                 if pd.isna(affinity) or not (0 < affinity < 10000):
-                    append_task_message(task_id, f"⚠️ Fila {i}: afinidad inválida ({affinity}) en interacción {row.compound_name} <-> {row.protein_name}, se omite.")
+                    append_task_message(task_id, f"⚠️ Fila {i}: afinidad inválida ({affinity}) en interacción {compound_name} <-> {protein_name}, se omite.")
                     continue
 
                 # =====================
@@ -196,11 +211,11 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                 # voc = db.query(VOC).filter(VOC.name == row.compound_name).first()
 
 
-                voc = find_by_name_or_smile(db, VOC, row.compound_name, row.smile)
+                voc = find_by_name_or_smile(db, VOC, compound_name, smile)
 
                 if not voc:
                     # Busca en la tabla secundaria
-                    compound_ref = find_by_name_or_smile(db, VOCiOBPdb, row.compound_name, row.smile)
+                    compound_ref = find_by_name_or_smile(db, VOCiOBPdb, compound_name, smile)
                     
                     if compound_ref:
                         # ✅ Encontrado en tabla secundaria → usar sus datos para crear VOC
@@ -210,13 +225,13 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
 
                         path_pdb = convert_smile_to_pdb(smile, voc_id_new)
                         if not path_pdb:
-                            raise ValueError(f"No se pudo generar PDB para {row.compound_name}")
+                            raise ValueError(f"No se pudo generar PDB para {compound_name}")
 
                         path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
                         path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
 
                         if not path_mol2 or not path_pdbqt:
-                            raise ValueError(f"Error conversión 3D VOC: {row.compound_name}")
+                            raise ValueError(f"Error conversión 3D VOC: {compound_name}")
                         
                         created_files.extend([path_pdb, path_mol2, path_pdbqt])
                         created_files_global.extend(created_files)
@@ -238,26 +253,26 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                     else:
                         # ❌ No está en ninguna tabla → crear desde cero con SMILES del excel
                         if not row.smile:
-                            raise ValueError(f"SMILES vacío para {row.compound_name}")
+                            raise ValueError(f"SMILES vacío para {compound_name}")
                         
-                        smile = "".join(row.smile.split()).upper()
+                        smile = "".join(smile.split()).upper()
                         voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
 
                         path_pdb = convert_smile_to_pdb(smile, voc_id_new)
                         if not path_pdb:
-                            raise ValueError(f"No se pudo generar PDB para {row.compound_name}")
+                            raise ValueError(f"No se pudo generar PDB para {compound_name}")
 
                         path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
                         path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
                         if not path_mol2 or not path_pdbqt:
-                            raise ValueError(f"Error conversión 3D VOC: {row.compound_name}")
+                            raise ValueError(f"Error conversión 3D VOC: {compound_name}")
                         
                         created_files.extend([path_pdb, path_mol2, path_pdbqt])
                         created_files_global.extend(created_files)
                         
                         voc = VOC(
                             user_id=user_id,
-                            name=row.compound_name,
+                            name=compound_name,
                             smile=smile,
                             source_pdb=path_pdb,
                             source_mol2=path_mol2,
@@ -266,7 +281,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         db.add(voc)
                         db.flush()
                         # append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
-                        append_task_message(task_id, f"❇️✨ Nuevo compuesto registrado: {row.compound_name}")
+                        append_task_message(task_id, f"❇️✨ Nuevo compuesto registrado: {compound_name}")
 
                     # Esto se ejecuta tanto si vino de referencia como si fue desde cero
                     if voc.id not in [v for v in created_voc_ids]:  # evitar duplicar logs
@@ -301,104 +316,32 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
 
                 path_pdb = voc.source_pdb
                 path_pdbqt = voc.source_pdbqt
-                # voc = find_voc(db, row.compound_name, row.smile)
-                # voc = find_by_name_or_smile(db, VOC, row.compound_name, row.smile)
-                #
-                # if not voc:
-                #     if not row.smile:
-                #         raise ValueError(f"SMILES vacío para {row.compound_name}")
-                #
-                #     smile = "".join(row.smile.split()).upper()
-                #     voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
-                #
-                #     path_pdb = convert_smile_to_pdb(smile, voc_id_new)
-                #     if not path_pdb:
-                #         raise ValueError(f"No se pudo generar PDB para {row.compound_name}")
-                #
-                #     path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
-                #     path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
-                #
-                #     if not path_mol2 or not path_pdbqt:
-                #         raise ValueError(f"Error conversión 3D VOC: {row.compound_name}")
-                #
-                #     created_files.extend([path_pdb, path_mol2, path_pdbqt])
-                #     created_files_global.extend(created_files)
-                #
-                #     voc = VOC(
-                #         user_id=user_id,
-                #         name=row.compound_name,
-                #         smile=smile,
-                #         source_pdb=path_pdb,
-                #         source_mol2=path_mol2,
-                #         source_pdbqt=path_pdbqt
-                #     )
-                #     db.add(voc)
-                #     db.flush()
-                #
-                #     change_voc_new = ChangeDataVOC(
-                #         user_id=user_id,
-                #         voc_id=voc.id,
-                #         column_name="new_voc",
-                #         old_value=None,
-                #         new_value=None,
-                #         # is_new=True,
-                #         date_edit=datetime.now(chile_tz)
-                #     )
-                #
-                #     db.add(change_voc_new)
-                #
-                #     inserted["vocs"] += 1
-                #
-                #     # Features VOC
-                #     voc_desc = generate_voc_features(smile)
-                #     voc_desc = pd.to_numeric(voc_desc, errors='coerce')
-                #     db.add(VOCFeatures(
-                #         user_id=user_id,
-                #         voc_id=voc.id,
-                #         feature_set=VOC_FEATURE_SET,
-                #         features=clean_nan(voc_desc.to_dict() if hasattr(voc_desc, 'to_dict') else dict(voc_desc))
-                #     ))
-                #
-                #     voc_desc_mordred = generate_voc_features_mordred(smile)
-                #     voc_desc_mordred = pd.to_numeric(voc_desc_mordred, errors='coerce')
-                #     db.add(VOCFeaturesMordred(
-                #         user_id=user_id,
-                #         voc_id=voc.id,
-                #         feature_set=MORDRED_FEATURE_SET,
-                #         features=clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))       
-                #     ))
-                #
-                #     created_voc_ids.append(voc.id)
-                #     append_task_message(task_id, f"✨ Nuevo compuesto registrado: {row.ompound_name}")
-                #
-                # path_pdb = voc.source_pdb
-                # path_pdbqt = voc.source_pdbqt
 
                 # =====================
                 # PROTEIN
                 # =====================
-                protein = db.query(Protein).filter(Protein.name == row.protein_name).first()
+                protein = db.query(Protein).filter(Protein.name == protein_name).first()
 
                 if not protein:
                     if not row.sequence:
-                        raise ValueError(f"Sequence vacía para {row.protein_name}")
+                        raise ValueError(f"Sequence vacía para proteína {protein_name}")
 
-                    sequence = "".join(row.sequence.split()).upper()
+                    sequence = "".join(sequence.split()).upper()
 
-                    pdb_file = convert_sequence_to_pdb(sequence, row.protein_name)
+                    pdb_file = convert_sequence_to_pdb(sequence, protein_name)
                     if not pdb_file:
-                        raise ValueError(f"No se pudo generar PDB proteína")
+                        raise ValueError(f"No se pudo generar PDB para proteína {protein_name}")
 
                     pdbqt_file = convert_protein_to_pdbqt(pdb_file)
                     if not pdbqt_file:
-                        raise ValueError(f"No se pudo generar PDBQT proteína")
+                        raise ValueError(f"Error conversión PDBQT para proteína {protein_name}")
 
                     created_files.extend([pdb_file, pdbqt_file])
                     created_files_global.extend(created_files)
 
                     protein = Protein(
                         user_id=user_id,
-                        name=row.protein_name,
+                        name=protein_name,
                         sequence=sequence,
                         source_pdb=pdb_file,
                         source_pdbqt=pdbqt_file
@@ -430,7 +373,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
                     ))
                     created_protein_ids.append(protein.id)
-                    append_task_message(task_id, f"🧬 Nueva proteína registrada: {row.protein_name}")
+                    append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
 
                 pdbqt_file_protein = protein.source_pdbqt
 
@@ -456,9 +399,10 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
 
 
                     if new_pair.version_set != "v1":
-                        append_task_message(task_id, f"🔄 Actualizada interacción a {new_pair.version_set}: {row.compound_name} <-> {row.protein_name}")
+                        append_task_message(task_id, f"🔄 Actualizada interacción a {new_pair.version_set}: {compound_name} <-> {protein_name}")
+                        inserted["update"] += 1
                     else:
-                        append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {row.compound_name} <-> {row.protein_name}")
+                        append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {compound_name} <-> {protein_name}")
 
                     datos_newa = [
                         # ("npn", row.npn),
@@ -483,18 +427,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                             )
                             db.add(log_cambio)
 
-                    # if not pd.isna(affinity) and affinity not in ["", 0]:
-                    #     log_cambio = ChangeDataTrainingPairs(
-                    #         user_id=user_id,
-                    #         training_pair_id=new_pair.id,
-                    #         column_name="affinity",
-                    #         old_value=None,
-                    #         new_value=affinity,
-                    #         # is_new=True,
-                    #         date_edit=datetime.now(chile_tz)
-                    #     )
-                    #     db.add(log_cambio)
-                    #
+
                     # =====================
                     # SMINA
                     # =====================
@@ -511,7 +444,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         if path_sdf and path_log:
                             created_files.extend([path_sdf, path_log])
                             created_files_global.extend(created_files)
-                            append_task_message(task_id, f"✨🧬✅ Exito en Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+                            append_task_message(task_id, f"✨🧬✅ Exito en Docking Molecular para interacción: {compound_name} <-> {protein_name}")
 
                             desc_sdf = extract_sdf_descriptors(path_sdf, protein.name, voc.id)
                             log_data = extract_smina_log_data(path_log, protein.name, voc.id)
@@ -525,17 +458,17 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                                     feature_set=SMINA_FEATURE_SET,
                                     features=clean_nan({**desc_sdf, **log_data})
                                 ))
-                                append_task_message(task_id, f"✨🧬🗂️ Guardando Docking Molecular para interacción: {row.compound_name} <-> {row.protein_name}")
+                                append_task_message(task_id, f"✨🧬🗂️ Guardando Docking Molecular para interacción: {compound_name} <-> {protein_name}")
                             else:
-                                append_task_message(task_id, f"⚠️ Obtención de Descriptores Docking falló para {row.compound_name} <-> {row.protein_name}, se omite.")
+                                append_task_message(task_id, f"⚠️ Obtención de Descriptores Docking falló para {compound_name} <-> {protein_name}, se omite.")
                         else:
-                            append_task_message(task_id, f"⚠️ Docking falló para {row.compound_name} <-> {row.protein_name}, se omite.")
+                            append_task_message(task_id, f"⚠️ Docking falló para {compound_name} <-> {protein_name}, se omite.")
                     else:
 
-                        append_task_message(task_id, f"⚠️ No se encuentran los archivos .pdb y .pdbqt para {row.compound_name} <-> {row.protein_name}, se omite el Docking.")
+                        append_task_message(task_id, f"⚠️ No se encuentran los archivos .pdb y .pdbqt para {compound_name} <-> {protein_name}, se omite el Docking.")
                 else:
                     # Opcional: Mandar mensaje al task_id diciendo que ya existía
-                    append_task_message(task_id, f"⛔ La interacción de {row.compound_name} <-> {row.protein_name} ya existe con los mismos datos, se omite.")
+                    append_task_message(task_id, f"⛔ La interacción de {compound_name} <-> {protein_name} ya existe con los mismos datos, se omite.")
 
                 # 🔥 commit por fila
                 db.commit()
@@ -559,47 +492,58 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                     # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['r2']:.4f}"
                 )
 
-        #         self.completed_trials += 1
-        #
-        # # promedio incremental
-        #     self.avg_time += (trial_time - self.avg_time) / self.completed_trials
-        #
-        #             self.update(end_time - start_time)
-        #     time_train = self.seconds_to_hms_clean(end_time - start_time)
-        #     promedio_time = self.seconds_to_hms_clean(self.avg_time)
-        #     time_estimed = self.seconds_to_hms_clean(self.estimated_total_time())
-        #     time_restard = self.seconds_to_hms_clean(self.estimated_remaining_time())
 
-            # except InterruptedError:
+            # except Exception as e:
             #     db.rollback()
-            #     append_task_message(task_id, f"⛔ Cancelado en fila {i}")
-            #     update_task(task_id, status="cancelled", progress=100)
-            #     raise
+            #     errors += 1
+            #
+            #     append_task_message(task_id, f"❌ Error en fila {i}: {str(e)}")
+            #
+            #     # limpiar archivos SOLO de esta fila
+            #     for f in created_files:
+            #         try:
+            #             if os.path.exists(f):
+            #                 os.remove(f)
+            #         except:
+            #             pass
+            #
+            #     continue
 
-            except Exception as e:
+            # === MODIFICACIÓN CRÍTICA AQUÍ ===
+            except (InterruptedError, Exception) as e:
+                # 1. Verificamos si es una CANCELACIÓN
+                if isinstance(e, InterruptedError):
+                    # Si es cancelación, RE-LANZAMOS EL ERROR para que 
+                    # rompa el bucle 'for' y vaya al except externo.
+                    raise e 
+
+                # 2. Si es un ERROR DE DATOS (normal), hacemos rollback por fila y seguimos
                 db.rollback()
                 errors += 1
-
                 append_task_message(task_id, f"❌ Error en fila {i}: {str(e)}")
 
-                # limpiar archivos SOLO de esta fila
+                # Limpieza de archivos de la fila fallida
                 for f in created_files:
                     try:
-                        if os.path.exists(f):
-                            os.remove(f)
-                    except:
-                        pass
-
-                continue
+                        if os.path.exists(f): os.remove(f)
+                    except: pass
+                
+                continue # Sigue con la siguiente fila
 
         # =====================
         # FINAL
         # =====================
-        append_task_message(task_id, f"{'=' * 10} ✅ Ingesta finalizada {'=' * 10}")
-        append_task_message(task_id, f"⭐ VOCs: {inserted['vocs']} | Proteínas: {inserted['proteins']} | Interacciones: {inserted['pairs']}")
+        append_task_message(task_id, f"{'=' * 20} ✅ Ingesta finalizada {'=' * 20}")
+        append_task_message(task_id, f"⭐ VOCs: {inserted['vocs']} | Proteínas: {inserted['proteins']} | Interacciones: {inserted['pairs']} | Actualizadas: {inserted['update']}")
         append_task_message(task_id, f"⚠️ Errores: {errors}")
-
-        update_task(task_id, status="completed", progress=100)
+        
+        update_task(
+            task_id,
+            status="completed",
+            progress=100,
+            times=f"⌛⏱️ Tiempo Promedio = {promedio_time} | Tiempo Estimado = {time_estimed} | Tiempo Restante = {time_restard}⏱️⌛",
+            message=f"📥 Procesando fila {i}/{total_rows} | ❇️ success: {inserted['pairs']} | 🔄 Updates: {inserted['update']} | ⚠️ Errors: {errors}"
+        )
 
     except InterruptedError as e:
         db.rollback()
@@ -1135,51 +1079,6 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
 
 
 
-# def find_voc(db, compound_name, smile):
-#     # Limpiar nombre para comparación
-#     name_clean = compound_name.strip().lower()
-#
-#     # 1. Búsqueda exacta primero (más rápido)
-#     voc = db.query(VOC).filter(
-#         func.lower(VOC.name) == name_clean
-#     ).first()
-#     if voc:
-#         return voc
-#
-#     # 2. Búsqueda por similitud — el nombre del excel está contenido en el nombre de la db
-#     # o el nombre de la db está contenido en el nombre del excel
-#     voc = db.query(VOC).filter(
-#         or_(
-#             func.lower(VOC.name).contains(name_clean),
-#             func.lower(func.cast(name_clean, String)).contains(func.lower(VOC.name))
-#         )
-#     ).first()
-#     if voc:
-#         return voc
-#
-#     # 3. Búsqueda por partes del nombre separadas por / en la db
-#     # Ejemplo: "beta-myrcene / myrcene" → buscar si "myrcene" está en alguna parte
-#     name_parts = [p.strip().lower() for p in name_clean.replace('-', ' ').split()]
-#     for part in name_parts:
-#         if len(part) > 4:  # ignorar palabras muy cortas
-#             voc = db.query(VOC).filter(
-#                 func.lower(VOC.name).contains(part)
-#             ).first()
-#             if voc:
-#                 return voc
-#
-#     # 4. Fallback: comparar por SMILE
-#     if smile:
-#         smile_clean = "".join(smile.split()).upper()
-#         voc = db.query(VOC).filter(
-#             func.upper(VOC.smile) == smile_clean
-#         ).first()
-#         if voc:
-#             return voc
-#
-#     return None
-
-
 def find_by_name_or_smile(db, model, compound_name, smile):
     name_clean = compound_name.strip().lower()
 
@@ -1190,36 +1089,88 @@ def find_by_name_or_smile(db, model, compound_name, smile):
     if result:
         return result
 
-    # 2. Contenido en el nombre de la db o viceversa
-    result = db.query(model).filter(
-        or_(
-            func.lower(model.name).contains(name_clean),
-            func.lower(model.name).op('~')(name_clean.replace(' ', '|'))  # regex OR
-        )
-    ).first()
-    if result:
-        return result
-
-    # 3. Por partes del nombre
-    name_parts = [p.strip().lower() for p in name_clean.replace('-', ' ').split()]
-    for part in name_parts:
-        if len(part) > 4:
+    # 2. Buscar cada sinónimo separado por "/" en el nombre del excel
+    # Ejemplo: "Z-3-hexen-1-ol / cis-3-Hexen-1-ol" → buscar cada parte
+    name_synonyms = [s.strip().lower() for s in name_clean.split('/')]
+    for synonym in name_synonyms:
+        if len(synonym) > 3:
             result = db.query(model).filter(
-                func.lower(model.name).contains(part)
+                func.lower(model.name) == synonym
             ).first()
             if result:
                 return result
 
-    # 4. Fallback por SMILE
+    # 3. Buscar si algún sinónimo del excel está contenido en el nombre de la db
+    for synonym in name_synonyms:
+        if len(synonym) > 3:
+            result = db.query(model).filter(
+                func.lower(model.name).contains(synonym)
+            ).first()
+            if result:
+                return result
+
+    # 4. Buscar si el nombre de la db está contenido en algún sinónimo del excel
+    for synonym in name_synonyms:
+        if len(synonym) > 3:
+            result = db.query(model).filter(
+                func.lower(func.cast(synonym, String)).contains(func.lower(model.name))
+            ).first()
+            if result:
+                return result
+
+    # 5. Fallback por SMILE
     if smile:
-        smile_clean = "".join(smile.split()).upper()
-        result = db.query(model).filter(
-            func.upper(model.smile) == smile_clean
-        ).first()
-        if result:
-            return result
+        smile_clean = "".join(str(smile).split()).upper()
+        if smile_clean:
+            result = db.query(model).filter(
+                func.upper(model.smile) == smile_clean
+            ).first()
+            if result:
+                return result
 
     return None
+
+
+# def find_by_name_or_smile(db, model, compound_name, smile):
+#     name_clean = compound_name.strip().lower()
+#
+#     # 1. Exacta
+#     result = db.query(model).filter(
+#         func.lower(model.name) == name_clean
+#     ).first()
+#     if result:
+#         return result
+#
+#     # 2. Contenido en el nombre de la db o viceversa
+#     result = db.query(model).filter(
+#         or_(
+#             func.lower(model.name).contains(name_clean),
+#             func.lower(model.name).op('~')(name_clean.replace(' ', '|'))  # regex OR
+#         )
+#     ).first()
+#     if result:
+#         return result
+#
+#     # 3. Por partes del nombre
+#     name_parts = [p.strip().lower() for p in name_clean.replace('-', ' ').split()]
+#     for part in name_parts:
+#         if len(part) > 4:
+#             result = db.query(model).filter(
+#                 func.lower(model.name).contains(part)
+#             ).first()
+#             if result:
+#                 return result
+#
+#     # 4. Fallback por SMILE
+#     if smile:
+#         smile_clean = "".join(smile.split()).upper()
+#         result = db.query(model).filter(
+#             func.upper(model.smile) == smile_clean
+#         ).first()
+#         if result:
+#             return result
+#
+#     return None
 
 
 

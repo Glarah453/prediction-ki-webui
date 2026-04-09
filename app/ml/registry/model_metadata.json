@@ -12,6 +12,11 @@
         "framework": "lightgbm",
         "task": "regression",
         "path": "app/ml/artifacts/models/lgbm/lgbm_v0"
+      },
+      "lgbm_v1": {
+        "framework": "lgbm",
+        "task": "regression",
+        "path": "app\\ml\\artifacts\\models\\lgbm\\lgbm_v1"
       }
     }
   }

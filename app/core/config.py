@@ -34,6 +34,7 @@ class Config:
 
     # Mail
     MAIL_USERNAME    = os.getenv("MAIL_USERNAME")
+    PASSWORD_HASH    = os.getenv("PASSWORD_HASH")
     MAIL_PASSWORD    = os.getenv("MAIL_PASSWORD")
     MAIL_FROM        = os.getenv("MAIL_FROM")
     MAIL_SERVER      = os.getenv("MAIL_SERVER", "smtp.gmail.com")
@@ -45,6 +46,7 @@ class Config:
             "DATABASE_URL", 
             "SECRET_KEY",
             "MAIL_USERNAME",
+            "PASSWORD_HASH",
             "MAIL_PASSWORD",
             "MAIL_FROM"
         ]

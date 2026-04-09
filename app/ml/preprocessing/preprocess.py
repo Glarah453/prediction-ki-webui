@@ -72,7 +72,8 @@ def preprocess_dataset(
         expected_features, 
         # n_data: int, 
         test_size=0.2, 
-        random_state=42
+        random_state=42,
+        model_name=None
 ):
     
     # print("antes del normalized:", df.columns)
@@ -101,12 +102,21 @@ def preprocess_dataset(
         X, y, test_size=test_size, random_state=random_state
     )
 
+    if model_name == "xgb_v0":
+        # Escalado SOLO con train
+        scaler_new = StandardScaler()
+        X_train_scaled = scaler_new.fit_transform(X_train)
+        # X_train_scaled = scaler.transform(X_train)
+        X_test_scaled = scaler_new.transform(X_test)
+        # X_test_scaled = scaler.transform(X_test)
+    else:
+        # Escalado SOLO con train
+        # scaler_new = StandardScaler()
+        # X_train_scaled = scaler_new.fit_transform(X_train)
+        X_train_scaled = scaler.transform(X_train)
+        # X_test_scaled = scaler_new.transform(X_test)
+        X_test_scaled = scaler.transform(X_test)
 
-    # Escalado SOLO con train
-    scaler_new = StandardScaler()
-    X_train_scaled = scaler_new.fit_transform(X_train)
-    # X_train_scaled = scaler.transform(X_train)
-    X_test_scaled = scaler_new.transform(X_test)
 
 
     # scaler_train = StandardScaler()
