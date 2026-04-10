@@ -423,6 +423,7 @@ def predict_ranking_obp(
 
     registry = ModelRegistry()
     models = registry.list_all_models()
+    print(models)
     models_xgb = registry.list_by_framework("xgb")
 
     try:

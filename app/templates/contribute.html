@@ -411,6 +411,9 @@
     <p id="end" class="text-gray-700 font-medium"></p>
     <hr class="border-gray-200 mt-1 mb-1">
     <p id="time"  class=" text-gray-700 font-medium"></p>
+    <p id="cronometro" class="text-gray-700 text-sm font-medium">
+      ⏱️ Tiempo transcurrido: <span id="tiempo-corriendo">0h 0m 0s</span>
+    </p>
   </div>
   <hr class="border-gray-700 mt-3 mb-3">
   <ul id="task-messages" class="m-2"></ul>
@@ -544,6 +547,34 @@ function updateFileName(name) {
 }
 
 
+// ── Cronómetro ───────────────────────────────────────
+
+let cronometroInterval = null;
+
+function startCronometro() {
+  if (cronometroInterval) return; // evitar doble inicio
+  const startTime = Date.now();
+  cronometroInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const h = Math.floor(elapsed / 3600);
+    const m = Math.floor((elapsed % 3600) / 60);
+    const s = elapsed % 60;
+    const parts = [];
+    if (h > 0) parts.push(`${h}h`);
+    if (m > 0 || h > 0) parts.push(`${m}m`);
+    parts.push(`${s}s`);
+    document.getElementById('tiempo-corriendo').textContent = parts.join(' ');
+  }, 1000);
+}
+
+function stopCronometro() {
+  if (cronometroInterval) {
+    clearInterval(cronometroInterval);
+    cronometroInterval = null;
+  }
+}
+
+
 const loading = "{{ loading }}";
 if ("{{ loading }}" === "True"){
     // Usamos un bloque autoejecutable para evitar colisiones de variables
@@ -575,6 +606,7 @@ let currentExcelTaskId = "{{ task_id }}";
 
 // async function pollTask(taskId, suffix = "") {
 async function pollTask(taskId) {
+    startCronometro(); // ← inicia al primer poll
     // Si hay sufijo, lo añadimos con un guion (ej: "-manual"), si no, queda vacío
     // const s = suffix ? `-${suffix}` : "";
     
@@ -640,18 +672,21 @@ async function pollTask(taskId) {
     else if (data.status === "completed" || data.status === "done") {
         // Cambiamos color de la barra a verde al terminar
         bar.classList.replace("bg-blue-500", "bg-green-500");
+        stopCronometro(); // ← detiene al terminar
         clearTimeout(pollingTimeout);
         pollingTimeout = null;
         console.log("Ingesta completada con éxito.");
     } 
     else if (data.status === "cancelled") {
         // Si el backend confirma la cancelación, detenemos el JS
+        stopCronometro(); // ← detiene al cancelar
         clearTimeout(pollingTimeout);
         pollingTimeout = null;
         if (bar) bar.classList.replace("bg-blue-500", "bg-red-500");
         console.log("Ingesta cancelada - Cambios revertidos en DB.");
     } 
     else if (data.status === "error") {
+        stopCronometro(); // ← detiene en error
         clearTimeout(pollingTimeout);
         pollingTimeout = null;
         if (bar) bar.classList.replace("bg-blue-500", "bg-red-700");
