@@ -1188,7 +1188,10 @@
   <p id="alert" class="text-gray-700 font-medium"></p>
   <p id="end" class="text-gray-700 font-medium"></p>
   <hr class="border-gray-200 mt-1 mb-1">
-  <p id="time"  class=" text-gray-700 font-medium"></p>
+  <p id="time"  class=" text-gray-500 text-sm font-mono"></p>
+  <p id="cronometro" class="text-gray-700 text-sm font-medium">
+    ⏱️ Tiempo transcurrido: <span id="tiempo-corriendo">0h 0m 0s</span>
+  </p>
 </div>
 <hr class="border-gray-700 mt-3 mb-3">
 <ul id="task-messages" class="m-2"></ul>
@@ -1302,6 +1305,34 @@ document.querySelectorAll("input[name='model_type']").forEach(radio => {
   });
 });
 
+
+// ── Cronómetro ───────────────────────────────────────
+
+let cronometroInterval = null;
+
+function startCronometro() {
+  if (cronometroInterval) return; // evitar doble inicio
+  const startTime = Date.now();
+  cronometroInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const h = Math.floor(elapsed / 3600);
+    const m = Math.floor((elapsed % 3600) / 60);
+    const s = elapsed % 60;
+    const parts = [];
+    if (h > 0) parts.push(`${h}h`);
+    if (m > 0 || h > 0) parts.push(`${m}m`);
+    parts.push(`${s}s`);
+    document.getElementById('tiempo-corriendo').textContent = parts.join(' ');
+  }, 1000);
+}
+
+function stopCronometro() {
+  if (cronometroInterval) {
+    clearInterval(cronometroInterval);
+    cronometroInterval = null;
+  }
+}
+
 const taskId = "{{ task_id }}";
 if (taskId) {
   pollTask(taskId);
@@ -1313,6 +1344,7 @@ let lastMessageCount = 0;
 // let isCancelled = false;
 
 async function pollTask(taskId) {
+    startCronometro(); // ← inicia al primer poll
 
     // if (isCancelled) return;
 
@@ -1401,16 +1433,19 @@ async function pollTask(taskId) {
         li4.className = "list-group-item"; 
         li4.textContent = data2.n_trials; 
         ul.appendChild(li4);
+        stopCronometro(); // ← detiene al terminar
         clearTimeout(pollingTimeout);
         console.log("Proceso Terminado - polling detenido");
 
     }
     else if (data.status === "cancelled") {
         // isCancelled = true;
+        stopCronometro(); // ← detiene al cancelar
         clearTimeout(pollingTimeout);
         console.log("Cancelado - polling detenido");
     }
     else if (data.status === "error") {
+        stopCronometro(); // ← detiene en error
         clearTimeout(pollingTimeout);
         console.log("Error - polling detenido");
     }
@@ -1428,6 +1463,9 @@ async function confirmCancel() {
     await fetch(`/tasks/cancel/${taskId}`, { method: "POST" });
     closeCancelModal();
 }
+
+
+
 
 // async function cancelTask() {
 //   const confirmCancel = confirm("¿Seguro que deseas cancelar el entrenamiento?");

@@ -88,7 +88,7 @@ class OptunaNoCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time}  |  Tiempo Estimado = {time_estimed}  |  Tiempo Restante = {time_restard}⏱️⌛",
                 # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['r2']:.4f}"
             )
             append_task_message(
@@ -106,7 +106,7 @@ class OptunaNoCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time}  |  Tiempo Estimado = {time_estimed}  |  Tiempo Restante = {time_restard}⏱️⌛",
                 # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['rmse']:.4f}"
             )
             append_task_message(
@@ -123,7 +123,7 @@ class OptunaNoCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time}  |  Tiempo Estimado = {time_estimed}  |  Tiempo Restante = {time_restard}⏱️⌛",
                 # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['mae']:.4f}"
             )
             append_task_message(
@@ -183,12 +183,14 @@ class OptunaCV(BaseOptunaOptimizer):
         mae_scores = []
 
         start_time = time.time() 
-        for train_idx, test_idx in kf.split(X):
+        # for train_idx, test_idx in kf.split(X):
+        for fold_num, (train_idx, test_idx) in enumerate(kf.split(X), 1):
 
             if is_task_cancelled(self.task_id):
                 append_task_message(
                     self.task_id,
-                    f"⛔ Cancelado en fold {kf}, trial {current_trial}"
+                    #f"⛔ Cancelado en fold {kf}, trial {current_trial}"
+                    f"⛔ Cancelado en fold {fold_num}/{self.cv}, trial {current_trial}"
                 )
                 update_task(self.task_id, status="cancelled", progress=100)
                 raise optuna.TrialPruned("Cancelado por el usuario")    
@@ -220,7 +222,7 @@ class OptunaCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time}  |  Tiempo Estimado = {time_estimed}  |  Tiempo Restante = {time_restard}⏱️⌛",
                 message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 con CV - Scores: {float(np.mean(r2_scores)):.4f}"
             )
             append_task_message(
@@ -234,7 +236,7 @@ class OptunaCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time}  |  Tiempo Estimado = {time_estimed}  |  Tiempo Restante = {time_restard}⏱️⌛",
                 message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 con CV - Scores: {float(np.mean(rmse_scores)):.4f}"
             )
             append_task_message(
@@ -248,7 +250,7 @@ class OptunaCV(BaseOptunaOptimizer):
             update_task(
                 self.task_id,
                 progress=progress,
-                times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
+                times=f"⌛⏱️ Tiempo Promedio = {promedio_time}  |  Tiempo Estimado = {time_estimed}  |  Tiempo Restante = {time_restard}⏱️⌛",
                 message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 con CV - Scores: {float(np.mean(mae_scores)):.4f}"
             )
             append_task_message(
