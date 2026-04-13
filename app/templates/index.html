@@ -45,7 +45,7 @@
             Ir a Predicciones
           </a>
           <p class="mp-welcome">
-            // Bienvenido de vuelta, <strong>{{ user.username }}</strong>
+            // Bienvenido de vuelta, <strong>{{ user.email }}</strong>
           </p>
         {% endif %}
       </div>
@@ -68,7 +68,7 @@
             </svg>
             Protein–Ligand Visualization
           </span>
-          <span class="mp-card-tag">OBP · 3D</span>
+          <span class="mp-card-tag">OBP - VOC · 3D</span>
         </div>
       </div>
     </div>
@@ -79,20 +79,20 @@
   <div style="max-width:1200px;margin:0 auto;padding:0 2.5rem;">
     <div class="mp-stats">
       <div class="mp-stat">
-        <div class="mp-stat-val">1,466</div>
+        <div class="mp-stat-val">{{ count_vocs }}</div>
+        <div class="mp-stat-lbl">Total Vocs</div>
+      </div>
+      <div class="mp-stat">
+        <div class="mp-stat-val">{{ count_obps }}</div>
+        <div class="mp-stat-lbl">Total OBPs</div>
+      </div>
+      <div class="mp-stat">
+        <div class="mp-stat-val">{{ count_data_h }}</div>
         <div class="mp-stat-lbl">Datos de entrenamiento</div>
       </div>
       <div class="mp-stat">
-        <div class="mp-stat-val">0.73</div>
-        <div class="mp-stat-lbl">Score R² promedio</div>
-      </div>
-      <div class="mp-stat">
-        <div class="mp-stat-val">50</div>
-        <div class="mp-stat-lbl">Trials de optimización</div>
-      </div>
-      <div class="mp-stat">
-        <div class="mp-stat-val">2</div>
-        <div class="mp-stat-lbl">Modelos ML</div>
+        <div class="mp-stat-val">{{ cant_models }}</div>
+        <div class="mp-stat-lbl">Modelos ML LightGBM</div>
       </div>
     </div>
   </div>

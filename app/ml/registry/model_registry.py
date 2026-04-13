@@ -107,6 +107,34 @@ class ModelRegistry:
         # print(all_models)
         return all_models
 
+    def count_server_models(self) -> list[dict]:
+        # Si los datos vienen como string (JSON), los convertimos a dict
+        # if isinstance(data, str):
+        #     data = json.loads(data)
+        
+        data = self.metadata
+        
+        total_models = 0
+        
+        # Accedemos a la raíz "models"
+        models_root = data.get("models", {})
+        
+        # Recorremos cada categoría (xgb, lgbm, etc.)
+        for framework in models_root.values():
+            # Sumamos la cantidad de llaves (versiones) que tiene cada framework
+            total_models += len(framework)
+            
+        return total_models
+
+
+    def get_models_summary(self) -> list[dict]:
+        data = self.metadata
+
+        models_root = data.get("models", {})
+        summary = {fw: len(versions) for fw, versions in models_root.items()}
+        total = sum(summary.values())
+        return total, summary
+
 
 
     def get(self, model_id: str):

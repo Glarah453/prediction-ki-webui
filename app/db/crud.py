@@ -101,6 +101,50 @@ def get_user_info_by_email(email):
 #         db.close()
 
 
+def count_data_home():
+
+    db: Session = SessionLocal()
+    try:
+        count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
+        # count_1d_2d = db.query(
+        #     func.count(distinct(func.concat(TrainingPair.protein_id, '-', TrainingPair.voc_id)))
+        # ).scalar()
+
+        # version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
+        # subq = (
+        #     select(
+        #         TrainingPair.id,
+        #         TrainingPair.protein_id,
+        #         TrainingPair.voc_id,
+        #         func.row_number().over(
+        #             partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+        #             order_by=desc(version_num)
+        #         ).label("rn")
+        #     ).subquery()
+        # )
+        # count_1d_2d = db.execute(
+        #     select(func.count()).select_from(subq).where(subq.c.rn == 1)
+        # ).scalar()
+        #
+        # # Conteo para la tabla 3D (Smina)
+        # count_3d = db.execute(
+        #     select(func.count()).select_from(subq)
+        #     .join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq.c.id)
+        #     .where(subq.c.rn == 1)
+        # ).scalar()
+        #
+
+        # print("count_3D: ",count_3d)
+
+        return count_1d_2d 
+
+    except Exception as e:
+        raise ValueError("No se puede obtener los datos de la db...", e)
+
+    finally:
+        db.close()
+
+
 def count_data():
 
     db: Session = SessionLocal()
