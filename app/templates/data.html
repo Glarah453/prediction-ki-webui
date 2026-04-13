@@ -17,7 +17,7 @@
       
       <div class="space-y-6">
         <div>
-          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Secuencia de aminoácidos Sin Signal Peptide:</h3>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Secuencia de aminoácidos Sin Signal Peptide <span>({{ sequence_obp_len }})</span>:</h3>
           <!-- <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
           <!--     {{ sequence_obp }} -->
           <!-- </p> -->
@@ -40,13 +40,13 @@
             </p>
           </div>
         </div>
-        <div class="flex flex-wrap gap-4">
-          <div class="flex-1 min-w-[150px]">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Secuencia de aminoácidos</h3>
-            <p id="protein-sequence" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
-                {{ sequence_obp_len }}
-            </p>
-          </div>
+        <!-- <div class="flex flex-wrap gap-4"> -->
+          <!-- <div class="flex-1 min-w-[150px]"> -->
+          <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Secuencia de aminoácidos</h3> -->
+          <!--   <p id="protein-sequence" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
+          <!--       {{ sequence_obp_len }} -->
+          <!--   </p> -->
+          <!-- </div> -->
           <!-- <div class="flex-1 min-w-[80px]"> -->
           <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Kd (uM)</h3> -->
           <!--   <div id="protein-kd" class="flex w-full items-center justify-between font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
@@ -66,7 +66,7 @@
           <!--     {% endif %} -->
           <!--   </div> -->
           <!-- </div> -->
-        </div>
+        <!-- </div> -->
         <!-- Selector de estilos 3D -->
         
         <!-- Fieldset selector -->
@@ -257,7 +257,7 @@
       
       <div class="space-y-6">
         <div>
-          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Cadena de Smile:</h3>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Cadena de Smile <span>({{ smile_voc_len }})</span>:</h3>
 
           <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
             <button 
@@ -277,12 +277,12 @@
                 {{ smile_voc }}
             </p>
         </div>
-        <div>
-          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Cadena de Smile:</h3>
-          <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
-              {{ smile_voc_len }}
-          </p>
-        </div>
+        <!-- <div> -->
+        <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Largo de Cadena de Smile:</h3> -->
+        <!--   <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
+        <!--       {{ smile_voc_len }} -->
+        <!--   </p> -->
+        <!-- </div> -->
         <fieldset class="mt-6 border border-gray-200 rounded-xl p-4 bg-white shadow-sm">
           <legend class="text-sm font-semibold text-gray-600 px-2">Estilo de visualización 3D</legend>
           <div class="flex flex-wrap gap-2 mt-2">
