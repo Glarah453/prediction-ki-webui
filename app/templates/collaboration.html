@@ -17,7 +17,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                 <label class="cursor-pointer group">
                     <input type="radio" name="target_professor" value="herbert.venthur@ufrontera.cl" class="hidden peer" checked>
-                    <div class="bg-white border-2 border-transparent peer-checked:border-blue-500 peer-checked:bg-blue-50 p-4 rounded-2xl shadow-sm transition-all group-hover:shadow-md flex items-center gap-4">
+                    <div class="bg-white border-2 border-transparent peer-checked:border-[#6B4B38] peer-checked:bg-[#E5DBD1] p-4 rounded-2xl shadow-sm transition-all group-hover:shadow-md flex items-center gap-4">
                         <img src="https://lh3.googleusercontent.com/a-/ALV-UjU6wAPBGLofEt9EwdRo7wxYik0Pu8L0LZM3fCA4_q9LzpG13_tT=s193-p-k-rw-no" class="w-16 h-16 rounded-xl object-cover bg-gray-100" alt="Herbert">
                         <div>
                             <h3 class="font-bold text-gray-900">Herbert Venthur</h3>
@@ -27,8 +27,8 @@
                 </label>
 
                 <label class="cursor-pointer group">
-                    <input type="radio" name="target_professor" value="holaqace453@gmail.com" class="hidden peer">
-                    <div class="bg-white border-2 border-transparent peer-checked:border-indigo-500 peer-checked:bg-indigo-50 p-4 rounded-2xl shadow-sm transition-all group-hover:shadow-md flex items-center gap-4">
+                    <input type="radio" name="target_professor" value="glarah453@gmail.com" class="hidden peer">
+                    <div class="bg-white border-2 border-transparent peer-checked:border-[#6B4B38] peer-checked:bg-[#E5DBD1] p-4 rounded-2xl shadow-sm transition-all group-hover:shadow-md flex items-center gap-4">
                         <img src="https://lh3.googleusercontent.com/a-/ALV-UjVkAtFuHTdMJBt1edSY6sHpt_X6NmVdbRh3LQXJ-kRoV3MXK50zZg=s193-p-k-rw-no" class="w-16 h-16 rounded-xl object-cover bg-gray-100" alt="Xaviera">
                         <div>
                             <h3 class="font-bold text-gray-900">Xaviera López</h3>
@@ -39,7 +39,7 @@
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="h-2 bg-gradient-to-r from-blue-600 to-indigo-700"></div>
+                <div class="h-2 bg-gradient-to-r from-[#C4AD97] to-[#6B4B38]"></div>
                 
                 <div class="p-8">
                     <div class="space-y-6">
@@ -47,21 +47,21 @@
                             <label class="text-xs font-semibold text-gray-400 uppercase">Contact Email</label>
                             <input type="email" name="email" required 
                                    value="{{ data_user.email }}"
-                                   class="w-full mt-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                   class="w-full mt-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6B4B38] outline-none transition-all"
                                    placeholder="Ej: Enter your contact email address">
                         </div>
 
                         <div>
                             <label class="text-xs font-semibold text-gray-400 uppercase">Subject of the Collaboration</label>
                             <input type="text" name="subject" required 
-                                   class="w-full mt-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                   class="w-full mt-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6B4B38] outline-none transition-all"
                                    placeholder="Ej: Forecast Pipeline Inquiry">
                         </div>
 
                         <div>
                             <label class="text-xs font-semibold text-gray-400 uppercase">Message / Proposal</label>
                             <textarea name="content" rows="6" required
-                                      class="w-full mt-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none"
+                                      class="w-full mt-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6B4B38] outline-none transition-all resize-none"
                                       placeholder="Briefly describe the reason for your contact..."></textarea>
                         </div>
                     </div>
@@ -69,15 +69,15 @@
 
                 <div class="px-8 py-4 bg-gray-50 border-t border-gray-100 flex justify-between items-center">
                     <p class="text-xs text-gray-400 italic">It will be sent as: {{ data_user.email }}</p>
-                    <button type="submit" class="px-6 py-2 bg-blue-600 text-white text-sm font-bold rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
+                    <button type="submit" class="px-6 py-2 bg-[#6B4B38] text-white text-sm font-bold rounded-lg hover:bg-[#896048] transition-colors shadow-sm">
                         Submit Application
                     </button>
                 </div>
             </div>
         </form>
 
-        <div class="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
-            <p class="text-xs text-blue-800 leading-relaxed">
+        <div class="mt-6 p-4 bg-[#E5DBD1] border border-[#896048] rounded-xl">
+            <p class="text-xs text-[#4a3427] leading-relaxed">
                 <strong>Note:</strong> This form will send a formal email to the responsible academics. Please ensure that the information is accurate.
             </p>
         </div>
