@@ -1416,6 +1416,7 @@ async function pollTask(taskId) {
     }
     else if (data.status === "done") {
         // window.location.href = `/train/result/${taskId}`;
+        stopCronometro(); // ← detiene al terminar
         const res2 = await fetch(`/train/result/${taskId}`);
         const data2 = await res2.json();
       
