@@ -1,78 +1,155 @@
 
 {% extends "base.html" %}
-
+{% block title %}MolPAI — Predicción de Ki{% endblock %}
+ 
 {% block content %}
-<div class="min-h-screen bg-white">
-    <div class="relative isolate px-6 pt-14 lg:px-8">
-        <div class="mx-auto max-w-6xl py-12">
-            
-            <div class="flex flex-col lg:flex-row items-center gap-12">
-                <div class="flex-1 text-center lg:text-left">
-                    <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
-                        Plataforma de Predicción de <span class="text-blue-600">Ki</span>
-                    </h1>
-                    <p class="mt-6 text-lg leading-8 text-gray-600">
-                        Pipeline automatizado para la predicción de constantes de inhibición mediante Machine Learning (XGBoost & LightGBM) enfocado en transferencia de conocimiento a proteínas nuevas.
-                    </p>
-                    
-                    <div class="mt-10 flex items-center justify-center lg:justify-start gap-x-6">
-                        {% if not user %}
-                            <a href="/auth" class="rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-all">
-                                Iniciar Sesión
-                            </a>
-                            <a href="#about" class="text-sm font-semibold leading-6 text-gray-900 flex items-center gap-1">
-                                Saber más <span aria-hidden="true">→</span>
-                            </a>
-                        {% else %}
-                            <a href="/predict" class="rounded-md bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-all flex items-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
-                                </svg>
-                                Ir a Predicciones
-                            </a>
-                            <p class="text-sm text-gray-500 italic">Bienvenido de vuelta, {{ user.username }}</p>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="flex-1 flex justify-center lg:justify-end">
-                    <div class="relative group">
-                        <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                        <div class="relative bg-white ring-1 ring-gray-900/5 rounded-2xl p-2 shadow-2xl">
-                        <!--     <img src="static/assets/OBP_bas.gif"  -->
-                        <!--          alt="Visualización OBP"  -->
-                        <!--          class="rounded-xl w-full max-w-md object-cover shadow-inner"> -->
-                            <div class="w-[420px] h-[320px] rounded-xl overflow-hidden"">
-                              {{ view_gif | safe }}
-                            </div>
-                            <div class="mt-4 px-2 pb-2">
-                                <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
-                                    Protein-Ligand Visualization
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- {% if user %} -->
-            <!-- <div class="mt-20 grid grid-cols-1 gap-5 sm:grid-cols-3"> -->
-            <!--     <div class="bg-gray-50 px-6 py-8 rounded-2xl border border-gray-100"> -->
-            <!--         <dt class="text-sm font-semibold leading-6 text-gray-600">Datos Totales</dt> -->
-            <!--         <dd class="mt-2 text-3xl font-bold tracking-tight text-gray-900">1,466</dd> -->
-            <!--     </div> -->
-            <!--     <div class="bg-gray-50 px-6 py-8 rounded-2xl border border-gray-100"> -->
-            <!--         <dt class="text-sm font-semibold leading-6 text-gray-600">Último Score R²</dt> -->
-            <!--         <dd class="mt-2 text-3xl font-bold tracking-tight text-blue-600">0.7319</dd> -->
-            <!--     </div> -->
-            <!--     <div class="bg-gray-50 px-6 py-8 rounded-2xl border border-gray-100"> -->
-            <!--         <dt class="text-sm font-semibold leading-6 text-gray-600">Trials de Optimización</dt> -->
-            <!--         <dd class="mt-2 text-3xl font-bold tracking-tight text-gray-900">50</dd> -->
-            <!--     </div> -->
-            <!-- </div> -->
-            <!-- {% endif %} -->
-
-        </div>
+ 
+<div class="mp-page">
+ 
+  {# ── HERO ─────────────────────────────────────────────────── #}
+  <div class="mp-hero">
+ 
+    {# Texto izquierdo #}
+    <div>
+      <div class="mp-badge">
+        <span class="mp-badge-dot"></span>
+        Plataforma de investigación computacional
+      </div>
+ 
+      <h1 class="mp-title">
+        Predicción de Ki<br/>
+        con <span class="accent">MolPAI</span>
+      </h1>
+ 
+      <p class="mp-sub">
+        Pipeline automatizado · XGBoost &amp; LightGBM<br/>
+        Transferencia de conocimiento a proteínas nuevas.
+      </p>
+ 
+      <div class="mp-actions">
+        {% if not user %}
+          <a href="/auth" class="mp-btn mp-btn-primary">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                    d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+            </svg>
+            Iniciar sesión
+          </a>
+          <a href="#features" class="mp-btn mp-btn-outline">Conocer más →</a>
+        {% else %}
+          <a href="/predict" class="mp-btn mp-btn-primary">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Ir a Predicciones
+          </a>
+          <p class="mp-welcome">
+            // Bienvenido de vuelta, <strong>{{ user.username }}</strong>
+          </p>
+        {% endif %}
+      </div>
     </div>
+ 
+    {# Card visual derecha #}
+    <div class="mp-visual">
+      <div class="mp-card">
+        <div class="mp-card-inner">
+          {{ view_gif | safe }}
+        </div>
+        <div class="mp-card-foot">
+          <span class="mp-card-label">
+            <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943
+                       9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            Protein–Ligand Visualization
+          </span>
+          <span class="mp-card-tag">OBP · 3D</span>
+        </div>
+      </div>
+    </div>
+ 
+  </div>{# fin hero #}
+ 
+  {# ── STATS ────────────────────────────────────────────────── #}
+  <div style="max-width:1200px;margin:0 auto;padding:0 2.5rem;">
+    <div class="mp-stats">
+      <div class="mp-stat">
+        <div class="mp-stat-val">1,466</div>
+        <div class="mp-stat-lbl">Datos de entrenamiento</div>
+      </div>
+      <div class="mp-stat">
+        <div class="mp-stat-val">0.73</div>
+        <div class="mp-stat-lbl">Score R² promedio</div>
+      </div>
+      <div class="mp-stat">
+        <div class="mp-stat-val">50</div>
+        <div class="mp-stat-lbl">Trials de optimización</div>
+      </div>
+      <div class="mp-stat">
+        <div class="mp-stat-val">2</div>
+        <div class="mp-stat-lbl">Modelos ML</div>
+      </div>
+    </div>
+  </div>
+ 
+  {# ── FEATURES ──────────────────────────────────────────────── #}
+  <div class="mp-features" id="features">
+ 
+    <div class="mp-feat">
+      <div class="mp-feat-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0
+                   002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div class="mp-feat-title">XGBoost &amp; LightGBM</div>
+      <div class="mp-feat-desc">
+        Dos modelos de gradient boosting optimizados con Optuna
+        para maximizar el R² en predicción de Ki sobre proteínas OBP.
+      </div>
+    </div>
+ 
+    <div class="mp-feat">
+      <div class="mp-feat-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5
+                   a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div class="mp-feat-title">Transferencia de conocimiento</div>
+      <div class="mp-feat-desc">
+        Generalización desde proteínas conocidas hacia nuevos targets
+        moleculares sin datos históricos disponibles.
+      </div>
+    </div>
+ 
+    <div class="mp-feat">
+      <div class="mp-feat-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0
+                   012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0
+                   01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+      </div>
+      <div class="mp-feat-title">Exportación a Excel</div>
+      <div class="mp-feat-desc">
+        Rankings exportables a .xlsx con metadatos del run.
+        Cache persistente para múltiples descargas sin re-ejecutar.
+      </div>
+    </div>
+ 
+  </div>
+ 
 </div>
+ 
 {% endblock %}
+
+
