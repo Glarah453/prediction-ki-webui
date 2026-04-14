@@ -1,10 +1,10 @@
 {
   "model": "xgb",
-  "version": "xgb_v1",
+  "version": "xgb_v3",
   "voc_feature_set": "padelpy_v1",
   "protein_feature_set": "pypro3_v1",
   "metric": "r2",
-  "score": "0.7150",
+  "score": "0.7481",
   "n_trials": 100,
   "active": true,
   "n_data": 1589,
@@ -20,7 +20,7 @@
   "scaler": "StandardScaler",
   "train_size": 1271,
   "test_size": 318,
-  "saved_at": "2026-04-10T16:09:49.695782",
+  "saved_at": "2026-04-14T14:09:40.701278",
   "features": [
     "Ae",
     "Ai",
