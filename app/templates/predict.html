@@ -199,9 +199,9 @@
           <br>
           <div class="flex w-full items-center justify-between border-b pb-4">
             <div class="flex items-center justify-between gap-6">
-              <p class="font-bold pb-4">Affinity Ki (log10):  {{ '%.3f'|format(result.Affinity_log) }}</p>
+              <p class="font-bold pb-4">Affinity Prediction Ki (log10):  {{ '%.3f'|format(result.Affinity_log) }}</p>
               {##<p class="font-bold pb-4">Affinity Ki (nM):  {{ '%.3f'|format(result.Ki_nM) }}</p>#}
-              <p class="font-bold pb-4">Affinity Ki (uM):  {{ '%.3f'|format(result.Ki_uM) }}</p>
+              <p class="font-bold pb-4">Affinity Prediction Ki (uM):  {{ '%.3f'|format(result.Ki_uM) }}</p>
             </div>
           </div>
         </div>
@@ -360,9 +360,9 @@
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div class="flex items-center justify-between gap-4">
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
-                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (log10)  {{ "%.3f"|format(row.Affinity_Prediction_log) }}</p>
                   {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
-                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (uM):  {{ "%.3f"|format(row.Affinity_Prediction_Ki_uM) }}</p>
                 </div>
               </div>
             {% endfor %}
@@ -373,9 +373,9 @@
               <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOC</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (log10)</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (uM)</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -385,9 +385,9 @@
                   <td class="px-3 py-3">
                     <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
                   </td>
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_Prediction_log) }}</td>
                   {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
-                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_uM) }}</td>
+                  <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_Prediction_Ki_uM) }}</td>
                 </tr>
                 {% endfor %}
               </tbody>

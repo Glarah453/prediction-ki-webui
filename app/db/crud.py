@@ -589,7 +589,7 @@ def get_voc_features(voc_id: int) -> dict:
     try:
         rec = (
             db.query(VOCFeatures)
-            .filter_by(voc_id=voc_id, feature_set="padelpy_v1")
+            .filter_by(voc_id=voc_id)
             # .one_or_none()
             .first()
         )
@@ -681,8 +681,7 @@ def get_smina_features(voc_id: int, protein_id: int) -> dict:
             db.query(SminaTrainingPair)
             .filter_by(
                 voc_id=voc_id,
-                protein_id=protein_id,
-                feature_set="smina_v1"
+                protein_id=protein_id
             )
             # .one_or_none()
             .first()
@@ -692,8 +691,7 @@ def get_smina_features(voc_id: int, protein_id: int) -> dict:
                 db.query(SminaDescriptorsPair)
                 .filter_by(
                     voc_id=voc_id,
-                    protein_id=protein_id,
-                    feature_set="smina_v1"
+                    protein_id=protein_id
                 )
                 # .one_or_none()
                 .first()
@@ -834,8 +832,7 @@ def get_protein_features(protein_id: int) -> dict:
         rec = (
             db.query(ProteinFeatures)
             .filter_by(
-                protein_id=protein_id,
-                feature_set="pypro3_v1"
+                protein_id=protein_id
             )
             .first()
         )

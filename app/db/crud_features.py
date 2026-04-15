@@ -139,6 +139,7 @@ def get_smina_dataset_filtered(voc_id=None, protein_id=None):
             query1 = query1.where(subq_pairs.c.protein_id == protein_id)
 
         pairs1 = db.execute(query1).all()
+        print(pairs1)
 
         df1 = pd.DataFrame(
             pairs1,
@@ -361,7 +362,10 @@ def build_prediction_dataset(voc_id=None, protein_id=None):
             # =====================
             # 1 PROTEÍNA x N VOCS
             # =====================
+            # print(protein_id)
             protein_features = get_protein_features(protein_id)
+
+            # print(f"Features obtenidas: {protein_features}")
 
             # voc_rows = get_all_voc_features(predictor.voc_feature_set)
             voc_rows = get_all_voc_features()

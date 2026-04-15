@@ -423,7 +423,7 @@ def predict_ranking_obp(
 
     registry = ModelRegistry()
     models = registry.list_all_models()
-    print(models)
+    # print(models)
     models_xgb = registry.list_by_framework("xgb")
 
     try:
@@ -479,15 +479,15 @@ def predict_ranking_obp(
         X_scaled = predictor.scaler.transform(df)
         y_pred = predictor.model.predict(X_scaled)
 
-        df["Affinity_log"] = y_pred
+        df["Affinity_Prediction_log"] = y_pred
         # df["Ki_nM"] = 10 ** (-y_pred) * 1e9
-        df["Ki_uM"] = 10 ** (-y_pred) * 1e6
+        df["Affinity_Prediction_Ki_uM"] = 10 ** (-y_pred) * 1e6
 
-        df = df.sort_values("Affinity_log", ascending=False)
+        df = df.sort_values("Affinity_Prediction_log", ascending=False)
         df_top = df.head(top_k).reset_index()
 
         # export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM", "ic50_uM"]]
-        export_df = df_top[["voc_id", "voc_name", "Affinity_log", "Ki_uM"]]
+        export_df = df_top[["voc_id", "voc_name", "Affinity_Prediction_log", "Affinity_Prediction_Ki_uM"]]
 
         data = get_all_persisted_data(request)
 
