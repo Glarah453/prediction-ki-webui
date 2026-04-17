@@ -13,6 +13,7 @@ from app.db.models import (
     ProteinFeatures,
     TrainingPair,
     SminaTrainingPair,
+    SminaDescriptorsPair,
     ChangeDataVOC,
     ChangeDataProtein,
     ChangeDataTrainingPairs
@@ -155,6 +156,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
     created_files_global = []
     created_voc_ids = []
     created_protein_ids = []
+    created_smina_desc_ids = []
     created_pair_ids = []
 
     append_task_message(task_id, f"⚒️🚀📥 Iniciando ingesta. Total filas: {total_rows}")
@@ -314,6 +316,12 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         ))
                         created_voc_ids.append(voc.id)
 
+                        bulk_docking_new_voc(db, voc, task_id, user_id,
+                            created_files=created_files,
+                            created_smina_desc_ids=created_smina_desc_ids,
+                            created_files_global=created_files_global
+                        )
+
                 path_pdb = voc.source_pdb
                 path_pdbqt = voc.source_pdbqt
 
@@ -373,6 +381,12 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
                     ))
                     created_protein_ids.append(protein.id)
+
+                    bulk_docking_new_protein(db, protein, task_id, user_id,
+                        created_files=created_files,
+                        created_smina_desc_ids=created_smina_desc_ids,
+                        created_files_global=created_files_global
+                    )
                     append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
 
                 pdbqt_file_protein = protein.source_pdbqt
@@ -567,6 +581,12 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
             db.query(ChangeDataVOC).filter(ChangeDataVOC.voc_id == voc_id).delete()
             db.query(VOC).filter(VOC.id == voc_id).delete()
 
+        for id in created_smina_desc_ids:
+            db.query(SminaDescriptorsPair).filter(SminaDescriptorsPair.id == id).delete()
+            # db.query(VOCFeatures).filter(VOCFeatures.voc_id == voc_id).delete()
+            # db.query(ChangeDataVOC).filter(ChangeDataVOC.voc_id == voc_id).delete()
+            # db.query(VOC).filter(VOC.id == voc_id).delete()
+
         db.commit()
 
         # 🔥 BORRAR ARCHIVOS
@@ -615,6 +635,7 @@ def ingest_interaction(
 
     # 📝 Rastro de archivos creados para limpieza en caso de fallo
     created_files = []
+    created_smina_desc_ids = []
 
     inserted = {
         "vocs": 0, "proteins": 0, "pairs": 0
@@ -740,77 +761,11 @@ def ingest_interaction(
                 features=clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))
             ))
             # created_voc_ids.append(voc.id)
+            bulk_docking_new_voc(db, voc, task_id, user_id, created_smina_desc_ids=created_smina_desc_ids, created_files=created_files)
 
         path_pdb = voc.source_pdb
         path_pdbqt = voc.source_pdbqt
 
-
-
-        # voc = db.query(VOC).filter(VOC.name == compound_name).first()
-        #
-        #
-        # if not voc:
-        #     if not smile:
-        #         raise ValueError(f"SMILES vacío para {compound_name}")
-        #
-        #     voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
-        #
-        #     smile = "".join(smile.split()).upper()
-        #
-        #     # 2. Generar archivos físicamente y obtener RUTAS
-        #     path_pdb = convert_smile_to_pdb(smile, voc_id_new)
-        #     print(path_pdb)
-        #     if path_pdb:
-        #         path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
-        #         path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new) # Corregido error de conversión
-        #
-        #         # VALIDACIÓN DE SEGURIDAD
-        #         if path_mol2 and path_pdbqt:
-        #             # Registrar para borrar si algo sale mal
-        #             for path in [path_pdb, path_mol2, path_pdbqt]:
-        #                 if path: created_files.append(path)
-        #
-        #             # 3. Crear registro en DB con las rutas obtenidas
-        #             voc = VOC(
-        #                 user_id=user_id,
-        #                 name=compound_name,
-        #                 smile=smile,
-        #                 source_pdb=path_pdb,
-        #                 source_mol2=path_mol2,
-        #                 source_pdbqt=path_pdbqt
-        #             )
-        #             db.add(voc)
-        #             db.flush()
-        #             update_task(task_id, progress=15)
-        #
-        #             change_voc_new = ChangeDataVOC(
-        #                 user_id=user_id,
-        #                 voc_id=voc.id,
-        #                 column_name="new_voc",
-        #                 old_value=None,
-        #                 new_value=None,
-        #                 # is_new=True,
-        #                 date_edit=datetime.now(chile_tz)
-        #             )
-        #
-        #             db.add(change_voc_new)
-        #
-        #             inserted["vocs"] += 1
-        #         else:
-        #             raise ValueError(f"Fallo en conversión 3D para el VOC: {compound_name}")
-        #     else:
-        #         raise ValueError(f"No se pudo generar el PDB base para el VOC: {compound_name}")
-        #
-        #     voc_desc = generate_voc_features(smile)
-        #     voc_desc = pd.to_numeric(voc_desc, errors='coerce')
-        #     db.add(VOCFeatures(
-        #         user_id=user_id,
-        #         voc_id=voc.id,
-        #         feature_set=VOC_FEATURE_SET,
-        #         features=voc_desc
-        #     ))
-        #     # Mensaje de creación de nuevo compuesto
-        #     append_task_message(task_id, f"✨ Nuevo compuesto registrado: {compound_name}")
 
         update_task(task_id, progress=33)
         # =====================
@@ -875,6 +830,10 @@ def ingest_interaction(
                 feature_set=PROTEIN_FEATURE_SET, 
                 features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
             ))
+            
+            bulk_docking_new_protein(db, protein, task_id, user_id, created_smina_desc_ids=created_smina_desc_ids, created_files=created_files)
+
+
             # Mensaje de creación de nueva proteína
             append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
 
@@ -1010,6 +969,9 @@ def ingest_interaction(
                     os.remove(file_path)
             except Exception as err:
                 print(f"No se pudo borrar {file_path}: {err}")
+
+        for id in created_smina_desc_ids:
+            db.query(SminaDescriptorsPair).filter(SminaDescriptorsPair.id == id).delete()
         
         if isinstance(e, InterruptedError):
             update_task(task_id, status="cancelled", alert="⛔ Proceso cancelado y archivos borrados.")
@@ -1077,6 +1039,163 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
     # finally:
     #     session.close()
 
+
+def bulk_docking_new_protein(db, protein, task_id, user_id, created_files, created_smina_desc_ids=None, created_files_global=None):
+    
+    all_vocs = db.query(VOC).all()
+    append_task_message(task_id, f"🧬🔄 Iniciando docking masivo: {protein.name} x {len(all_vocs)} VOCs...")
+
+    saved = 0
+    for voc in all_vocs:
+        iter_files = []
+        try:
+            existing_pair = db.query(TrainingPair).filter(
+                TrainingPair.protein_id == protein.id,
+                TrainingPair.voc_id == voc.id
+            ).first()
+            if existing_pair:
+                continue
+
+            existing_desc = db.query(SminaDescriptorsPair).filter(
+                SminaDescriptorsPair.protein_name == protein.name,
+                SminaDescriptorsPair.voc_name == voc.name
+            ).first()
+            if existing_desc:
+                continue
+
+            if not voc.source_pdbqt or not voc.source_pdb or not protein.source_pdbqt:
+                continue
+
+            path_sdf, path_log = run_smina_docking(
+                path_pdbqt_obp=protein.source_pdbqt,
+                path_pdbqt_voc=voc.source_pdbqt,
+                path_pdb_voc=voc.source_pdb,
+                protein_name=protein.name,
+                voc_id=voc.id
+            )
+
+            if path_sdf and path_log:
+                iter_files.extend([path_sdf, path_log])
+
+                desc_sdf = extract_sdf_descriptors(path_sdf, protein.name, voc.id)
+                log_data = extract_smina_log_data(path_log, protein.name, voc.id)
+
+                if desc_sdf and log_data:
+                    new_desc = SminaDescriptorsPair(
+                        voc_name=voc.name,
+                        protein_name=protein.name,
+                        feature_set=SMINA_FEATURE_SET,
+                        features=clean_nan({**desc_sdf, **log_data})
+                    )
+                    db.add(new_desc)
+                    db.flush()
+
+                    # ✅ created_files siempre se actualiza
+                    created_files.extend(iter_files)
+                    created_smina_desc_ids.append(new_desc.id)
+
+                    # ✅ Solo registrar si se pasaron (modo excel)
+                    # if created_smina_desc_ids is not None:
+                    #     created_smina_desc_ids.append(new_desc.id)
+                    if created_files_global is not None:
+                        created_files_global.extend(iter_files)
+
+                    saved += 1
+
+        except Exception as e:
+            # ✅ Limpiar archivos de esta iteración usando created_files
+            for f in iter_files:
+                try:
+                    if os.path.exists(f):
+                        os.remove(f)
+                except:
+                    pass
+            # ✅ También limpiar de created_files si ya se habían agregado
+            for f in iter_files:
+                if f in created_files:
+                    created_files.remove(f)
+
+            append_task_message(task_id, f"⚠️ Docking falló {voc.name} <-> {protein.name}: {str(e)}")
+            continue
+
+    append_task_message(task_id, f"✅ Docking masivo completado: {saved}/{len(all_vocs)} guardados")
+
+
+def bulk_docking_new_voc(db, voc, task_id, user_id, created_files, created_smina_desc_ids=None, created_files_global=None):
+
+    all_proteins = db.query(Protein).all()
+    append_task_message(task_id, f"🧬🔄 Iniciando docking masivo: {voc.name} x {len(all_proteins)} proteínas...")
+
+    saved = 0
+    for protein in all_proteins:
+        iter_files = []
+        try:
+            existing_pair = db.query(TrainingPair).filter(
+                TrainingPair.protein_id == protein.id,
+                TrainingPair.voc_id == voc.id
+            ).first()
+            if existing_pair:
+                continue
+
+            existing_desc = db.query(SminaDescriptorsPair).filter(
+                SminaDescriptorsPair.protein_name == protein.name,
+                SminaDescriptorsPair.voc_name == voc.name
+            ).first()
+            if existing_desc:
+                continue
+
+            if not voc.source_pdbqt or not voc.source_pdb or not protein.source_pdbqt:
+                continue
+
+            path_sdf, path_log = run_smina_docking(
+                path_pdbqt_obp=protein.source_pdbqt,
+                path_pdbqt_voc=voc.source_pdbqt,
+                path_pdb_voc=voc.source_pdb,
+                protein_name=protein.name,
+                voc_id=voc.id
+            )
+
+            if path_sdf and path_log:
+                iter_files.extend([path_sdf, path_log])
+
+                desc_sdf = extract_sdf_descriptors(path_sdf, protein.name, voc.id)
+                log_data = extract_smina_log_data(path_log, protein.name, voc.id)
+
+                if desc_sdf and log_data:
+                    new_desc = SminaDescriptorsPair(
+                        voc_name=voc.name,
+                        protein_name=protein.name,
+                        feature_set=SMINA_FEATURE_SET,
+                        features=clean_nan({**desc_sdf, **log_data})
+                    )
+                    db.add(new_desc)
+                    db.flush()
+
+                    created_files.extend(iter_files)
+                    created_smina_desc_ids.append(new_desc.id)
+
+                    # if created_smina_desc_ids is not None:
+                    #     created_smina_desc_ids.append(new_desc.id)
+                    if created_files_global is not None:
+                        created_files_global.extend(iter_files)
+
+                    saved += 1
+
+        except Exception as e:
+            for f in iter_files:
+                try:
+                    if os.path.exists(f):
+                        os.remove(f)
+                except:
+                    pass
+            for f in iter_files:
+                if f in created_files:
+                    created_files.remove(f)
+
+            append_task_message(task_id, f"⚠️ Docking falló {voc.name} <-> {protein.name}: {str(e)}")
+            continue
+
+    append_task_message(task_id, f"✅ Docking masivo completado: {saved}/{len(all_proteins)} guardados")
 
 
 def find_by_name_or_smile(db, model, compound_name, smile):
@@ -1207,5 +1326,6 @@ def seconds_to_hms_clean(seconds):
     parts.append(f"{s}s")
 
     return " ".join(parts)
+
 
 
