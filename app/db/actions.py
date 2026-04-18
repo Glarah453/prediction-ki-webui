@@ -316,11 +316,11 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         ))
                         created_voc_ids.append(voc.id)
 
-                        bulk_docking_new_voc(db, voc, task_id, user_id,
-                            created_files=created_files,
-                            created_smina_desc_ids=created_smina_desc_ids,
-                            created_files_global=created_files_global
-                        )
+                        # bulk_docking_new_voc(db, voc, task_id, user_id,
+                        #     created_files=created_files,
+                        #     created_smina_desc_ids=created_smina_desc_ids,
+                        #     created_files_global=created_files_global
+                        # )
 
                 path_pdb = voc.source_pdb
                 path_pdbqt = voc.source_pdbqt
@@ -381,13 +381,13 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
                     ))
                     created_protein_ids.append(protein.id)
-
-                    bulk_docking_new_protein(db, protein, task_id, user_id,
-                        created_files=created_files,
-                        created_smina_desc_ids=created_smina_desc_ids,
-                        created_files_global=created_files_global
-                    )
                     append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
+
+                    # bulk_docking_new_protein(db, protein, task_id, user_id,
+                    #     created_files=created_files,
+                    #     created_smina_desc_ids=created_smina_desc_ids,
+                    #     created_files_global=created_files_global
+                    # )
 
                 pdbqt_file_protein = protein.source_pdbqt
 
@@ -761,7 +761,7 @@ def ingest_interaction(
                 features=clean_nan(voc_desc_mordred.to_dict() if hasattr(voc_desc_mordred, 'to_dict') else dict(voc_desc_mordred))
             ))
             # created_voc_ids.append(voc.id)
-            bulk_docking_new_voc(db, voc, task_id, user_id, created_smina_desc_ids=created_smina_desc_ids, created_files=created_files)
+            # bulk_docking_new_voc(db, voc, task_id, user_id, created_smina_desc_ids=created_smina_desc_ids, created_files=created_files)
 
         path_pdb = voc.source_pdb
         path_pdbqt = voc.source_pdbqt
@@ -831,11 +831,12 @@ def ingest_interaction(
                 features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
             ))
             
-            bulk_docking_new_protein(db, protein, task_id, user_id, created_smina_desc_ids=created_smina_desc_ids, created_files=created_files)
+            append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
+
+            # bulk_docking_new_protein(db, protein, task_id, user_id, created_smina_desc_ids=created_smina_desc_ids, created_files=created_files)
 
 
             # Mensaje de creación de nueva proteína
-            append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
 
         pdbqt_file_protein = protein.source_pdbqt
 
