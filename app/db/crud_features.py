@@ -304,10 +304,10 @@ def build_smina_prediction_dataset(voc_id=None, protein_id=None):
                 # if idx < 3:
                 #     print(f"DEBUG fila {idx}: voc_name={vname}, keys={len(row)}")
 
-            print(f"DEBUG total rows antes de DataFrame: {len(rows)}")  # ← debe ser 253
+            # print(f"DEBUG total rows antes de DataFrame: {len(rows)}")  # ← debe ser 253
             df = pd.DataFrame(rows)
             # df = df.loc[:, (df != 0).any(axis=0)]
-            print(f"DEBUG shape DataFrame: {df.shape}")  # ← debe ser 253 x N
+            # print(f"DEBUG shape DataFrame: {df.shape}")  # ← debe ser 253 x N
             df = df.set_index(["voc_id", "voc_name"])
             return df
 
@@ -389,7 +389,7 @@ def build_prediction_dataset(voc_id=None, protein_id=None):
 
             df = pd.DataFrame(rows).set_index(["voc_id", "voc_name"])
             # df = df.loc[:, (df != 0).any(axis=0)]
-            print(f"DEBUG shape DataFrame: {df.shape}")  # ← debe ser 253 x N
+            # print(f"DEBUG shape DataFrame: {df.shape}")  # ← debe ser 253 x N
                     # df = df.set_index(["voc_name", "protein_name"])
             return df
 

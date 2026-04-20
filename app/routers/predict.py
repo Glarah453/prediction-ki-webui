@@ -472,7 +472,7 @@ def predict_ranking_obp(
 
 
 
-        print(df)
+        # print(df)
         df = df.replace('', 0)
         df = df.reindex(columns=predictor.expected_features, fill_value=0)
 
