@@ -139,7 +139,7 @@ def get_smina_dataset_filtered(voc_id=None, protein_id=None):
             query1 = query1.where(subq_pairs.c.protein_id == protein_id)
 
         pairs1 = db.execute(query1).all()
-        print(pairs1)
+        # print(pairs1)
 
         df1 = pd.DataFrame(
             pairs1,
