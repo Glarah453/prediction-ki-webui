@@ -2395,6 +2395,26 @@ video {
   color: rgb(255 255 255 / 0.65);
 }
 
+.text-\[\#6B4B38\] {
+  --tw-text-opacity: 1;
+  color: rgb(107 75 56 / var(--tw-text-opacity));
+}
+
+.text-\[\#C4AD97\] {
+  --tw-text-opacity: 1;
+  color: rgb(196 173 151 / var(--tw-text-opacity));
+}
+
+.text-\[\#E5DBD1\] {
+  --tw-text-opacity: 1;
+  color: rgb(229 219 209 / var(--tw-text-opacity));
+}
+
+.text-\[\#896048\] {
+  --tw-text-opacity: 1;
+  color: rgb(137 96 72 / var(--tw-text-opacity));
+}
+
 .underline {
   text-decoration-line: underline;
 }
@@ -2701,6 +2721,11 @@ video {
 .hover\:bg-yellow-400:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(250 204 21 / var(--tw-bg-opacity));
+}
+
+.hover\:bg-gray-700:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(55 65 81 / var(--tw-bg-opacity));
 }
 
 .hover\:text-\[\#6B4B38\]:hover {
