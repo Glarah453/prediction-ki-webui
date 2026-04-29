@@ -156,7 +156,8 @@
   width: 50px;
   height: 50px;
   border: 5px solid #e5e7eb;
-  border-top: 5px solid #2563eb;
+  /* border-top: 5px solid #2563eb; */
+  border-top: 5px solid #896048;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin: auto;
@@ -623,14 +624,14 @@ html.dark .icon-moon { opacity: 1; }
 .mp-hero {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 5rem 2.5rem 4rem;
+  padding: 4rem 2.5rem 4rem;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4rem;
   align-items: center;
 }
 @media (max-width: 900px) {
-  .mp-hero { grid-template-columns: 1fr; padding: 3rem 1.5rem; }
+  .mp-hero { grid-template-columns: 1fr; padding: 0.2rem 0.0rem; }
   .mp-visual { order: -1; }
 }
 
@@ -678,7 +679,7 @@ html.dark .icon-moon { opacity: 1; }
   animation: fadeUp .55s .08s ease both;
 }
 .mp-title .accent {
-  color: #3b4f8a;            /* azul que armoniza con el marrón del sidebar */
+  color: #6B4B38;            /* azul que armoniza con el marrón del sidebar */
   position: relative;
 }
 .mp-title .accent::after {
@@ -686,7 +687,7 @@ html.dark .icon-moon { opacity: 1; }
   position: absolute;
   bottom: 2px; left: 0; right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #3b4f8a, #6b7fcf);
+  background: linear-gradient(90deg, #6B4B38, #896048);
   border-radius: 2px;
   opacity: .35;
 }
@@ -725,12 +726,12 @@ html.dark .icon-moon { opacity: 1; }
   letter-spacing: .01em;
 }
 .mp-btn-primary {
-  background: #3b4f8a;
+  background: #6B4B38;
   color: #fff;
   box-shadow: 0 4px 14px rgba(59,79,138,.22);
 }
 .mp-btn-primary:hover {
-  background: #2d3d6e;
+  background: #896048;
   box-shadow: 0 6px 20px rgba(59,79,138,.32);
   transform: translateY(-1px);
 }
@@ -740,8 +741,8 @@ html.dark .icon-moon { opacity: 1; }
   background: transparent;
 }
 .mp-btn-outline:hover {
-  border-color: #3b4f8a;
-  color: #3b4f8a;
+  border-color: #6B4B38;
+  color: #6B4B38;
   background: #f4f6fb;
 }
 
@@ -750,7 +751,7 @@ html.dark .icon-moon { opacity: 1; }
   font-size: .75rem;
   color: #999;
 }
-.mp-welcome strong { color: #3b4f8a; font-weight: 500; }
+.mp-welcome strong { color: #6B4B38; font-weight: 500; }
 
 /* ── VISUAL (gif card) ──────────────────────────────────── */
 .mp-visual {
@@ -806,7 +807,7 @@ html.dark .icon-moon { opacity: 1; }
   font-size: .65rem;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: #3b4f8a;
+  color: #6B4B38;
   background: #eef1f9;
   padding: .28rem .7rem;
   border-radius: 9999px;
@@ -855,7 +856,7 @@ html.dark .icon-moon { opacity: 1; }
   font-family: 'JetBrains Mono', monospace;
   font-size: 1.9rem;
   font-weight: 500;
-  color: #3b4f8a;
+  color: #6B4B38;
   line-height: 1;
   margin-bottom: .4rem;
 }
@@ -898,7 +899,7 @@ html.dark .icon-moon { opacity: 1; }
   border-radius: .6rem;
   background: #eef1f9;
   display: flex; align-items: center; justify-content: center;
-  color: #3b4f8a;
+  color: #6B4B38;
   margin-bottom: 1rem;
 }
 
