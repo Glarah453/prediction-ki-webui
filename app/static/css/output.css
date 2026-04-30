@@ -700,6 +700,10 @@ video {
   left: 0.25rem;
 }
 
+.right-0 {
+  right: 0px;
+}
+
 .z-20 {
   z-index: 20;
 }
@@ -1672,6 +1676,11 @@ video {
 .border-\[\#6B4B38\] {
   --tw-border-opacity: 1;
   border-color: rgb(107 75 56 / var(--tw-border-opacity));
+}
+
+.border-green-500 {
+  --tw-border-opacity: 1;
+  border-color: rgb(34 197 94 / var(--tw-border-opacity));
 }
 
 .border-t-gray-800 {
