@@ -27,7 +27,7 @@
         onclick="openTab('{{ id }}')"
         class="flex-shrink-0 px-4 py-2 text-sm font-medium transition-colors duration-200 border-b-2 whitespace-nowrap
         {% if active_tab == id %}
-          border-blue-600 text-blue-600 dark:text-blue-400
+          border-[#896048] text-[#6B4B38] dark:text-[#C4AD97]
         {% else %}
           border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-400 dark:text-gray-900 dark:hover:text-gray-400
         {% endif %}">
@@ -150,7 +150,7 @@
           </div>
         </div>
         <div class="mt-6 flex justify-end gap-4">
-          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Predecir
           </button>
         </div>
@@ -315,7 +315,7 @@
             Exportar a excel
           </a>
           {% endif %}
-          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Generar Ranking VOCs
           </button>
         </div>
@@ -506,7 +506,7 @@
             Exportar a excel
           </a>
           {% endif %}
-          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Generar Ranking OBPs
           </button>
         </div>
@@ -705,7 +705,7 @@
             Exportar a excel
           </a>
           {% endif %}
-          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Generar Ranking para nueva OBP
           </button>
         </div>
@@ -898,7 +898,7 @@
             Exportar a excel
           </a>
           {% endif %}
-          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             Generar Ranking para nuevo VOC
           </button>
         </div>
@@ -1006,11 +1006,11 @@ function openTab(tabId) {
     document.querySelectorAll('button[onclick^="openTab"]').forEach(btn => {
         if (btn.getAttribute('onclick').includes(`'${tabId}'`)) {
             // ESTADO AZUL (Activo)
-            btn.classList.add('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+            btn.classList.add('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
             btn.classList.remove('border-transparent', 'text-gray-600', 'dark:text-gray-900');
         } else {
             // ESTADO GRIS (Inactivo)
-            btn.classList.remove('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+            btn.classList.remove('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
             btn.classList.add('border-transparent', 'text-gray-600', 'dark:text-gray-900');
         }
     });
