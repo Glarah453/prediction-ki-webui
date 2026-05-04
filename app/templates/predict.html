@@ -6,7 +6,7 @@
 
 <!-- <h2>Predicción de Afinidad Ki</h2> -->
 <h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
-  Predicción de Afinidad Ki
+  Ki Affinity Prediction
 </h1>
 
 <!-- <div class="w-full border-b border-gray-50 dark:border-gray-700"> -->
@@ -15,11 +15,11 @@
     
     {# Definimos una lista para no repetir código (DRY con Jinja) #}
     {% set items = [
-        ('single', 'Predicción puntual'),
-        ('ranking_obp_x_vocs', 'Ranking Proteína × VOCs'),
-        ('ranking_voc_x_obps', 'Ranking VOC x Proteinas'),
-        ('ranking_new_protein', 'Predecir Ki Nueva Proteína'),
-        ('ranking_new_voc', 'Predecir Ki Nuevo VOC')
+        ('single', 'Spot prediction'),
+        ('ranking_obp_x_vocs', 'Protein Ranking × VOCs'),
+        ('ranking_voc_x_obps', 'VOC x Protein Ranking'),
+        ('ranking_new_protein', 'Predict Ki New Protein'),
+        ('ranking_new_voc', 'Predict Ki New VOC')
     ] %}
 
     {% for id, label in items %}
@@ -40,21 +40,21 @@
   <!-- TAB 1: PREDICCIÓN PUNTUAL -->
   <div id="single" class="tab-content border-none outline-none shadow-none {% if active_tab == 'single' %}active{% endif %}">
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Proteína por un VOC
+      One Protein per VOC
     </h2>
 
     <form method="post" action="/predict/" onsubmit="startLoadingSingle()">
       <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
         <div class="mb-4">
           <label for="protein_id" class="mb-2 block text-sm font-medium">
-            Proteína (GOBP / PBP)
+            Protein (GOBP / PBP)
           </label>
           <!-- <br> -->
           <div class="relative mb-1">
             <input 
               type="text" 
               id="proteinFilter" 
-              placeholder="Buscar proteína por nombre..." 
+              placeholder="Search for protein by name..." 
               onkeyup="filterSelect('proteinFilter','protein_id')"
               class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
             >
@@ -72,7 +72,7 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona una Proteína
+                Select a Protein
               </option>
               {% for prot in proteins %}
                 <option value="{{ prot.id }}" data-kd="{{ prot.kd_npn }}">{{ prot.name }}</option>
@@ -94,7 +94,7 @@
             <input 
               type="text" 
               id="vocFilter"
-              placeholder="Buscar VOC por nombre..."
+              placeholder="Search for VOC by name..."
               onkeyup="filterSelect('vocFilter','voc_id')"
               class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
             >
@@ -111,7 +111,7 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona un Compuesto
+                Select a Compound
               </option>
               {% for voc in vocs %}
                 <option value="{{ voc.id }}">{{ voc.name }}</option>
@@ -124,7 +124,7 @@
         </div>
         <div class="mb-4">
           <label for="model_name" class="mb-2 block text-sm font-medium">
-            Modelo
+            Model
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -135,11 +135,11 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona un Modelo
+                Select a Model
               </option>
               {% for model in models %}
                 <option value="{{ model.name }}">
-                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Data = {{ model.n_data }}, N° Features = {{ model.n_features }})
                 </option>
               {% endfor %}
             </select>
@@ -151,12 +151,12 @@
         </div>
         <div class="mt-6 flex justify-end gap-4">
           <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Predecir
+            Predict
           </button>
         </div>
         <div class="relative w-full">
           <div id="loading-box-s" class="block w-full" style="display:none;">
-            <p id="loading-text-s" class="text-sm mb-2">Iniciando proceso...</p>
+            <p id="loading-text-s" class="text-sm mb-2">Starting process...</p>
             <div class="progress">
               <div id="progress-bar-s"></div>
             </div>
@@ -181,17 +181,17 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <!-- <h4>Resultado</h4> -->
-          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultado con Modelo {{ result.model_name }}</h3>
+          <h3 class="text-lg font-semibold mb-3 md:pt-0">Result with Model {{ result.model_name }}</h3>
           <div class="flex items-center justify-between pt-2">
             <div class="flex items-center">
-              <p class="font-bold pr-2">Nombre Proteina:</p>
+              <p class="font-bold pr-2">Protein Name:</p>
               <!-- <p> </p> -->
               <a href="/data/protein/{{result.protein_id}}" class="text-blue-600 font-medium">{{ result.protein_name }}</a>
             </div>
           </div>
           <div class="flex items-center justify-between pt-2">
             <div class="flex items-center">
-              <p class="font-bold pr-2">Nombre VOC:</p>
+              <p class="font-bold pr-2">VOC Name:</p>
               <!-- <p> </p> -->
               <a href="/data/compound/{{result.voc_id}}" class="text-blue-600 font-medium">{{ result.voc_name }}</a>
             </div>
@@ -215,20 +215,20 @@
   <div id="ranking_obp_x_vocs" class="tab-content border-none outline-none shadow-none {% if active_tab == 'ranking_obp_x_vocs' %}active{% endif %}">
     <!-- <h3>Ranking de VOCs para una proteína</h3> -->
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Ranking de VOCs para una Proteína
+      VOC Ranking for a Protein
     </h2>
 
     <form method="post" action="/predict/ranking_obp_x_vocs" onsubmit="startLoadingRankObp()">
       <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
         <div class="mb-4">
           <label for="protein_id" class="mb-2 block text-sm font-medium">
-            Proteína (GOBP / PBP)
+            Protein (GOBP / PBP)
           </label>
           <div class="relative mb-1">
             <input 
               type="text" 
               id="proteinFilterRanking" 
-              placeholder="Buscar proteína por nombre..." 
+              placeholder="Search for protein by name..." 
               onkeyup="filterSelect('proteinFilterRanking','protein_id_ranking')"
               class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
             >
@@ -246,7 +246,7 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona una Proteína
+                Select a Protein
               </option>
               {% for prot in proteins %}
                 <option value="{{ prot.id }}" data-kd="{{ prot.kd_npn }}">{{ prot.name }}</option>
@@ -259,7 +259,7 @@
         </div>
         <div class="mb-4">
           <label for="top_k_rov" class="mb-2 block text-sm font-medium">
-            N° de Top de Mejores Resultados
+            N° of Top Best Results
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -282,7 +282,7 @@
         </div>
         <div class="mb-4">
           <label for="model_name" class="mb-2 block text-sm font-medium">
-            Modelo
+            Model
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -293,11 +293,11 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona un Modelo
+                Select a Model
               </option>
               {% for model in models %}
                 <option value="{{ model.name }}">
-                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Data = {{ model.n_data }}, N° Features = {{ model.n_features }})
                 </option>
               {% endfor %}
             </select>
@@ -312,16 +312,16 @@
           <a href="/predict/export?ranking_id={{ ranking_obp_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Exportar a excel
+            Export to Excel
           </a>
           {% endif %}
           <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Generar Ranking VOCs
+            Generate VOC Ranking
           </button>
         </div>
         <div class="relative w-full">
           <div id="loading-box-ro" class="block w-full" style="display:none;">
-            <p id="loading-text-ro" class="text-sm mb-2">Iniciando proceso...</p>
+            <p id="loading-text-ro" class="text-sm mb-2">Starting process...</p>
             <div class="progress">
               <div id="progress-bar-ro"></div>
             </div>
@@ -346,7 +346,7 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
           <h3 class="text-lg font-semibold mb-3 md:pt-0">
-            Resultados <a href="/data/protein/{{ranking_protein_id}}" class="text-blue-600 font-medium">{{ ranking_protein_name }}</a> con Modelo {{model_rank_prot}}
+            Results <a href="/data/protein/{{ranking_protein_id}}" class="text-blue-600 font-medium">{{ ranking_protein_name }}</a> with Model {{model_rank_prot}}
           </h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_obp %}
@@ -360,7 +360,7 @@
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div class="flex items-center justify-between gap-4">
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
-                  <p class="text-sm text-gray-700">Affinity Prediction Ki (log10)  {{ "%.3f"|format(row.Affinity_Prediction_log) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (log10):  {{ "%.3f"|format(row.Affinity_Prediction_log) }}</p>
                   {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
                   <p class="text-sm text-gray-700">Affinity Prediction Ki (uM):  {{ "%.3f"|format(row.Affinity_Prediction_Ki_uM) }}</p>
                 </div>
@@ -405,7 +405,7 @@
   <div id="ranking_voc_x_obps" class="tab-content border-none outline-none shadow-none {% if active_tab == 'ranking_voc_x_obps' %}active{% endif %}">
     <!-- <h3>Ranking de Proteinas para un VOC</h3> -->
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Ranking de Proteínas para un VOC
+      Protein Ranking for a VOC
     </h2>
 
     <form method="post" action="/predict/ranking_voc_x_obps" onsubmit="startLoadingRankVoc()">
@@ -418,7 +418,7 @@
             <input 
               type="text" 
               id="vocFilterRanking" 
-              placeholder="Buscar VOC por nombre..." 
+              placeholder="Search for VOC by name..." 
               onkeyup="filterSelect('vocFilterRanking','voc_id_ranking')"
               class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
             >
@@ -436,7 +436,7 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona un Compuesto
+                Select a Compound
               </option>
               {% for voc in vocs %}
                 <option value="{{ voc.id }}">{{ voc.name }}</option>
@@ -450,7 +450,7 @@
         
         <div class="mb-4">
           <label for="top_k_rpv" class="mb-2 block text-sm font-medium">
-            N° de Top de Mejores Resultados
+            N° of Top Best Results
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -473,7 +473,7 @@
         </div>
         <div class="mb-4">
           <label for="model_name" class="mb-2 block text-sm font-medium">
-            Modelo
+            Model
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -484,11 +484,11 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona un Modelo
+                Select a Model
               </option>
               {% for model in models %}
                 <option value="{{ model.name }}">
-                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Data = {{ model.n_data }}, N° Features = {{ model.n_features }})
                 </option>
               {% endfor %}
             </select>
@@ -503,16 +503,16 @@
           <a href="/predict/export?ranking_id={{ ranking_voc_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Exportar a excel
+            Export to Excel
           </a>
           {% endif %}
           <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Generar Ranking OBPs
+            Generate OBP Ranking
           </button>
         </div>
         <div class="relative w-full">
           <div id="loading-box-rv" class="block w-full" style="display:none;">
-            <p id="loading-text-rv" class="text-sm mb-2">Iniciando proceso...</p>
+            <p id="loading-text-rv" class="text-sm mb-2">Starting process...</p>
             <div class="progress">
               <div id="progress-bar-rv"></div>
             </div>
@@ -537,13 +537,13 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
           <h3 class="text-lg font-semibold mb-3 md:pt-0">
-            Resultados <a href="/data/compound/{{rank_voc_id}}" class="text-blue-600 font-medium">{{ rank_voc_name }}</a> con Modelo {{model_rank_voc}}
+            Results <a href="/data/compound/{{rank_voc_id}}" class="text-blue-600 font-medium">{{ rank_voc_name }}</a> with Model {{model_rank_voc}}
           </h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_voc %}
               <div class="flex items-center justify-between pt-2">
                 <div class="flex items-center">
-                  <p class="font-bold pr-2">Proteína:</p>
+                  <p class="font-bold pr-2">Protein:</p>
                   <!-- <p> </p> -->
                   <a href="/data/protein/{{row.protein_id}}" class="text-blue-600 font-medium">{{ row.protein_name }}</a>
                 </div>
@@ -551,9 +551,9 @@
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div class="flex items-center justify-between gap-4">
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
-                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (log10):  {{ "%.3f"|format(row.Affinity_log) }}</p>
                   {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
-                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
                 </div>
               </div>
             {% endfor %}
@@ -563,10 +563,10 @@
             <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
               <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
-                  <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteína</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
+                  <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Protein</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (log10)</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (uM)</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -594,14 +594,14 @@
   <div id="ranking_new_protein" class="tab-content border-none outline-none shadow-none {% if active_tab == 'ranking_new_protein' %}active{% endif %}">
     <!-- <h3>Ranking proteína nueva × todos los VOCs</h3> -->
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Ranking de Proteína nueva por todos los VOCs
+      Ranking of new protein by all VOCs
     </h2>
 
     <form method="post" action="/predict/ranking_new_protein" onsubmit="startLoadingNewOBP()">
       <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
         <div class="mb-4">
           <label for="protein_name" class="mb-2 block text-sm font-medium">
-            Nombre Proteína (GOBP / PBP)
+            Protein Name (GOBP / PBP)
           </label>
           <div class="relative">
             <input 
@@ -621,7 +621,7 @@
         </div>
         <div class="mb-4">
           <label for="sequence" class="mb-2 block text-sm font-medium">
-            Secuencia Aminoácidos Sin Signal Peptide
+            Amino Acid Sequence Without Signal Peptide
           </label>
           <div class="relative group w-full">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
@@ -649,7 +649,7 @@
         
         <div class="mb-4">
           <label for="top_k_rnvp" class="mb-2 block text-sm font-medium">
-            N° de Top de Mejores Resultados
+            N° of Top Best Results
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -672,7 +672,7 @@
         </div>
         <div class="mb-4">
           <label for="model_name" class="mb-2 block text-sm font-medium">
-            Modelo
+            Model
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -683,11 +683,11 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona un Modelo
+                Select a Model
               </option>
               {% for model in models_xgb %}
                 <option value="{{ model.name }}">
-                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Data = {{ model.n_data }}, N° Features = {{ model.n_features }})
                 </option>
               {% endfor %}
             </select>
@@ -702,11 +702,11 @@
           <a href="/predict/export?ranking_id={{ ranking_new_obp_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Exportar a excel
+            Export to Excel
           </a>
           {% endif %}
           <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Generar Ranking para nueva OBP
+            Generate Ranking for new OBP
           </button>
         </div>
         <div class="relative w-full">
@@ -746,9 +746,9 @@
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div class="flex items-center justify-between gap-4">
-                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (log10):  {{ "%.3f"|format(row.Affinity_log) }}</p>
                   {##<p class="text-sm text-gray-700">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
-                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
                 </div>
               </div>
             {% endfor %}
@@ -759,9 +759,9 @@
               <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">VOC</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (log10)</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (uM)</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -789,13 +789,13 @@
   <div id="ranking_new_voc" class="tab-content border-none outline-none shadow-none {% if active_tab == 'ranking_new_voc' %}active{% endif %}">
     <!-- <h3>Ranking VOC Nuevo por todas las Proteínas</h3> -->
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Ranking de VOC Nuevo por todas las Proteínas
+      New VOC Ranking by All Proteins
     </h2>
     <form method="post" action="/predict/ranking_new_voc" onsubmit="startLoadingNewVoc()">
       <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
         <div class="mb-4">
           <label for="voc_name" class="mb-2 block text-sm font-medium">
-            Nombre VOC
+            VOC Name
           </label>
           <div class="relative">
             <input 
@@ -815,7 +815,7 @@
         </div>
         <div class="mb-4">
           <label for="smile" class="mb-2 block text-sm font-medium">
-            Cadena de SMILES
+            SMILES chain
           </label>
           <div class="relative group w-full">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
@@ -842,7 +842,7 @@
         </div>
         <div class="mb-4">
           <label for="top_k_rnpv" class="mb-2 block text-sm font-medium">
-            N° de Top de Mejores Resultados
+            N° of Top Best Results
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -865,7 +865,7 @@
         </div>
         <div class="mb-4">
           <label for="model_name" class="mb-2 block text-sm font-medium">
-            Modelo
+            Model
           </label>
           <!-- <br> -->
           <div class="relative">
@@ -876,11 +876,11 @@
               required
             >
               <option value="" selected disabled>
-                Selecciona un Modelo
+                Select a Model
               </option>
               {% for model in models_xgb %}
                 <option value="{{ model.name }}">
-                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Datos = {{ model.n_data }}, N° Features = {{ model.n_features }})
+                  {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Data = {{ model.n_data }}, N° Features = {{ model.n_features }})
                 </option>
               {% endfor %}
             </select>
@@ -895,16 +895,16 @@
           <a href="/predict/export?ranking_id={{ ranking_new_voc_id }}"
               data-no-loading
               class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Exportar a excel
+            Export to Excel
           </a>
           {% endif %}
           <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Generar Ranking para nuevo VOC
+            Generate Ranking for new VOC
           </button>
         </div>
         <div class="relative w-full">
           <div id="loading-box-nv" class="block w-full" style="display:none;">
-            <p id="loading-text-nv" class="text-sm mb-2">Iniciando proceso...</p>
+            <p id="loading-text-nv" class="text-sm mb-2">Starting process...</p>
             <div class="progress">
               <div id="progress-bar-nv"></div>
             </div>
@@ -928,7 +928,7 @@
     <div class="inline-block min-w-full align-middle">
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
-          <h3 class="text-lg font-semibold mb-3 md:pt-0">Resultados {{ new_voc_name }} con Modelo {{model_rank_new_voc}}</h3>
+          <h3 class="text-lg font-semibold mb-3 md:pt-0">Results {{ new_voc_name }} with Model {{model_rank_new_voc}}</h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_new_voc %}
               <div class="flex items-center justify-between pt-2">
@@ -941,9 +941,9 @@
               <div class="flex w-full items-center justify-between border-b pb-4">
                 <div class="flex items-center justify-between gap-4">
                   <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
-                  <p class="text-sm text-gray-700">Affinity Ki (log10)  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (log10):  {{ "%.3f"|format(row.Affinity_log) }}</p>
                   {##<p class="text-sm text-gray-700">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
-                  <p class="text-sm text-gray-700">Affinity Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+                  <p class="text-sm text-gray-700">Affinity Prediction Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
                 </div>
               </div>
             {% endfor %}
@@ -954,9 +954,9 @@
               <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
                   <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteína</th>
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (log10)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (log10)</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
-                  <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
+                  <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (uM)</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
@@ -1086,11 +1086,11 @@ function startLoadingSingle() {
   box.style.display = "block";
 
   const steps = [
-    { msg: "Cargando descriptores...", pct: 20 },
-    { msg: "Preparando data...", pct: 40 },
-    { msg: "Normalizando variables...", pct: 60 },
-    { msg: "Ejecutando modelo...", pct: 80 },
-    { msg: "Generando resultados...", pct: 95 }
+    { msg: "Loading descriptors...", pct: 20 },
+    { msg: "Preparing data...", pct: 40 },
+    { msg: "Normalizing variables...", pct: 60 },
+    { msg: "Running model...", pct: 80 },
+    { msg: "Generating results...", pct: 95 }
   ];
 
   let i = 0;
@@ -1113,11 +1113,11 @@ function startLoadingRankObp() {
   box.style.display = "block";
 
   const steps = [
-    { msg: "Cargando descriptores...", pct: 20 },
-    { msg: "Preparando data...", pct: 40 },
-    { msg: "Normalizando variables...", pct: 60 },
-    { msg: "Ejecutando modelo...", pct: 80 },
-    { msg: "Generando resultados...", pct: 95 }
+    { msg: "Loading descriptors...", pct: 20 },
+    { msg: "Preparing data...", pct: 40 },
+    { msg: "Normalizing variables...", pct: 60 },
+    { msg: "Running model...", pct: 80 },
+    { msg: "Generating results...", pct: 95 }
   ];
 
   let i = 0;
@@ -1141,11 +1141,11 @@ function startLoadingRankVoc() {
   box.style.display = "block";
 
   const steps = [
-    { msg: "Cargando descriptores...", pct: 20 },
-    { msg: "Preparando data...", pct: 40 },
-    { msg: "Normalizando variables...", pct: 60 },
-    { msg: "Ejecutando modelo...", pct: 80 },
-    { msg: "Generando resultados...", pct: 95 }
+    { msg: "Loading descriptors...", pct: 20 },
+    { msg: "Preparing data...", pct: 40 },
+    { msg: "Normalizing variables...", pct: 60 },
+    { msg: "Running model...", pct: 80 },
+    { msg: "Generating results...", pct: 95 }
   ];
 
   let i = 0;
@@ -1169,11 +1169,11 @@ function startLoadingNewOBP() {
   box.style.display = "block";
 
   const steps = [
-    { msg: "Cargando descriptores...", pct: 20 },
-    { msg: "Preparando data...", pct: 40 },
-    { msg: "Normalizando variables...", pct: 60 },
-    { msg: "Ejecutando modelo...", pct: 80 },
-    { msg: "Generando resultados...", pct: 95 }
+    { msg: "Loading descriptors...", pct: 20 },
+    { msg: "Preparing data...", pct: 40 },
+    { msg: "Normalizing variables...", pct: 60 },
+    { msg: "Running model...", pct: 80 },
+    { msg: "Generating results...", pct: 95 }
   ];
 
   let i = 0;
@@ -1198,11 +1198,11 @@ function startLoadingNewVoc() {
   box.style.display = "block";
 
   const steps = [
-    { msg: "Cargando descriptores...", pct: 20 },
-    { msg: "Preparando data...", pct: 40 },
-    { msg: "Normalizando variables...", pct: 60 },
-    { msg: "Ejecutando modelo...", pct: 80 },
-    { msg: "Generando resultados...", pct: 95 }
+    { msg: "Loading descriptors...", pct: 20 },
+    { msg: "Preparing data...", pct: 40 },
+    { msg: "Normalizing variables...", pct: 60 },
+    { msg: "Running model...", pct: 80 },
+    { msg: "Generating results...", pct: 95 }
   ];
 
   let i = 0;
