@@ -3338,6 +3338,11 @@ video {
   background-color: rgb(84 59 44 / var(--tw-bg-opacity));
 }
 
+.hover\:bg-\[\#FDF4EC\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(253 244 236 / var(--tw-bg-opacity));
+}
+
 .hover\:text-\[\#6B4B38\]:hover {
   --tw-text-opacity: 1;
   color: rgb(107 75 56 / var(--tw-text-opacity));
@@ -3877,6 +3882,14 @@ video {
 
   .md\:text-\[68px\] {
     font-size: 68px;
+  }
+
+  .md\:text-\[12px\] {
+    font-size: 12px;
+  }
+
+  .md\:text-\[15px\] {
+    font-size: 15px;
   }
 }
 

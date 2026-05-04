@@ -4,42 +4,58 @@
 {% block content %}
 <div class="min-h-screen bg-white text-[#1a1a1a] font-['Syne']">
 
-  {# ── HERO SECTION: Espaciado reducido ── #}
+  {# ── HERO SECTION ── #}
   <div class="max-w-[1200px] mx-auto px-4 py-4 md:py-10 mb-8 flex flex-col md:flex-row items-center md:items-start gap-8">
     
     {# TEXTO #}
     <div class="w-full md:w-1/2 flex flex-col items-start text-left">
       <div class="inline-flex items-center gap-2 font-['JetBrains_Mono'] text-[10px] tracking-widest uppercase text-[#6B4B38] bg-[#FDF4EC] border border-[#E8D5BE] px-3 py-1 rounded-full mb-4">
         <span class="w-1.5 h-1.5 rounded-full bg-[#6B4B38]"></span>
-        Plataforma de investigación computacional
+        Computational research platform
       </div>
 
       <h1 class="text-[32px] md:text-[68px] font-[800] leading-[1.05] tracking-tight mb-4 text-[#111]">
-        Predicción<br/>
-        de Ki<br/>
-        con <span class="text-[#6B4B38]">MolPAI</span>
+        Ki Prediction<br/>
+        with<br/>
+        <span class="text-[#6B4B38]">MolPAI</span>
       </h1>
 
-      <p class="font-['JetBrains_Mono'] text-[10px] text-[#666] leading-relaxed mb-6 max-w-[380px]">
-        Pipeline automatizado · XGBoost &amp; LightGBM<br/>
-        Transferencia de conocimiento a proteínas nuevas.
+      <p class="font-['JetBrains_Mono'] md:text-[15px] text-[12px] text-[#666] leading-relaxed mb-6 max-w-[380px]">
+        Automated pipeline · XGBoost &amp; LightGBM<br/>
+        Knowledge transfer to new proteins.
       </p>
 
       <div class="flex flex-col items-start gap-4">
-        <a href="/predict" class="inline-flex items-center gap-2 font-bold text-[14px] bg-[#6B4B38] text-white px-7 py-3 rounded-xl shadow-lg hover:bg-[#543b2c] transition-all">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          Ir a Predicciones
-        </a>
-        
-        <p class="font-['JetBrains_Mono'] text-[8px] text-[#999]">
-          // Bienvenido de vuelta, <span class="text-[#6B4B38] font-medium">soporte.ki.prediction@gmail.com</span>
-        </p>
+        {# LÓGICA DE USUARIO REINTEGRADA #}
+        {% if not user %}
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="/auth" class="inline-flex items-center gap-2 font-bold text-[14px] bg-[#6B4B38] text-white px-7 py-3 rounded-xl shadow-lg hover:bg-[#543b2c] transition-all">
+              <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+              </svg>
+              Login
+            </a>
+            <a href="#features" class="inline-flex items-center gap-2 font-bold text-[14px] border border-[#E8D5BE] text-[#6B4B38] px-7 py-3 rounded-xl hover:bg-[#FDF4EC] transition-all">
+              Learn more →
+            </a>
+          </div>
+        {% else %}
+          <a href="/predict" class="inline-flex items-center gap-2 font-bold text-[14px] bg-[#6B4B38] text-white px-7 py-3 rounded-xl shadow-lg hover:bg-[#543b2c] transition-all">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Go to Predictions
+          </a>
+          <p class="font-['JetBrains_Mono'] md:text-[12px] text-[10px] text-[#999]">
+            // Welcome back, <span class="text-[#6B4B38] font-medium">{{ user.email }}</span>
+          </p>
+        {% endif %}
       </div>
     </div>
 
     {# GIF #}
     <div class="w-full md:w-1/2 flex justify-center md:justify-end">
-      <div class="bg-white border border-[#F0F0F0] rounded-[2rem] p-4 shadow-xl w-full h-1/2 max-w-[450px] max-h-[450px] min-h-[300px]">
+      <div class="bg-white border border-[#F0F0F0] rounded-[2rem] p-4 shadow-xl w-full max-w-[450px] min-h-[300px]">
         <div class="rounded-[1.5rem] overflow-hidden bg-[#F9F9F9] aspect-[4/3] flex items-center justify-center">
           <div class="w-full h-full">
              {{ view_gif | safe }}
@@ -55,29 +71,29 @@
     </div>
   </div>
 
-  {# ── STATS SECTION: Con saltos de línea forzados ── #}
+  {# ── STATS SECTION ── #}
   <div class="max-w-[1200px] mx-auto px-4 mb-10">
     <div class="bg-[#F2F2F2] p-4 md:p-6 rounded-[2.5rem] border border-[#EAEAEA]">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-[1px] bg-[#DCDCDC] border border-[#DCDCDC] overflow-hidden rounded-2xl">
         
         <div class="bg-white py-10 flex flex-col items-center justify-center text-center">
-          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">265</div>
+          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_vocs }}</div>
           <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA]">Total Vocs</div>
         </div>
 
         <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-l border-[#DCDCDC] md:border-l-0">
-          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">112</div>
+          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_obps }}</div>
           <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA]">Total Obps</div>
         </div>
 
         <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-t border-[#DCDCDC] md:border-t-0 md:border-l">
-          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">1600</div>
-          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight">Datos de<br>Entrenamiento</div>
+          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_data_h }}</div>
+          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight">Training<br>Data</div>
         </div>
 
         <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-t border-l border-[#DCDCDC] md:border-t-0">
-          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">4</div>
-          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight font-bold">Modelos ML</div>
+          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ cant_models }}</div>
+          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight font-bold">ML Models</div>
         </div>
 
       </div>
@@ -85,7 +101,7 @@
   </div>
 
   {# ── SECCIÓN CARDS (Features) ── #}
-  <div class="max-w-[1200px] mx-auto px-6 pb-24 grid grid-cols-1 md:grid-cols-3 gap-8">
+  <div id="features" class="max-w-[1200px] mx-auto px-6 pb-24 grid grid-cols-1 md:grid-cols-3 gap-8">
     
     <!-- XGBoost Card -->
     <div class="bg-white border border-[#F0F0F0] rounded-[2rem] p-10 hover:shadow-2xl transition-all group border-b-4 hover:border-b-[#6B4B38]">
@@ -94,7 +110,7 @@
       </div>
       <h3 class="text-[15px] font-extrabold font-['Syne'] mb-4">XGBoost & LightGBM</h3>
       <p class="font-['JetBrains_Mono'] text-[12px] text-[#777] leading-relaxed">
-        Dos modelos de gradient boosting optimizados con Optuna para maximizar el $R^2$ en predicción de Ki sobre proteínas OBP.
+        Two gradient boosting models optimized with Optuna to maximize the R² in Ki prediction on OBP proteins.
       </p>
     </div>
 
@@ -103,9 +119,9 @@
       <div class="w-12 h-12 bg-[#FDF4EC] rounded-2xl flex items-center justify-center text-[#6B4B38] mb-8 group-hover:scale-110 transition-transform">
         <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
       </div>
-      <h3 class="text-[15px] font-extrabold font-['Syne'] mb-4">Transferencia de conocimiento</h3>
+      <h3 class="text-[15px] font-extrabold font-['Syne'] mb-4">Knowledge transfer</h3>
       <p class="font-['JetBrains_Mono'] text-[12px] text-[#777] leading-relaxed">
-        Generalización desde proteínas conocidas hacia nuevos targets moleculares sin datos históricos disponibles.
+        Generalization from known proteins to new molecular targets without available historical data.
       </p>
     </div>
 
@@ -114,9 +130,9 @@
       <div class="w-12 h-12 bg-[#FDF4EC] rounded-2xl flex items-center justify-center text-[#6B4B38] mb-8 group-hover:scale-110 transition-transform">
         <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       </div>
-      <h3 class="text-[15px] font-extrabold font-['Syne'] mb-4">Exportación a Excel</h3>
+      <h3 class="text-[15px] font-extrabold font-['Syne'] mb-4">Export to Excel</h3>
       <p class="font-['JetBrains_Mono'] text-[12px] text-[#777] leading-relaxed">
-        Rankings exportables a .xlsx con metadatos del run. Cache persistente para múltiples descargas sin re-ejecutar.
+        Rankings exportable to .xlsx with run metadata. Persistent cache for multiple downloads without re-running for a certain time.
       </p>
     </div>
 
@@ -124,7 +140,6 @@
 </div>
 
 <style>
-  /* Importación de fuentes para asegurar que carguen */
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@300;400;700&display=swap');
   
   body {
