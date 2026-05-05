@@ -362,7 +362,7 @@
                 <div class="flex items-center">
                   <p class="font-bold pr-2">Protein Name:</p>
                   <!-- <p> </p> -->
-                  <a href="/data/protein/{{row.id_obp}}" class="text-[#896048] font-medium">{{ row.Protein }}</a>
+                  <a href="/data/protein/{{row.id_obp}}" class="text-[#C4AD97] font-medium">{{ row.Protein }}</a>
                 </div>
                 {#% if user.role == "admin" %#}
                 {% if user %}
@@ -413,7 +413,7 @@
                 {% for row in result_voc %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
-                    <a href="/data/protein/{{row.id_obp}}" class="hover:underline text-[#896048]">{{ row.Protein }}</a>
+                    <a href="/data/protein/{{row.id_obp}}" class="hover:underline text-[#C4AD97]">{{ row.Protein }}</a>
                   </td>
 
                   <!-- <td class="whitespace-nowrap px-3 py-3">{{ row}}</td> -->
