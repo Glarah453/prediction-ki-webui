@@ -23,7 +23,7 @@
         onclick="openTab('{{ id }}')"
         class="flex-shrink-0 px-4 py-2 text-sm font-medium transition-colors duration-200 border-b-2 whitespace-nowrap
         {% if active_tab == id %}
-          border-blue-600 text-blue-600 dark:text-blue-400
+          border-[#896048] text-[#6B4B38] dark:text-[#C4AD97]
         {% else %}
           border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-400 dark:text-gray-900 dark:hover:text-gray-400
         {% endif %}">
@@ -70,12 +70,12 @@
             <div>
               <div class="flex items-center">
                 <p class="font-bold pr-2">
-                  Compound:  <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
+                  Compound:  <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a>
                 </p>
               </div>
               <div class="mb-2 flex items-center">
                 <p class="font-bold pr-2">
-                  Protein:  <a href="/data/protein/{{row.protein_id}}" class="text-blue-600 font-medium">{{ row.protein_name }}</a>
+                  Protein:  <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a>
                 </p>
               </div>
                 <p class="text-sm text-gray-500">
@@ -211,10 +211,10 @@
             <tr class="hover:bg-gray-100">
               <!-- <td class="whitespace-nowrap px-3 py-3"> -->
               <td class="px-3 py-3">
-                <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
+                <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a>
               </td>
               <td class="whitespace-nowrap px-3 py-3">
-                <a href="/data/protein/{{row.protein_id}}" class="text-blue-600 font-medium">{{ row.protein_name }}</a>
+                <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a>
               </td>
               <td class="whitespace-nowrap px-3 py-3">{{ row.column_name }}</td>
               <td class="whitespace-nowrap px-3 py-3">{{ row.old_value }}</td>
@@ -316,7 +316,7 @@
             <div>
               <div class="mb-2 flex items-center">
                 <p class="font-bold pr-2">
-                  Protein:  <a href="/data/protein/{{row.protein_id}}" class="text-blue-600 font-medium">{{ row.protein_name }}</a>
+                  Protein:  <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a>
                 </p>
               </div>
                 <p class="text-sm text-gray-500">
@@ -450,7 +450,7 @@
               <!-- <td class="whitespace-nowrap px-3 py-3"> -->
               
               <td class="whitespace-nowrap px-3 py-3">
-                <a href="/data/protein/{{row.protein_id}}" class="text-blue-600 font-medium">{{ row.protein_name }}</a>
+                <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a>
               </td>
               <td class="whitespace-nowrap px-3 py-3">{{ row.column_name }}</td>
               <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.old_value }}</td> -->
@@ -552,7 +552,7 @@
             <div>
               <div class="mb-2 flex items-center">
                 <p class="font-bold pr-2">
-                  Compound:  <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
+                  Compound:  <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a>
                 </p>
               </div>
               <p class="text-sm text-gray-500">
@@ -681,7 +681,7 @@
             <tr>
               <!-- <td class="whitespace-nowrap px-3 py-3"> -->
               <td class="px-3 py-3">
-                <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
+                <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a>
               </td>
               <td class="whitespace-nowrap px-3 py-3">{{ row.column_name }}</td>
               <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.old_value }}</td> -->
@@ -792,7 +792,7 @@
             <div>
               <div class="mb-2 flex items-center">
                 <p class="font-bold pr-2">
-                  <a href="/news/{{ row.slug }}" class="text-blue-600 font-medium">{{ row.title }}</a>
+                  <a href="/news/{{ row.slug }}" class="text-[#C4AD97] font-medium">{{ row.title }}</a>
                 </p>
               </div>
                 <p class="text-sm text-gray-500">
@@ -972,7 +972,7 @@
               <!-- <td class="whitespace-nowrap px-3 py-3"> -->
               
               <td class="px-3 py-3">
-                <a href="/news/{{ row.slug }}" class="text-blue-600 font-medium">{{ row.title }}</a>
+                <a href="/news/{{ row.slug }}" class="text-[#C4AD97] font-medium">{{ row.title }}</a>
               </td>
               <td class="whitespace-nowrap px-3 py-3">{{ row.category.value }}</td>
               <td class="whitespace-nowrap px-3 py-3">
@@ -1415,11 +1415,11 @@ function openTab(tabId) {
 document.querySelectorAll('button[onclick^="openTab"]').forEach(btn => {
     if (btn.getAttribute('onclick').includes(`'${tabId}'`)) {
         // ESTADO AZUL (Activo)
-        btn.classList.add('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+        btn.classList.add('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
         btn.classList.remove('border-transparent', 'text-gray-600', 'dark:text-gray-900');
     } else {
         // ESTADO GRIS (Inactivo)
-        btn.classList.remove('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+        btn.classList.remove('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
         btn.classList.add('border-transparent', 'text-gray-600', 'dark:text-gray-900');
     }
   });

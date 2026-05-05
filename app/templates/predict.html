@@ -186,14 +186,14 @@
             <div class="flex items-center">
               <p class="font-bold pr-2">Protein Name:</p>
               <!-- <p> </p> -->
-              <a href="/data/protein/{{result.protein_id}}" class="text-blue-600 font-medium">{{ result.protein_name }}</a>
+              <a href="/data/protein/{{result.protein_id}}" class="text-[#C4AD97] font-medium">{{ result.protein_name }}</a>
             </div>
           </div>
           <div class="flex items-center justify-between pt-2">
             <div class="flex items-center">
               <p class="font-bold pr-2">VOC Name:</p>
               <!-- <p> </p> -->
-              <a href="/data/compound/{{result.voc_id}}" class="text-blue-600 font-medium">{{ result.voc_name }}</a>
+              <a href="/data/compound/{{result.voc_id}}" class="text-[#C4AD97] font-medium">{{ result.voc_name }}</a>
             </div>
           </div>
           <br>
@@ -346,7 +346,7 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
           <h3 class="text-lg font-semibold mb-3 md:pt-0">
-            Results <a href="/data/protein/{{ranking_protein_id}}" class="text-blue-600 font-medium">{{ ranking_protein_name }}</a> with Model {{model_rank_prot}}
+            Results <a href="/data/protein/{{ranking_protein_id}}" class="text-[#C4AD97] font-medium">{{ ranking_protein_name }}</a> with Model {{model_rank_prot}}
           </h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_obp %}
@@ -354,7 +354,7 @@
                 <div class="flex items-center">
                   <p class="font-bold pr-2">VOC:</p>
                   <!-- <p> </p> -->
-                  <a href="/data/compound/{{row.voc_id}}" class="text-blue-600 font-medium">{{ row.voc_name }}</a>
+                  <a href="/data/compound/{{row.voc_id}}" class="text-[#C4AD97] font-medium">{{ row.voc_name }}</a>
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
@@ -383,7 +383,7 @@
                 <tr>
                   <!-- <td class="whitespace-nowrap px-3 py-3"> -->
                   <td class="px-3 py-3">
-                    <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.voc_name }}</a>
+                    <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_Prediction_log) }}</td>
                   {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
@@ -537,7 +537,7 @@
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
           <h3 class="text-lg font-semibold mb-3 md:pt-0">
-            Results <a href="/data/compound/{{rank_voc_id}}" class="text-blue-600 font-medium">{{ rank_voc_name }}</a> with Model {{model_rank_voc}}
+            Results <a href="/data/compound/{{rank_voc_id}}" class="text-[#C4AD97] font-medium">{{ rank_voc_name }}</a> with Model {{model_rank_voc}}
           </h3>
           <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in ranking_voc %}
@@ -545,7 +545,7 @@
                 <div class="flex items-center">
                   <p class="font-bold pr-2">Protein:</p>
                   <!-- <p> </p> -->
-                  <a href="/data/protein/{{row.protein_id}}" class="text-blue-600 font-medium">{{ row.protein_name }}</a>
+                  <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a>
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
@@ -573,7 +573,7 @@
                 {% for row in ranking_voc %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
-                    <a href="/data/protein/{{row.protein_id}}" class="hover:underline text-blue-600">{{ row.protein_name }}</a>
+                    <a href="/data/protein/{{row.protein_id}}" class="hover:underline text-[#C4AD97]">{{ row.protein_name }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
                   {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
@@ -741,7 +741,7 @@
                 <div class="flex items-center">
                   <p class="font-bold pr-2">VOC:</p>
                   <!-- <p> </p> -->
-                  <a href="/data/compound/{{row.voc_id}}" class="text-blue-600 font-medium">{{ row.VOC }}</a>
+                  <a href="/data/compound/{{row.voc_id}}" class="text-[#C4AD97] font-medium">{{ row.VOC }}</a>
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
@@ -768,7 +768,7 @@
                 {% for row in ranking_new_obp %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
-                    <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
+                    <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.VOC }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
                   {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
@@ -935,7 +935,7 @@
                 <div class="flex items-center">
                   <p class="font-bold pr-2">Proteína:</p>
                   <!-- <p> </p> -->
-                  <a href="/data/protein/{{row.protein_id}}" class="text-blue-600 font-medium">{{ row.Protein }}</a>
+                  <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.Protein }}</a>
                 </div>
               </div>
               <div class="flex w-full items-center justify-between border-b pb-4">
@@ -963,7 +963,7 @@
                 {% for row in ranking_new_voc %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
-                    <a href="/data/protein/{{row.protein_id}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>
+                    <a href="/data/protein/{{row.protein_id}}" class="hover:underline text-[#C4AD97]">{{ row.Protein }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
                   {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
