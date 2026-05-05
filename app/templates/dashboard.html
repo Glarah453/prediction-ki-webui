@@ -84,13 +84,13 @@
                       <img
                         src="{{ row.user_avatar }}"
                         class="rounded-full"
-                        width="24"
-                        height="24"
+                        width="16"
+                        height="16"
                         alt="{{ row.email }}'s profile picture"
                       />
                     </div>
                     <div class="flex flex-col justify-center space-y-0">
-                      <p class="flex items-center gap-1 text-sm text-gray-500 leading-none">
+                      <p class="flex items-center gap-1 text-xs text-gray-500 leading-none">
                         {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3">
                       </p>
                       <!-- <p class="text-xs text-gray-500 leading-normal"> -->
@@ -154,20 +154,20 @@
             </div>
           </div>
           <div class="flex w-full items-center justify-between pt-4">
-            <div class="flex items-center justify-between gap-20">
+            <div class="flex items-center justify-between gap-10">
               <div class="flex items-center justify-between gap-4">
                 <div>
                   <p class="text-sm font-medium text-gray-700">Column name:</p>
-                  <p>{{ row.column_name }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.column_name }}</p>
                 </div>
                 <hr>
                 <div>
                   <p class="text-sm font-medium text-gray-700">Old Value</p>
-                  <p>{{ row.old_value }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.old_value }}</p>
                 </div>
                  <div>
                   <p class="text-sm font-medium text-gray-700">New Value</p>
-                  <p>{{ row.new_value }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.new_value }}</p>
                 </div>
               </div>
               {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
@@ -325,13 +325,13 @@
                       <img
                         src="{{ row.user_avatar }}"
                         class="rounded-full"
-                        width="24"
-                        height="24"
+                        width="16"
+                        height="16"
                         alt="{{ row.email }}'s profile picture"
                       />
                     </div>
                     <div class="flex flex-col justify-center space-y-0">
-                      <p class="flex items-center gap-1 text-sm text-gray-500 leading-none">
+                      <p class="flex items-center gap-1 text-xs text-gray-500 leading-none">
                         {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3">
                       </p>
                       <!-- <p class="text-xs text-gray-500 leading-normal"> -->
@@ -374,7 +374,7 @@
                 <span
                   class="inline-flex items-center rounded-full px-2 py-1 text-xs
                   {% if row.user_role == "user" %}
-                      bg-gray-100 text-gray-500
+                      bg-blue-400 text-white
                   {% elif row.user_role == "trainer" %}
                       bg-blue-400 text-white
                   {% else %}
@@ -383,14 +383,10 @@
                 >
                   {% if row.user_role == "user" %}
                     User
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                     </svg>
-                  {% elif row.user_role == "trainer" %}
-                    Trainer
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
-                    </svg>
+                  
                   {% else %}
                     Admin
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800">
@@ -406,7 +402,7 @@
               <div class="flex items-center justify-between gap-4">
                 <div>
                   <p class="text-sm font-medium text-gray-700">Column name:</p>
-                  <p>{{ row.column_name }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.column_name }}</p>
                 </div>
                 <hr>
                 <!-- <div> -->
@@ -565,13 +561,13 @@
                     <img
                       src="{{ row.user_avatar }}"
                       class="rounded-full"
-                      width="24"
-                      height="24"
+                      width="16"
+                      height="16"
                       alt="{{ row.email }}'s profile picture"
                     />
                   </div>
                   <div class="flex flex-col justify-center space-y-0">
-                    <p class="flex items-center gap-1 text-sm text-gray-500 leading-none">
+                    <p class="flex items-center gap-1 text-xs text-gray-500 leading-none">
                       {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3">
                     </p>
                     <!-- <p class="text-xs text-gray-500 leading-normal"> -->
@@ -639,7 +635,7 @@
               <div class="flex items-center justify-between gap-4">
                 <div>
                   <p class="text-sm font-medium text-gray-700">Column name:</p>
-                  <p>{{ row.column_name }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.column_name }}</p>
                 </div>
                 <hr>
                 <!-- <div> -->
@@ -805,13 +801,13 @@
                       <img
                         src="{{ row.user_avatar }}"
                         class="rounded-full"
-                        width="24"
-                        height="24"
+                        width="16"
+                        height="16"
                         alt="{{ row.email }}'s profile picture"
                       />
                     </div>
                     <div class="flex flex-col justify-center space-y-0">
-                      <p class="flex items-center gap-1 text-sm text-gray-500 leading-none">
+                      <p class="flex items-center gap-1 text-xs text-gray-500 leading-none">
                         {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3">
                       </p>
                     </div>
@@ -900,7 +896,7 @@
               <div class="flex items-center justify-between gap-4">
                 <div>
                   <p class="text-sm font-medium text-gray-700">Category:</p>
-                  <p>{{ row.category.value }}</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.category.value }}</p>
                 </div>
                 <hr>
                 <div>
@@ -1130,15 +1126,15 @@
         <div class="mobile-row-user mb-2 w-full rounded-md bg-white border-b p-4">
           <div class="flex items-center justify-between border-b pb-2">
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1">
                 <img
                   src="{{ row.photo_url }}"
                   class="rounded-full"
-                  width="24"
-                  height="24"
+                  width=20"
+                  height="20"
                   alt="{{ row.email }}'s profile picture"
                 />
-                <p class="font-bold pr-2">
+                <p class="font-bold text-sm pb-2">
                   {{ row.email }}
                 </p>
               </div>
@@ -1147,71 +1143,62 @@
               <!--     {{ row.email }} -->
               <!--   </p> -->
               <!-- </div> -->
-              <!-- <p class="text-sm text-gray-500"> -->
-              <!--   <div class="flex items-center gap-1"> -->
-              <!---->
-              <!--     <div class="flex flex-col justify-center space-y-0"> -->
-              <!--       <p class="text-xs text-gray-500 leading-normal"> -->
-              <!--         Instituto:  {{ row.institute }} -->
-              <!--       </p> -->
-              <!--       <p class="flex items-center gap-1 text-sm text-gray-500 leading-none"> -->
-              <!--         Pais:  {{ row.country }}  -->
-              <!--       </p> -->
-              <!--     </div> -->
-              <!--   </div> -->
-              <!-- </p> -->
-            </div>
-            <div>
-              <div class="flex justify-end">
-                <span class="text-xs p-0 text-gray-500">Verificado</span>
-              </div>
-              <div class="flex justify-end">  
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                  {% if row.is_verified == False %}
-                      bg-gray-100 text-gray-500
-                  {% else %}
-                      bg-green-500 text-white
-                  {% endif %}"
-                >
-                  {% if row.is_verified == False %}
-                    No
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                  {% else %}
-                    Yes
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                  {% endif %}
-                </span>
-              </div>
-              <div>
-                <div class="flex justify-end pt-1 pr-4">
-                  <span class="text-xs p-0 text-gray-500">Rol User</span>
+              <p class="text-sm text-gray-500">
+                <div class="flex items-center">
+
+                  <div class="flex flex-col justify-center space-y-0">
+                    <p class="text-xs text-gray-500 leading-normal">
+                      <!-- Instituto:  {{ row.institute }} -->
+                      <div class="flex gap-3">
+                        <span class="text-xs ml-1 p-0 text-gray-500">Verificado</span>
+                        <span class="text-xs p-0 text-gray-500">Rol User</span>
+                      </div>
+                      <div class=" gap-4">  
+                        <span
+                          class="inline-flex items-center rounded-full ml-1 px-2 py-1 text-xs
+                          {% if row.is_verified == False %}
+                              bg-gray-100 text-gray-500
+                          {% else %}
+                              bg-green-500 text-white
+                          {% endif %}"
+                        >
+                          {% if row.is_verified == False %}
+                            No
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                          {% else %}
+                            Yes
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                          {% endif %}
+                        </span>
+                        <span
+                          class="inline-flex items-center rounded-full px-2 py-1 text-xs
+                          {% if row.role == "user" %}
+                              bg-blue-400 text-white
+                          {% else %}
+                              bg-yellow-500 text-gray-800
+                          {% endif %}"
+                        >
+                          {% if row.role == "user" %}
+                            User
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            </svg>
+                          {% else %}
+                            Admin
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                            </svg>
+                          {% endif %}
+                        </span>
+                      </div>
+                    </p>
+                  </div>
                 </div>
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                  {% if row.role == "user" %}
-                      bg-blue-400 text-white
-                  {% else %}
-                      bg-yellow-500 text-gray-800
-                  {% endif %}"
-                >
-                  {% if row.role == "user" %}
-                    User
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                  {% else %}
-                    Admin
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                    </svg>
-                  {% endif %}
-                </span>
-              </div>
+              </p>
             </div>
           </div>
           <div class="flex w-full items-center justify-between pt-4">
