@@ -12,12 +12,12 @@
   {% if result_obp  %}
     <div class="w-full mx-auto bg-white rounded-xl p-3">
       <h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
-          Proteína {{ name_obp }}
+          Protein {{ name_obp }}
       </h1>
       
       <div class="space-y-6">
         <div>
-          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Secuencia de aminoácidos Sin Signal Peptide <span>({{ sequence_obp_len }})</span>:</h3>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Amino acid sequence Sin Signal Peptide <span>({{ sequence_obp_len }})</span>:</h3>
           <!-- <p class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
           <!--     {{ sequence_obp }} -->
           <!-- </p> -->
@@ -32,7 +32,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
               </svg>
 
-              <span id="copy-feedback" class="hidden text-[10px] font-bold text-green-600">¡Copiado!</span>
+              <span id="copy-feedback" class="hidden text-[10px] font-bold text-green-600">¡Copied!</span>
             </button>
 
             <p id="protein-sequence" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8">
@@ -71,54 +71,54 @@
         
         <!-- Fieldset selector -->
         <fieldset class="mt-6 border border-gray-200 rounded-xl p-4 bg-white shadow-sm">
-          <legend class="text-sm font-semibold text-gray-600 px-2">Estilo de visualización 3D</legend>
+          <legend class="text-sm font-semibold text-gray-600 px-2">3D display style</legend>
           <div class="flex flex-wrap gap-2 mt-2">
             <button onclick="changeStyle('stick')" id="btn-stick"
-              class="style-btn active-style px-3 py-1.5 rounded-lg text-sm font-medium border border-indigo-500 bg-indigo-50 text-indigo-700 transition">
+              class="style-btn active-style px-3 py-1.5 rounded-lg text-sm font-medium border border-[#896048] bg-[#E5DBD1] text-[#6B4B38] transition">
               🧪 Stick
             </button>
             <button onclick="changeStyle('cartoon_rainbow')" id="btn-cartoon_rainbow"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🌈 Cartoon Espectro
             </button>
             <button onclick="changeStyle('cartoon_chain')" id="btn-cartoon_chain"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🔗 Cartoon Cadena
             </button>
             <button onclick="changeStyle('sphere')" id="btn-sphere"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               ⚪ Sphere
             </button>
             <button onclick="changeStyle('line')" id="btn-line"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               📏 Line
             </button>
             <button onclick="changeStyle('cross')" id="btn-cross"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               ✚ Cross
             </button>
             <button onclick="changeStyle('surface')" id="btn-surface"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🫧 Surface
             </button>
             <button onclick="changeStyle('cartoon_stick')" id="btn-cartoon_stick"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🎀🧪 Cartoon + Stick
             </button>
             <button onclick="changeStyle('cartoon_line')" id="btn-cartoon_line"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🎀📏 Cartoon + Line
             </button>
             <button onclick="changeStyle('cartoon_sphere')" id="btn-cartoon_sphere"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🎀⚪ Cartoon + Sphere
             </button>
             <button onclick="changeStyle('stick_surface')" id="btn-stick_surface"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🧪🫧 Stick + Surface
             </button>
             <button onclick="changeStyle('cartoon_surface')" id="btn-cartoon_surface"
-              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🎀🫧 Cartoon + Surface
             </button>
           </div>
@@ -150,21 +150,21 @@
       <a href="/data/export?data_id={{ data_id }}"
         data-no-loading
         class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-          <button type="button">Exportar a excel</button>
+          <button type="button">Export Excel</button>
       </a>
     </div>
     <br>
     <div class="inline-block min-w-full align-middle">
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
-          <h3 class="text-lg font-semibold mb-3 mt-3 md:mt-0">Compuestos Relacionados</h3>
+          <h3 class="text-lg font-semibold mb-3 mt-3 md:mt-0">Related Compounds</h3>
           <div id="results-mobile" class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in result_obp %}
               <div class="flex items-center justify-between pt-2">
                 <div class="flex items-center">
-                  <p class="font-bold pr-2">Nombre VOC:</p>
+                  <p class="font-bold pr-2">VOC Name:</p>
                   <!-- <p> </p> -->
-                  <a href="/data/compound/{{row.id_voc}}" class="text-blue-600 font-medium">{{ row.VOC }}</a>
+                  <a href="/data/compound/{{row.id_voc}}" class="text-[#C4AD97] font-medium">{{ row.VOC }}</a>
                 </div>
                 {#% if user.role == "admin" %#}
                 {% if user %}
@@ -216,7 +216,7 @@
                 <tr>
                   <!-- <td class="whitespace-nowrap px-3 py-3"> -->
                   <td class="px-3 py-3">
-                    <a href="/data/compound/{{row.id_voc}}" class="hover:underline text-blue-600">{{ row.VOC }}</a>
+                    <a href="/data/compound/{{row.id_voc}}" class="hover:underline text-[#C4AD97]">{{ row.VOC }}</a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-3">{{ row.Version_set }}</td>
                   <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.NPN }}</td> -->
@@ -252,12 +252,12 @@
   {% if result_voc  %}
     <div class="w-full mx-auto bg-white rounded-xl p-3">
       <h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
-          Compuesto {{ name_voc }}
+          Compound {{ name_voc }}
       </h1>
       
       <div class="space-y-6">
         <div>
-          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Cadena de Smile <span>({{ smile_voc_len }})</span>:</h3>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Smiles Chain <span>({{ smile_voc_len }})</span>:</h3>
 
           <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
             <button 
@@ -270,7 +270,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
               </svg>
 
-              <span id="copy-feedback" class="hidden text-[10px] font-bold text-green-600">¡Copiado!</span>
+              <span id="copy-feedback" class="hidden text-[10px] font-bold text-green-600">¡Copied!</span>
             </button>
 
             <p id="smile-voc" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8">
@@ -284,35 +284,35 @@
         <!--   </p> -->
         <!-- </div> -->
         <fieldset class="mt-6 border border-gray-200 rounded-xl p-4 bg-white shadow-sm">
-          <legend class="text-sm font-semibold text-gray-600 px-2">Estilo de visualización 3D</legend>
+          <legend class="text-sm font-semibold text-gray-600 px-2">3D display style</legend>
           <div class="flex flex-wrap gap-2 mt-2">
 
             <button onclick="changeStyleVoc('stick')" id="btn-stick"
-              class="style-btn-voc active-style px-3 py-1.5 rounded-lg text-sm font-medium border border-indigo-500 bg-indigo-50 text-indigo-700 transition">
+              class="style-btn-voc active-style px-3 py-1.5 rounded-lg text-sm font-medium border border-[#896048] bg-[#E5DBD1] text-[#6B4B38] transition">
               🧪 Stick
             </button>
             <button onclick="changeStyleVoc('sphere')" id="btn-sphere"
-              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               ⚪ Sphere (CPK)
             </button>
             <button onclick="changeStyleVoc('line')" id="btn-line"
-              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               📏 Line
             </button>
             <button onclick="changeStyleVoc('cross')" id="btn-cross"
-              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               ✚ Cross
             </button>
             <button onclick="changeStyleVoc('surface')" id="btn-surface"
-              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🫧 Surface
             </button>
             <button onclick="changeStyleVoc('stick_surface')" id="btn-stick_surface"
-              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               🧪🫧 Stick + Surface
             </button>
             <button onclick="changeStyleVoc('sphere_surface')" id="btn-sphere_surface"
-              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-indigo-400 transition">
+              class="style-btn-voc px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 bg-gray-50 text-gray-700 hover:border-[#C4AD97] transition">
               ⚪🫧 Sphere + Surface
             </button>
 
@@ -355,14 +355,14 @@
     <div class="inline-block min-w-full align-middle">
       <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
         <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
-          <h3 class="text-lg font-semibold mb-3 pt-4 md:pt-0">Proteínas Relacionadas</h3>
+          <h3 class="text-lg font-semibold mb-3 pt-4 md:pt-0">Related Proteins</h3>
           <div id="results-mobile" class="md:hidden mb-2 w-full rounded-md bg-white p-4">
             {% for row in result_voc %}
               <div class="flex items-center justify-between pt-2">
                 <div class="flex items-center">
-                  <p class="font-bold pr-2">Nombre Proteina:</p>
+                  <p class="font-bold pr-2">Protein Name:</p>
                   <!-- <p> </p> -->
-                  <a href="/data/protein/{{row.id_obp}}" class="text-blue-600 font-medium">{{ row.Protein }}</a>
+                  <a href="/data/protein/{{row.id_obp}}" class="text-[#896048] font-medium">{{ row.Protein }}</a>
                 </div>
                 {#% if user.role == "admin" %#}
                 {% if user %}
@@ -394,7 +394,7 @@
             <table class="hidden min-w-full text-gray-900 md:table">
               <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
                 <tr>
-                  <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteínas</th>
+                  <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteins</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">Sequence</th> -->
                   <th scope="col" class="px-3 py-5 font-medium">Version</th>
                   <!-- <th scope="col" class="px-3 py-5 font-medium">NPN</th> -->
@@ -413,7 +413,7 @@
                 {% for row in result_voc %}
                 <tr>
                   <td class="whitespace-nowrap px-3 py-3">
-                    <a href="/data/protein/{{row.id_obp}}" class="hover:underline text-blue-600">{{ row.Protein }}</a>
+                    <a href="/data/protein/{{row.id_obp}}" class="hover:underline text-[#896048]">{{ row.Protein }}</a>
                   </td>
 
                   <!-- <td class="whitespace-nowrap px-3 py-3">{{ row}}</td> -->
@@ -476,12 +476,12 @@ function copyToClipboard(elementId) {
 async function changeStyle(styleName) {
   // Actualizar botones
   document.querySelectorAll('.style-btn').forEach(btn => {
-    btn.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    btn.classList.remove('border-[#6B4B38]', 'bg-[#E5DBD1]', 'text-[#896048]');
     btn.classList.add('border-gray-300', 'bg-gray-50', 'text-gray-700');
   });
   const activeBtn = document.getElementById('btn-' + styleName);
   if (activeBtn) {
-    activeBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    activeBtn.classList.add('border-[#6B4B38]', 'bg-[#E5DBD1]', 'text-[#896048]');
     activeBtn.classList.remove('border-gray-300', 'bg-gray-50', 'text-gray-700');
   }
 
@@ -505,12 +505,12 @@ async function changeStyle(styleName) {
 
 async function changeStyleVoc(styleName) {
   document.querySelectorAll('.style-btn-voc').forEach(btn => {
-    btn.classList.remove('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    btn.classList.remove('border-[#6B4B38]', 'bg-[#E5DBD1]', 'text-[#896048]');
     btn.classList.add('border-gray-300', 'bg-gray-50', 'text-gray-700');
   });
   const activeBtn = document.getElementById('btn-' + styleName);
   if (activeBtn) {
-    activeBtn.classList.add('border-indigo-500', 'bg-indigo-50', 'text-indigo-700');
+    activeBtn.classList.add('border-[#6B4B38]', 'bg-[#E5DBD1]', 'text-[#896048]');
     activeBtn.classList.remove('border-gray-300', 'bg-gray-50', 'text-gray-700');
   }
 
