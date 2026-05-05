@@ -11,8 +11,8 @@
     
     {# Definimos una lista para no repetir código (DRY con Jinja) #}
     {% set items = [
-        ('subir_excel', 'Subir Excel de Datos'),
-        ('create_single_interaction', 'Crear una Interacción'),
+        ('subir_excel', 'Upload Excel Data'),
+        ('create_single_interaction', 'Create an Interaction'),
     ] %}
 
     {% for id, label in items %}
@@ -20,7 +20,7 @@
         onclick="openTab('{{ id }}')"
         class="flex-shrink-0 px-4 py-2 text-sm font-medium transition-colors duration-200 border-b-2 whitespace-nowrap
         {% if active_tab == id %}
-          border-blue-600 text-blue-600 dark:text-blue-400
+          border-[#896048] text-[#6B4B38] dark:text-[#896048]
         {% else %}
           border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-400 dark:text-gray-900 dark:hover:text-gray-400
         {% endif %}">
@@ -32,11 +32,11 @@
 
   <div id="subir_excel" class="tab-content border-none outline-none shadow-none {% if active_tab == 'subir_excel' %}active{% endif %}">
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Cargar Excel con Datos
+      Load Excel with Data
     </h2>
     <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
       <h3 class="text-lg font-semibold mb-3 md:pt-0">
-        Formato esperado con los mismos nombres en las columnas: 
+        Expected format with the same names in the columns: 
       </h3>
       <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
         <table class="min-w-full text-gray-900 md:table table-fixed-layout">
@@ -71,7 +71,7 @@
       <form action="/contribute/upload_excel" method="post" enctype="multipart/form-data">
         <div class="mb-4">
           <label for="file" class="mb-2 block text-sm font-medium">
-            Seleccionar archivo Excel (.xlsx)
+            Select Excel file (.xlsx)
           </label>
           
           <div 
@@ -92,21 +92,21 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
               </svg>          
               <p id="file-name" class="text-sm text-gray-500 font-medium">
-                <span class="font-bold text-gray-700">Haz clic para subir</span> o arrastra tu archivo .xlsx
+                <span class="font-bold text-gray-700">Click to upload</span> or drag your .xlsx file
               </p>
-              <p class="text-xs text-gray-400 mt-1">Solo archivos de Excel (.xlsx)</p>
+              <p class="text-xs text-gray-400 mt-1">Excel files only (.xlsx)</p>
             </div>
           </div>
         </div>
 
         <!-- <button type="submit">Subir Excel</button> -->
         <div class="mt-6 flex justify-end gap-4">
-          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            🚀 Subir Excel
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+            🚀 Upload Excel
           </button>
           {% if loading_excel %}
           <button type="button" onclick="openCancelModalExcel()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            ⛔ Cancelar
+            ⛔ Cancel
           </button>
           {% endif %}
         </div>
@@ -117,10 +117,10 @@
       align-items:center; justify-content:center; z-index: 100;">
 
       <div style="background:white; padding:20px; border-radius:10px; z-index: 101;">
-        <p>¿Seguro que deseas cancelar el proceso?</p>
+        <p>¿I'm sure you want to cancel the process?</p>
         <div class="mt-2 flex justify-end gap-4">
           <button onclick="confirmCancelExcel()" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Sí, cancelar
+            Yes, cancel
           </button>
           <button onclick="closeCancelModalExcel()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             No
@@ -142,21 +142,21 @@
   <div id="create_single_interaction" class="tab-content border-none outline-none shadow-none {% if active_tab == 'create_single_interaction' %}active{% endif %}">
     <!-- <h3>Ranking proteína nueva × todos los VOCs</h3> -->
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Crear Interacción
+      Create Interaction
     </h2>
 
     <form method="post" action="/contribute/insert_interaction">
       <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
         <div class="mb-4">
           <div class="flex items-center gap-1.5 mb-2">
-            <label for="compound_name" class="block text-sm font-medium">Nombre VOC/Compuesto</label>
+            <label for="compound_name" class="block text-sm font-medium">VOC/Compound Name</label>
             <div class="group relative flex items-center">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
               </svg>
 
               <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                Nombre común o IUPAC del compuesto orgánico volátil.
+                Common or IUPAC name of the volatile organic compound.
                 <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
               </div>
             </div>
@@ -182,14 +182,14 @@
         </div>
         <div class="mb-4">
           <div class="flex items-center gap-1.5 mb-2">
-            <label for="protein_name" class="block text-sm font-medium">Nombre Proteína (GOBP / PBP)</label>
+            <label for="protein_name" class="block text-sm font-medium">Protein Name (GOBP / PBP)</label>
             <div class="group relative flex items-center">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
               </svg>
 
               <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                Identificador de la proteína (ej. GOBP o PBP) para la cual se realizará la predicción.
+                Identifier of the protein (e.g., GOBP or PBP) for which the prediction will be made.
                 <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
               </div>
             </div>
@@ -215,14 +215,14 @@
         </div>
         <div class="mb-4">
           <div class="flex items-center gap-1.5 mb-2">
-            <label for="smile" class="block text-sm font-medium">Cadena de SMILES</label>
+            <label for="smile" class="block text-sm font-medium">SMILES chain</label>
             <div class="group relative flex items-center">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
               </svg>
 
               <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                Notación lineal estándar (ej: CCCC...) que representa la estructura química del compuesto.
+                Standard linear notation (e.g., CCCC...) that represents the chemical structure of the compound.
                 <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
               </div>
             </div>
@@ -262,7 +262,7 @@
               </svg>
 
               <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                La secuencia completa de la proteína (sin el péptido señal) en formato FASTA/texto plano para el análisis estructural, calculo de descriptores y creacion de estructura 3D.
+                The complete protein sequence (without the signal peptide) in FASTA/plain text format for structural analysis, calculation of descriptors and creation of 3D structure.
                 <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
               </div>
             </div>
@@ -304,7 +304,7 @@
                 </svg>
 
                 <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                  Constante de inhibición absoluta. Es el valor numérico que el modelo busca predecir. Representa la afinidad real del compuesto, calculada normalmente a partir del IC50 mediante la ecuación de Cheng-Prusoff.
+                  Absolute inhibition constant. This is the numerical value that the model seeks to predict. It represents the actual affinity of the compound, usually calculated from the IC50 using the Cheng-Prusoff equation.
                   <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
                 </div>
               </div>
@@ -337,14 +337,14 @@
           <div class="flex-1 min-w-[100px]">
             <!-- <div class="mb-4"> -->
             <div class="flex items-center gap-1.5 mb-2">
-              <label for="ic50_input" class="block text-sm font-medium">IC50 (uM) (Opcional)</label>
+              <label for="ic50_input" class="block text-sm font-medium">IC50 (uM) (Optional)</label>
               <div class="group relative flex items-center">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
                   <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
                 </svg>
 
                 <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                  Concentración del compuesto necesaria para inhibir o desplazar el 50% de la sonda fluorescente vinculada a la proteína. Es una medida práctica de la eficacia del competidor.
+                  The concentration of the compound required to inhibit or displace 50% of the fluorescent probe bound to the protein. This is a practical measure of the competitor's effectiveness.
                   <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
                 </div>
               </div>
@@ -376,8 +376,8 @@
         </div>
         <div class="mt-6 flex justify-end gap-4">
           
-          <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-            Crear Interacción
+          <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+            Create Interaction
           </button>
         </div>
         
@@ -412,7 +412,7 @@
     <hr class="border-gray-200 mt-1 mb-1">
     <p id="time"  class=" text-gray-700 font-medium"></p>
     <p id="cronometro" class="text-gray-700 text-sm font-medium">
-      ⏱️ Tiempo transcurrido: <span id="tiempo-corriendo">0h 0m 0s</span>
+      ⏱️ Time elapsed: <span id="tiempo-corriendo">0h 0m 0s</span>
     </p>
   </div>
   <hr class="border-gray-700 mt-3 mb-3">
@@ -472,11 +472,11 @@ function openTab(tabId) {
     document.querySelectorAll('button[onclick^="openTab"]').forEach(btn => {
         if (btn.getAttribute('onclick').includes(`'${tabId}'`)) {
             // ESTADO AZUL (Activo)
-            btn.classList.add('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+            btn.classList.add('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
             btn.classList.remove('border-transparent', 'text-gray-600', 'dark:text-gray-900');
         } else {
             // ESTADO GRIS (Inactivo)
-            btn.classList.remove('border-blue-600', 'text-blue-600', 'dark:text-blue-400');
+            btn.classList.remove('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
             btn.classList.add('border-transparent', 'text-gray-600', 'dark:text-gray-900');
         }
     });
@@ -513,14 +513,14 @@ const fileNameDisplay = document.getElementById('file-name');
 ['dragenter', 'dragover'].forEach(name => {
   dropZone.addEventListener(name, (e) => {
     e.preventDefault();
-    dropZone.classList.add('border-blue-500', 'bg-blue-50');
+    dropZone.classList.add('border-[#896048]', 'bg-[#E5DBD1]');
   });
 });
 
 ['dragleave', 'drop'].forEach(name => {
   dropZone.addEventListener(name, (e) => {
     e.preventDefault();
-    dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+    dropZone.classList.remove('border-[#896048]', 'bg-[#E5DBD1]');
   });
 });
 
@@ -539,11 +539,11 @@ fileInput.addEventListener('change', (e) => {
 
 function updateFileName(name) {
   if (!name.endsWith('.xlsx')) {
-    alert("Por favor, sube un archivo .xlsx");
+    alert("Please upload a file .xlsx");
     fileInput.value = "";
     return;
   }
-  fileNameDisplay.innerHTML = `Seleccionado: <span class="text-blue-600 font-bold">${name}</span>`;
+  fileNameDisplay.innerHTML = `Selected: <span class="text-[#6B4B38] font-bold">${name}</span>`;
 }
 
 
