@@ -159,7 +159,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
     created_smina_desc_ids = []
     created_pair_ids = []
 
-    append_task_message(task_id, f"⚒️🚀📥 Iniciando ingesta. Total filas: {total_rows}")
+    append_task_message(task_id, f"⚒️🚀📥 Starting intake. Total rows: {total_rows}")
     update_task(task_id, status="running", progress=0)
 
     try:
@@ -172,14 +172,14 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                 progress = int((i / total_rows) * 100)
                 # 🛑 Cancelación GLOBAL
                 if is_task_cancelled(task_id):
-                    raise InterruptedError("Cancelado por el usuario")
+                    raise InterruptedError("Cancelled by the user")
 
-                append_task_message(task_id, f"{'=' * 20}📥 Procesando fila {i}/{total_rows} {'=' * 20}")
+                append_task_message(task_id, f"{'=' * 20}📥 Processing row {i}/{total_rows} {'=' * 20}")
                 update_task(
                     task_id,
                     progress=progress,
-                    times=f"⌛⏱️ Tiempo Promedio = {promedio_time} | Tiempo Estimado = {time_estimed} | Tiempo Restante = {time_restard}⏱️⌛",
-                    message=f"📥 Procesando fila {i}/{total_rows} | ❇️ success: {inserted['pairs']} | 🔄 Updates: {inserted['update']} | ⚠️ Errors: {errors}"
+                    times=f"⌛⏱️ Average Time = {promedio_time} | Estimated Time = {time_estimed} | Time Remaining = {time_restard}⏱️⌛",
+                    message=f"📥 Processing row {i}/{total_rows} | ❇️ Success: {inserted['pairs']} | 🔄 Updates: {inserted['update']} | ⚠️ Errors: {errors}"
                 )
 
                 # =====================
@@ -204,7 +204,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                 ic50 = pd.to_numeric(getattr(row, "ic50", 0), errors='coerce')
 
                 if pd.isna(affinity) or not (0 < affinity < 10000):
-                    append_task_message(task_id, f"⚠️ Fila {i}: afinidad inválida ({affinity}) en interacción {compound_name} <-> {protein_name}, se omite.")
+                    append_task_message(task_id, f"⚠️ Row {i}: invalid affinity ({affinity}) in interaction {compound_name} <-> {protein_name}, omitted.")
                     continue
 
                 # =====================
@@ -227,13 +227,13 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
 
                         path_pdb = convert_smile_to_pdb(smile, voc_id_new)
                         if not path_pdb:
-                            raise ValueError(f"No se pudo generar PDB para {compound_name}")
+                            raise ValueError(f"PDB could not be generated for {compound_name}")
 
                         path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
                         path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
 
                         if not path_mol2 or not path_pdbqt:
-                            raise ValueError(f"Error conversión 3D VOC: {compound_name}")
+                            raise ValueError(f"3D VOC conversion error: {compound_name}")
                         
                         created_files.extend([path_pdb, path_mol2, path_pdbqt])
                         created_files_global.extend(created_files)
@@ -250,24 +250,24 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         )
                         db.add(voc)
                         db.flush()
-                        append_task_message(task_id, f"🔄✨ Nuevo compuesto registrado desde referencia: {compound_ref.name}")
+                        append_task_message(task_id, f"🔄✨ New compound registered from reference: {compound_ref.name}")
 
                     else:
                         # ❌ No está en ninguna tabla → crear desde cero con SMILES del excel
                         if not row.smile:
-                            raise ValueError(f"SMILES vacío para {compound_name}")
+                            raise ValueError(f"Empty Smiles for {compound_name}")
                         
                         smile = "".join(smile.split()).upper()
                         voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
 
                         path_pdb = convert_smile_to_pdb(smile, voc_id_new)
                         if not path_pdb:
-                            raise ValueError(f"No se pudo generar PDB para {compound_name}")
+                            raise ValueError(f"PDB could not be generated for {compound_name}")
 
                         path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
                         path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
                         if not path_mol2 or not path_pdbqt:
-                            raise ValueError(f"Error conversión 3D VOC: {compound_name}")
+                            raise ValueError(f"3D VOC conversion error: {compound_name}")
                         
                         created_files.extend([path_pdb, path_mol2, path_pdbqt])
                         created_files_global.extend(created_files)
@@ -283,7 +283,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         db.add(voc)
                         db.flush()
                         # append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
-                        append_task_message(task_id, f"❇️✨ Nuevo compuesto registrado: {compound_name}")
+                        append_task_message(task_id, f"❇️✨ New compound registered: {compound_name}")
 
                     # Esto se ejecuta tanto si vino de referencia como si fue desde cero
                     if voc.id not in [v for v in created_voc_ids]:  # evitar duplicar logs
@@ -332,17 +332,17 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
 
                 if not protein:
                     if not row.sequence:
-                        raise ValueError(f"Sequence vacía para proteína {protein_name}")
+                        raise ValueError(f"Empty Sequence for protein {protein_name}")
 
                     sequence = "".join(sequence.split()).upper()
 
                     pdb_file = convert_sequence_to_pdb(sequence, protein_name)
                     if not pdb_file:
-                        raise ValueError(f"No se pudo generar PDB para proteína {protein_name}")
+                        raise ValueError(f"PDB could not be generated for protein {protein_name}")
 
                     pdbqt_file = convert_protein_to_pdbqt(pdb_file)
                     if not pdbqt_file:
-                        raise ValueError(f"Error conversión PDBQT para proteína {protein_name}")
+                        raise ValueError(f"PDBQT conversion error for protein {protein_name}")
 
                     created_files.extend([pdb_file, pdbqt_file])
                     created_files_global.extend(created_files)
@@ -381,7 +381,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
                     ))
                     created_protein_ids.append(protein.id)
-                    append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
+                    append_task_message(task_id, f"🧬 New protein registered: {protein_name}")
 
                     # bulk_docking_new_protein(db, protein, task_id, user_id,
                     #     created_files=created_files,
@@ -409,14 +409,15 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                     db.flush()
 
                     created_pair_ids.append(new_pair.id)
-                    inserted["pairs"] += 1
+                    # inserted["pairs"] += 1
 
 
                     if new_pair.version_set != "v1":
-                        append_task_message(task_id, f"🔄 Actualizada interacción a {new_pair.version_set}: {compound_name} <-> {protein_name}")
+                        append_task_message(task_id, f"🔄 Updated interaction to {new_pair.version_set}: {compound_name} <-> {protein_name}")
                         inserted["update"] += 1
                     else:
-                        append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {compound_name} <-> {protein_name}")
+                        append_task_message(task_id, f"✨🧬 New interaction recorded: {compound_name} <-> {protein_name}")
+                        inserted["pairs"] += 1
 
                     datos_newa = [
                         # ("npn", row.npn),
@@ -458,7 +459,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                         if path_sdf and path_log:
                             created_files.extend([path_sdf, path_log])
                             created_files_global.extend(created_files)
-                            append_task_message(task_id, f"✨🧬✅ Exito en Docking Molecular para interacción: {compound_name} <-> {protein_name}")
+                            append_task_message(task_id, f"✨🧬✅ Success in Molecular Docking for Interaction: {compound_name} <-> {protein_name}")
 
                             desc_sdf = extract_sdf_descriptors(path_sdf, protein.name, voc.id)
                             log_data = extract_smina_log_data(path_log, protein.name, voc.id)
@@ -472,17 +473,17 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                                     feature_set=SMINA_FEATURE_SET,
                                     features=clean_nan({**desc_sdf, **log_data})
                                 ))
-                                append_task_message(task_id, f"✨🧬🗂️ Guardando Docking Molecular para interacción: {compound_name} <-> {protein_name}")
+                                append_task_message(task_id, f"✨🧬🗂️ Saving Molecular Docking for interaction: {compound_name} <-> {protein_name}")
                             else:
-                                append_task_message(task_id, f"⚠️ Obtención de Descriptores Docking falló para {compound_name} <-> {protein_name}, se omite.")
+                                append_task_message(task_id, f"⚠️ Getting Descriptors Docking failed for {compound_name} <-> {protein_name}, skipped.")
                         else:
-                            append_task_message(task_id, f"⚠️ Docking falló para {compound_name} <-> {protein_name}, se omite.")
+                            append_task_message(task_id, f"⚠️ Docking failed for {compound_name} <-> {protein_name}, omitted.")
                     else:
 
-                        append_task_message(task_id, f"⚠️ No se encuentran los archivos .pdb y .pdbqt para {compound_name} <-> {protein_name}, se omite el Docking.")
+                        append_task_message(task_id, f"⚠️ The .pdb and .pdbqt files for {compound_name} <-> {protein_name} could not be found, Docking is skipped.")
                 else:
                     # Opcional: Mandar mensaje al task_id diciendo que ya existía
-                    append_task_message(task_id, f"⛔ La interacción de {compound_name} <-> {protein_name} ya existe con los mismos datos, se omite.")
+                    append_task_message(task_id, f"⛔ The interaction of {compound_name} <-> {protein_name} already exists with the same data, it is omitted.")
 
                 # 🔥 commit por fila
                 db.commit()
@@ -502,7 +503,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                 update_task(
                     task_id,
                     progress=progress,
-                    times=f"⌛⏱️ Tiempo Promedio = {promedio_time} / Tiempo Estimado = {time_estimed} / Tiempo Restante = {time_restard}⏱️⌛",
+                    times=f"⌛⏱️ Average Time = {promedio_time} | Estimated Time = {time_estimed} | Time Remaining = {time_restard}⏱️⌛",
                     # message=f"🔍 Trial {current_trial}/{self.n_trials}🔍 - Score: {metrics['r2']:.4f}"
                 )
 
@@ -534,7 +535,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                 # 2. Si es un ERROR DE DATOS (normal), hacemos rollback por fila y seguimos
                 db.rollback()
                 errors += 1
-                append_task_message(task_id, f"❌ Error en fila {i}: {str(e)}")
+                append_task_message(task_id, f"❌ Row error {i}: {str(e)}")
 
                 # Limpieza de archivos de la fila fallida
                 for f in created_files:
@@ -547,22 +548,22 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
         # =====================
         # FINAL
         # =====================
-        append_task_message(task_id, f"{'=' * 20} ✅ Ingesta finalizada {'=' * 20}")
-        append_task_message(task_id, f"⭐ VOCs: {inserted['vocs']} | Proteínas: {inserted['proteins']} | Interacciones: {inserted['pairs']} | Actualizadas: {inserted['update']}")
-        append_task_message(task_id, f"⚠️ Errores: {errors}")
+        append_task_message(task_id, f"{'=' * 20} ✅ Ingestion completed {'=' * 20}")
+        append_task_message(task_id, f"⭐ VOCs: {inserted['vocs']} | Proteins: {inserted['proteins']} | Interactions: {inserted['pairs']} | Updated: {inserted['update']}")
+        append_task_message(task_id, f"⚠️ Errors: {errors}")
         
         update_task(
             task_id,
             status="completed",
             progress=100,
-            times=f"⌛⏱️ Tiempo Promedio = {promedio_time} | Tiempo Estimado = {time_estimed} | Tiempo Restante = {time_restard}⏱️⌛",
-            message=f"📥 Procesando fila {i}/{total_rows} | ❇️ success: {inserted['pairs']} | 🔄 Updates: {inserted['update']} | ⚠️ Errors: {errors}"
+            times=f"⌛⏱️ Average Time = {promedio_time} | Estimated Time = {time_estimed} | Time Remaining = {time_restard}⏱️⌛",
+            message=f"📥 Processing row {i}/{total_rows} | ❇️ Success: {inserted['pairs']} | 🔄 Updates: {inserted['update']} | ⚠️ Errors: {errors}"
         )
 
     except InterruptedError as e:
         db.rollback()
 
-        append_task_message(task_id, "🧹 Cancelación detectada, limpiando datos...")
+        append_task_message(task_id, "🧹 Cancellation detected, clearing data...")
 
         # 🔥 BORRAR DB (orden importa por FK)
         for pair_id in created_pair_ids:
@@ -595,10 +596,10 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                 if os.path.exists(file_path):
                     os.remove(file_path)
             except Exception as err:
-                print(f"No se pudo borrar {file_path}: {err}")
+                print(f"It could not be deleted {file_path}: {err}")
 
-        append_task_message(task_id, "🧹⛔ Proceso cancelado y limpiado completamente....")
-        update_task(task_id, status="cancelled", alert="⛔ Proceso cancelado y limpiado completamente.")
+        append_task_message(task_id, "🧹⛔ Process cancelled and completely cleaned....")
+        update_task(task_id, status="cancelled", alert="⛔ Process cancelled and completely cleaned.")
         db.close()
         fail_task(task_id, e)
 
@@ -607,9 +608,9 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
         if os.path.exists(filepath):
             try:
                 os.remove(filepath)
-                print(f"Archivo eliminado: {filepath}")
+                print(f"File deleted: {filepath}")
             except Exception as e:
-                print(f"Error al eliminar archivo: {e}")
+                print(f"Error deleting file: {e}")
 
 
 
@@ -642,7 +643,7 @@ def ingest_interaction(
     }
 
     # Mensaje inicial de carga
-    append_task_message(task_id, f"⚒️🚀📥 Iniciando ingesta")
+    append_task_message(task_id, f"⚒️🚀📥 Starting intake")
     update_task(task_id, status="running", progress=1) # Asumiendo que tienes un campo progress
 
     try:
@@ -657,7 +658,7 @@ def ingest_interaction(
 
         if pd.isna(affinity) or not (0 < affinity < 10000):
             # append_task_message(task_id, f"⚠️ afinidad inválida ({affinity}).")
-            raise ValueError(f"⚠️Afinidad inválida ({affinity})")
+            raise ValueError(f"⚠️ Invalid affinity ({affinity})")
 
         voc = find_by_name_or_smile(db, VOC, compound_name, smile)
 
@@ -673,13 +674,13 @@ def ingest_interaction(
 
                 path_pdb = convert_smile_to_pdb(smile, voc_id_new)
                 if not path_pdb:
-                    raise ValueError(f"No se pudo generar PDB para {compound_name}")
+                    raise ValueError(f"PDB could not be generated for {compound_name}")
 
                 path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
                 path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
 
                 if not path_mol2 or not path_pdbqt:
-                    raise ValueError(f"Error conversión 3D VOC: {compound_name}")
+                    raise ValueError(f"3D VOC conversion error: {compound_name}")
                 
                 created_files.extend([path_pdb, path_mol2, path_pdbqt])
                 # created_files_global.extend(created_files)
@@ -696,24 +697,24 @@ def ingest_interaction(
                 )
                 db.add(voc)
                 db.flush()
-                append_task_message(task_id, f"🔄✨ Nuevo compuesto registrado desde referencia: {compound_ref.name}")
+                append_task_message(task_id, f"🔄✨ New compound registered from reference: {compound_ref.name}")
 
             else:
                 # ❌ No está en ninguna tabla → crear desde cero con SMILES del excel
                 if not smile:
-                    raise ValueError(f"SMILES vacío para {compound_name}")
+                    raise ValueError(f"Empty Smiles for {compound_name}")
                 
                 smile = "".join(smile.split()).upper()
                 voc_id_new = (db.query(func.count(VOC.id)).scalar() or 0) + 1
 
                 path_pdb = convert_smile_to_pdb(smile, voc_id_new)
                 if not path_pdb:
-                    raise ValueError(f"No se pudo generar PDB para {compound_name}")
+                    raise ValueError(f"PDB could not be generated for {compound_name}")
 
                 path_mol2 = convert_pdb_to_mol2(path_pdb, voc_id_new)
                 path_pdbqt = convert_pdb_to_pdbqt(path_pdb, voc_id_new)
                 if not path_mol2 or not path_pdbqt:
-                    raise ValueError(f"Error conversión 3D VOC: {compound_name}")
+                    raise ValueError(f"3D VOC conversion error: {compound_name}")
                 
                 created_files.extend([path_pdb, path_mol2, path_pdbqt])
                 # created_files_global.extend(created_files)
@@ -729,7 +730,7 @@ def ingest_interaction(
                 db.add(voc)
                 db.flush()
                 # append_task_message(task_id, f"✨ Nuevo compuesto registrado desde cero: {row.compound_name}")
-                append_task_message(task_id, f"❇️✨ Nuevo compuesto registrado: {compound_name}")
+                append_task_message(task_id, f"❇️✨ New compound registered: {compound_name}")
 
             # Esto se ejecuta tanto si vino de referencia como si fue desde cero
             # if voc.id not in [v for v in created_voc_ids]:  # evitar duplicar logs
@@ -776,7 +777,7 @@ def ingest_interaction(
 
         if not protein:
             if not sequence:
-                raise ValueError(f"SEQUEMCE vacío para {protein_name}")
+                raise ValueError(f"Empty Sequence for {protein_name}")
 
 
             sequence = "".join(sequence.split()).upper()
@@ -820,7 +821,7 @@ def ingest_interaction(
                     inserted["proteins"] += 1
                 else:
                     # Si falló la conversión a PDBQT, lanzamos error para que el rollback limpie el PDB
-                    raise ValueError(f"No se pudo generar el PDBQT para {protein_name}")
+                    raise ValueError(f"The PDBQT could not be generated for {protein_name}")
 
             prot_desc = generate_protein_features(sequence)
             prot_desc = pd.to_numeric(prot_desc, errors='coerce')
@@ -831,7 +832,7 @@ def ingest_interaction(
                 features=clean_nan(prot_desc.to_dict() if hasattr(prot_desc, 'to_dict') else dict(prot_desc))
             ))
             
-            append_task_message(task_id, f"🧬 Nueva proteína registrada: {protein_name}")
+            append_task_message(task_id, f"🧬 New protein registered: {protein_name}")
 
             # bulk_docking_new_protein(db, protein, task_id, user_id, created_smina_desc_ids=created_smina_desc_ids, created_files=created_files)
 
@@ -863,12 +864,13 @@ def ingest_interaction(
         if new_entry_pair:
             db.add(new_entry_pair)
             db.flush()
-            inserted["pairs"] += 1
+            # inserted["pairs"] += 1
 
             if new_entry_pair.version_set != "v1":
-                append_task_message(task_id, f"🔄 Actualizada interacción a {new_entry_pair.version_set}: {compound_name} <-> {protein_name}")
+                append_task_message(task_id, f"🔄 Updated interaction to {new_entry_pair.version_set}: {compound_name} <-> {protein_name}")
             else:
-                append_task_message(task_id, f"✨🧬 Nueva interacción registrada: {compound_name} <-> {protein_name}")
+                append_task_message(task_id, f"✨🧬 New interaction recorded: {compound_name} <-> {protein_name}")
+                inserted["pairs"] += 1
 
             datos_newa = [
                 # ("npn", row.npn),
@@ -920,7 +922,7 @@ def ingest_interaction(
 
                 if path_sdf and path_log:
                     created_files.extend([path_sdf, path_log])
-                    append_task_message(task_id, f"✨🧬✅ Exito en Docking Molecular para interacción: {compound_name} <-> {protein_name}")
+                    append_task_message(task_id, f"✨🧬✅ Success in Molecular Docking for Interaction: {compound_name} <-> {protein_name}")
 
                     desc_sdf = extract_sdf_descriptors(path_sdf, protein.name, voc.id)
                     log_data = extract_smina_log_data(path_log, protein.name, voc.id)
@@ -934,18 +936,18 @@ def ingest_interaction(
                             feature_set=SMINA_FEATURE_SET,
                             features=clean_nan({**desc_sdf, **log_data})
                         ))
-                        append_task_message(task_id, f"✨🧬🗂️ Guardando Docking Molecular para interacción: {compound_name} <-> {protein_name}")
+                        append_task_message(task_id, f"✨🧬🗂️ Saving Molecular Docking for interaction: {compound_name} <-> {protein_name}")
                     else:
-                        append_task_message(task_id, f"⚠️ Obtención de Descriptores Docking falló para {compound_name} <-> {protein_name}, se omite.")
+                        append_task_message(task_id, f"⚠️ Getting Descriptors Docking failed for {compound_name} <-> {protein_name}, skipped.")
                 else:
-                    append_task_message(task_id, f"⚠️ Docking falló para {compound_name} <-> {protein_name}, se omite.")
+                    append_task_message(task_id, f"⚠️ Docking failed for {compound_name} <-> {protein_name}, omitted.")
             else:
 
-                append_task_message(task_id, f"⚠️ No se encuentran los archivos .pdb y .pdbqt para {compound_name} <-> {protein_name}, se omite el Docking.")
+                append_task_message(task_id, f"⚠️ The .pdb and .pdbqt files for {compound_name} <-> {protein_name} could not be found, Docking is skipped.")
 
         else:
             # Opcional: Mandar mensaje al task_id diciendo que ya existía
-            append_task_message(task_id, f"⛔ La interacción de {compound_name} <-> {protein_name} ya existe con los mismos datos, se omite.")
+            append_task_message(task_id, f"⛔ The interaction of {compound_name} <-> {protein_name} already exists with the same data, it is omitted.")
 
         update_task(task_id, progress=95)
         # Solo avisamos la versión si es algo especial (v2, v3...) para no saturar
@@ -955,31 +957,31 @@ def ingest_interaction(
         delete_pdb_clean()
         # return inserted
         # Mensajes Finales
-        append_task_message(task_id, "✅✅ Ingreso de datos Finalizado ✅✅")
+        append_task_message(task_id, "✅✅ Data entry completed ✅✅")
         # append_task_message(task_id, f"⭐ Resumen: VOCs: {inserted['vocs']} | Proteínas: {inserted['proteins']} | Interacciones: {inserted['pairs']}")
-        update_task(task_id, status="completed", alert="Carga de datos exitosa", progress=100)
+        update_task(task_id, status="completed", alert="Data upload successful", progress=100)
 
     except (InterruptedError, Exception) as e:
         db.rollback()
         
         # 🔥 LIMPIEZA DE ARCHIVOS FÍSICOS
-        append_task_message(task_id, f"🧹 Limpiando archivos temporales ({len(created_files)} archivos)...")
+        append_task_message(task_id, f"🧹 Cleaning temporary files ({len(created_files)} files)...")
         for file_path in created_files:
             try:
                 if os.path.exists(file_path):
                     os.remove(file_path)
             except Exception as err:
-                print(f"No se pudo borrar {file_path}: {err}")
+                print(f"It could not be deleted {file_path}: {err}")
 
         for id in created_smina_desc_ids:
             db.query(SminaDescriptorsPair).filter(SminaDescriptorsPair.id == id).delete()
         
         if isinstance(e, InterruptedError):
-            update_task(task_id, status="cancelled", alert="⛔ Proceso cancelado y archivos borrados.")
+            update_task(task_id, status="cancelled", alert="⛔ Process cancelled and files deleted.")
             db.close()
         else:
             fail_task(task_id, e)
-            append_task_message(task_id, f"❌ ERROR EN LA INGESTA: {str(e)}")
+            append_task_message(task_id, f"❌ Error in Ingestion: {str(e)}")
             db.close()
             raise e
 
@@ -1013,7 +1015,7 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
         new_aff = round(float(aff_value), 2)
 
         if db_aff == new_aff:
-            append_task_message(task_id, f"⚠️ Salteando: Interacción idéntica ya existe en id {last_interaction.id} con {last_interaction.version_set}")
+            append_task_message(task_id, f"⚠️ Skipping: Identical interaction already exists on id {last_interaction.id} with {last_interaction.version_set}")
             return None
 
         import re
@@ -1044,7 +1046,7 @@ def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
 def bulk_docking_new_protein(db, protein, task_id, user_id, created_files, created_smina_desc_ids=None, created_files_global=None):
     
     all_vocs = db.query(VOC).all()
-    append_task_message(task_id, f"🧬🔄 Iniciando docking masivo: {protein.name} x {len(all_vocs)} VOCs...")
+    append_task_message(task_id, f"🧬🔄 Starting mass docking: {protein.name} x {len(all_vocs)} VOCs...")
 
     saved = 0
     for voc in all_vocs:
@@ -1116,16 +1118,16 @@ def bulk_docking_new_protein(db, protein, task_id, user_id, created_files, creat
                 if f in created_files:
                     created_files.remove(f)
 
-            append_task_message(task_id, f"⚠️ Docking falló {voc.name} <-> {protein.name}: {str(e)}")
+            append_task_message(task_id, f"⚠️ Docking failed {voc.name} <-> {protein.name}: {str(e)}")
             continue
 
-    append_task_message(task_id, f"✅ Docking masivo completado: {saved}/{len(all_vocs)} guardados")
+    append_task_message(task_id, f"✅ Mass docking completed: {saved}/{len(all_vocs)} saved")
 
 
 def bulk_docking_new_voc(db, voc, task_id, user_id, created_files, created_smina_desc_ids=None, created_files_global=None):
 
     all_proteins = db.query(Protein).all()
-    append_task_message(task_id, f"🧬🔄 Iniciando docking masivo: {voc.name} x {len(all_proteins)} proteínas...")
+    append_task_message(task_id, f"🧬🔄 Starting mass docking: {voc.name} x {len(all_proteins)} proteins...")
 
     saved = 0
     for protein in all_proteins:
@@ -1193,10 +1195,10 @@ def bulk_docking_new_voc(db, voc, task_id, user_id, created_files, created_smina
                 if f in created_files:
                     created_files.remove(f)
 
-            append_task_message(task_id, f"⚠️ Docking falló {voc.name} <-> {protein.name}: {str(e)}")
+            append_task_message(task_id, f"⚠️ Docking failed {voc.name} <-> {protein.name}: {str(e)}")
             continue
 
-    append_task_message(task_id, f"✅ Docking masivo completado: {saved}/{len(all_proteins)} guardados")
+    append_task_message(task_id, f"✅ Bulk docking completed: {saved}/{len(all_proteins)} saved")
 
 
 def find_by_name_or_smile(db, model, compound_name, smile):
