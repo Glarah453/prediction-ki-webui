@@ -140,6 +140,38 @@
     </div>
 
   </div>
+
+  {# ── STATS SECTION ── #}
+  <div class="max-w-[1200px] mx-auto px-4 mb-10">
+    <div class="bg-[#F2F2F2] p-4 md:p-6 rounded-[2.5rem] border border-[#EAEAEA]">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-[1px] bg-[#DCDCDC] border border-[#DCDCDC] overflow-hidden rounded-2xl">
+        
+        <div class="bg-white py-10 flex flex-col items-center justify-center text-center">
+          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_vocs }}</div>
+          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA]">Total Vocs</div>
+        </div>
+
+        <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-l border-[#DCDCDC] md:border-l-0">
+          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_obps }}</div>
+          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA]">Total Obps</div>
+        </div>
+
+        <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-t border-[#DCDCDC] md:border-t-0 md:border-l">
+          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_data_h }}</div>
+          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight">Inhibition Constant (Ki)<br>Data</div>
+        </div>
+
+        <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-t border-l border-[#DCDCDC] md:border-t-0">
+          <!-- <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ cant_models }}</div> -->
+          <div class="text-[28px] font-['Syne'] font-bold text-[#6B4B38] mb-0 leading-none">{{ xgb_models }}</div>
+          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight font-bold">xgboost models and</div>
+          <div class="text-[28px] font-['Syne'] font-bold text-[#6B4B38] mb-0 leading-none">{{ lgbm_models }}</div>
+          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight font-bold">lightgbm models</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
