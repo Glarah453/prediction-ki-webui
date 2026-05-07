@@ -127,8 +127,8 @@ input.addEventListener("input", () => {
       mobileContainer.innerHTML = "";
 
       if (data.length === 0) {
-        desktopBody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-gray-500">No se encontraron resultados</td></tr>';
-        mobileContainer.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-gray-500">No se encontraron resultados</td></tr>';
+        desktopBody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-gray-500">No results were found</td></tr>';
+        mobileContainer.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-gray-500">No results were found</td></tr>';
         return;
       }
 
@@ -154,8 +154,9 @@ input.addEventListener("input", () => {
             </div>
             <div class="flex w-full items-center justify-between pt-4">
                 <div>
-                    <a href="/dataset/${item.type}/${item.id}" class="text-blue-600 font-medium">${item.name}</a>
-                    <p class="text-xs text-gray-500">I: ${item.training_count} | S: ${item.smina_count}</p>
+                    <a href="/data/${item.type}/${item.id}" class="text-[#896048] font-medium">${item.name}</a>
+                    <!-- <p class="text-xs text-gray-500">N° of Interactions: ${item.training_count} | S: ${item.smina_count}</p> -->
+                    <p class="text-xs text-gray-500">N° of Interactions: ${item.training_count}</p>
                 </div>
             </div>`;
         mobileContainer.appendChild(mobileCard);
@@ -171,7 +172,7 @@ input.addEventListener("input", () => {
                 </div>
             </td>
             <td class="whitespace-nowrap px-3 py-3">
-                <a href="/data/${item.type}/${item.id}" class="hover:underline text-blue-600">
+                <a href="/data/${item.type}/${item.id}" class="hover:underline text-[#896048]">
                     ${item.name}
                 </a>
             </td>
@@ -181,9 +182,9 @@ input.addEventListener("input", () => {
         desktopBody.appendChild(row);
       });
     } catch (error) {
-        console.error("Error en la búsqueda:", error);
-        desktopBody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-red-500">Error al cargar datos</td></tr>';
-        mobileContainer.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-red-500">Error al cargar datos</td></tr>';
+        console.error("Search Error:", error);
+        desktopBody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-red-500">Error loading data</td></tr>';
+        mobileContainer.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-red-500">Error loading data</td></tr>';
     }
   }, 300); // debounce 300ms
 });
