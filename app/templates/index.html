@@ -141,35 +141,123 @@
 
   </div>
 
-  {# ── STATS SECTION ── #}
-  <div class="max-w-[1200px] mx-auto px-4 mb-10">
-    <div class="bg-[#F2F2F2] p-4 md:p-6 rounded-[2.5rem] border border-[#EAEAEA]">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-[1px] bg-[#DCDCDC] border border-[#DCDCDC] overflow-hidden rounded-2xl">
-        
-        <div class="bg-white py-10 flex flex-col items-center justify-center text-center">
-          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_vocs }}</div>
-          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA]">Total Vocs</div>
-        </div>
-
-        <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-l border-[#DCDCDC] md:border-l-0">
-          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_obps }}</div>
-          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA]">Total Obps</div>
-        </div>
-
-        <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-t border-[#DCDCDC] md:border-t-0 md:border-l">
-          <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ count_data_h }}</div>
-          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight">Inhibition Constant (Ki)<br>Data</div>
-        </div>
-
-        <div class="bg-white py-10 flex flex-col items-center justify-center text-center border-t border-l border-[#DCDCDC] md:border-t-0">
-          <!-- <div class="text-[30px] font-['Syne'] font-bold text-[#6B4B38] mb-1 leading-none">{{ cant_models }}</div> -->
-          <div class="text-[28px] font-['Syne'] font-bold text-[#6B4B38] mb-0 leading-none">{{ xgb_models }}</div>
-          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight font-bold">xgboost models and</div>
-          <div class="text-[28px] font-['Syne'] font-bold text-[#6B4B38] mb-0 leading-none">{{ lgbm_models }}</div>
-          <div class="font-['JetBrains_Mono'] text-[9px] uppercase tracking-widest text-[#AAA] max-w-[100px] leading-tight font-bold">lightgbm models</div>
-        </div>
-
+  {# ── FAQ SECTION ── #}
+  <div id="faq" class="max-w-[1200px] mx-auto px-6 pb-24">
+   
+    {# Header #}
+    <div class="mb-8">
+      <div class="inline-flex items-center gap-2 font-['JetBrains_Mono'] text-[10px] tracking-widest uppercase text-[#6B4B38] bg-[#FDF4EC] border border-[#E8D5BE] px-3 py-1 rounded-full mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#6B4B38]"></span>
+        Frequently asked questions
       </div>
+      <h2 class="text-[28px] md:text-[38px] font-['Syne'] font-extrabold text-[#111] leading-tight">
+        Common questions
+      </h2>
+    </div>
+   
+    {# FAQ List #}
+    <div class="flex flex-col divide-y divide-[#F0F0F0] border border-[#F0F0F0] rounded-[2rem] overflow-hidden">
+   
+      {# Item 1 #}
+      <div class="faq-item bg-white">
+        <button
+          onclick="toggleFaq(this)"
+          class="w-full flex items-center justify-between gap-4 px-8 py-6 text-left hover:bg-[#FDFAF8] transition-colors group">
+          <span class="font-['Syne'] font-bold text-[14px] md:text-[15px] text-[#111] group-hover:text-[#6B4B38] transition-colors">
+            What is MOLPAI?
+          </span>
+          <span class="faq-icon flex-shrink-0 w-8 h-8 rounded-full border border-[#E8D5BE] bg-[#FDF4EC] flex items-center justify-center text-[#6B4B38] transition-transform duration-300">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </span>
+        </button>
+        <div class="faq-body hidden px-8 pb-7">
+          <p class="font-['JetBrains_Mono'] text-[12px] text-[#666] leading-relaxed">
+            <strong class="text-[#6B4B38] font-bold">Moth Olfactory Landscape Prediction by Artificial Intelligence</strong> or MOLPAI,
+            is a web platform that gathers all current data of moth odorant-binding proteins (OBPs), particularly the family of
+            pheromone- and general odorant-binding proteins (PBP/GOBP), along with volatile organic compounds (VOCs) that have shown
+            binding affinity to these proteins. Through rationally trained Machine Learning (ML) models, MOLPAI will help you
+            predicting which VOCs might bind better to certain PBPs or GOBPs of interest.
+          </p>
+        </div>
+      </div>
+   
+      {# Item 2 #}
+      <div class="faq-item bg-white">
+        <button
+          onclick="toggleFaq(this)"
+          class="w-full flex items-center justify-between gap-4 px-8 py-6 text-left hover:bg-[#FDFAF8] transition-colors group">
+          <span class="font-['Syne'] font-bold text-[14px] md:text-[15px] text-[#111] group-hover:text-[#6B4B38] transition-colors">
+            How would MOLPAI help me in my research?
+          </span>
+          <span class="faq-icon flex-shrink-0 w-8 h-8 rounded-full border border-[#E8D5BE] bg-[#FDF4EC] flex items-center justify-center text-[#6B4B38] transition-transform duration-300">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </span>
+        </button>
+        <div class="faq-body hidden px-8 pb-7">
+          <p class="font-['JetBrains_Mono'] text-[12px] text-[#666] leading-relaxed">
+            If you are a chemical ecologist, entomologist, insect physiologist, or work in any area related to insect science and
+            crop protection, MOLPAI will serve as a prediction suite where you can predict putative binding between a given PBP or
+            GOBP and a list of VOCs. Thus, MOLPAI could serve as a first filter for further methodological approaches, such as
+            fluorescence binding assays, standard molecular docking and/or electrophysiological and behavioral methods with studied
+            insects. Also, if you have your own data, you can upload them and direct your prediction task to either your OBP or
+            VOC of interest.
+          </p>
+        </div>
+      </div>
+   
+      {# Item 3 #}
+      <div class="faq-item bg-white">
+        <button
+          onclick="toggleFaq(this)"
+          class="w-full flex items-center justify-between gap-4 px-8 py-6 text-left hover:bg-[#FDFAF8] transition-colors group">
+          <span class="font-['Syne'] font-bold text-[14px] md:text-[15px] text-[#111] group-hover:text-[#6B4B38] transition-colors">
+            What type of Artificial Intelligence is included in MOLPAI?
+          </span>
+          <span class="faq-icon flex-shrink-0 w-8 h-8 rounded-full border border-[#E8D5BE] bg-[#FDF4EC] flex items-center justify-center text-[#6B4B38] transition-transform duration-300">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </span>
+        </button>
+        <div class="faq-body hidden px-8 pb-7">
+          <p class="font-['JetBrains_Mono'] text-[12px] text-[#666] leading-relaxed">
+            MOLPAI includes rationally trained Machine Learning (ML) models, namely
+            <strong class="text-[#6B4B38]">XGBoost Regressor</strong> and <strong class="text-[#6B4B38]">LightGBM</strong>
+            with a 2D and 3D approach, respectively. Both models have shown nearly 70% accuracy in predicting binding affinity
+            of VOCs towards moth PBPs or GOBPs. Our previous studies support the role of chemical and protein descriptors along
+            with functional binding evidence, in the form of inhibition constants (Kᵢ), to offer both ML models in MOLPAI.
+            For more details, revise our published articles
+            <span class="text-[#6B4B38] font-medium">López-Cortés et al. (2024; 2025)</span>.
+          </p>
+        </div>
+      </div>
+   
+      {# Item 4 #}
+      <div class="faq-item bg-white">
+        <button
+          onclick="toggleFaq(this)"
+          class="w-full flex items-center justify-between gap-4 px-8 py-6 text-left hover:bg-[#FDFAF8] transition-colors group">
+          <span class="font-['Syne'] font-bold text-[14px] md:text-[15px] text-[#111] group-hover:text-[#6B4B38] transition-colors">
+            Do I need to pay for using MOLPAI?
+          </span>
+          <span class="faq-icon flex-shrink-0 w-8 h-8 rounded-full border border-[#E8D5BE] bg-[#FDF4EC] flex items-center justify-center text-[#6B4B38] transition-transform duration-300">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </span>
+        </button>
+        <div class="faq-body hidden px-8 pb-7">
+          <p class="font-['JetBrains_Mono'] text-[12px] text-[#666] leading-relaxed">
+            <strong class="text-[#6B4B38]">No.</strong> MOLPAI is completely free. However, if you use MOLPAI and those results
+            are included in your own research, we kindly ask you to consider citing our published articles.
+          </p>
+        </div>
+      </div>
+   
     </div>
   </div>
 </div>
@@ -182,4 +270,26 @@
     scroll-behavior: smooth;
   }
 </style>
+<script>
+  function toggleFaq(btn) {
+    var item  = btn.closest('.faq-item');
+    var body  = item.querySelector('.faq-body');
+    var icon  = item.querySelector('.faq-icon');
+    var isOpen = !body.classList.contains('hidden');
+ 
+    // Cerrar todos los demás
+    document.querySelectorAll('.faq-item').forEach(function(el) {
+      el.querySelector('.faq-body').classList.add('hidden');
+      el.querySelector('.faq-icon').style.transform = 'rotate(0deg)';
+      el.querySelector('button').classList.remove('bg-[#FDFAF8]');
+    });
+ 
+    // Abrir el actual si estaba cerrado
+    if (!isOpen) {
+      body.classList.remove('hidden');
+      icon.style.transform = 'rotate(180deg)';
+    }
+  }
+</script>
 {% endblock %}
+

@@ -1481,6 +1481,11 @@ video {
   border-color: rgb(243 244 246 / var(--tw-divide-opacity));
 }
 
+.divide-\[\#F0F0F0\] > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-opacity: 1;
+  border-color: rgb(240 240 240 / var(--tw-divide-opacity));
+}
+
 .overflow-hidden {
   overflow: hidden;
 }
@@ -1872,6 +1877,11 @@ video {
   background-color: rgb(234 179 8 / var(--tw-bg-opacity));
 }
 
+.bg-\[\#FDFAF8\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(253 250 248 / var(--tw-bg-opacity));
+}
+
 .bg-gradient-to-br {
   background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
 }
@@ -2196,6 +2206,10 @@ video {
 
 .pt-4 {
   padding-top: 1rem;
+}
+
+.pb-7 {
+  padding-bottom: 1.75rem;
 }
 
 .text-left {
@@ -2929,6 +2943,11 @@ video {
   background-color: rgb(250 204 21 / var(--tw-bg-opacity));
 }
 
+.hover\:bg-\[\#FDFAF8\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(253 250 248 / var(--tw-bg-opacity));
+}
+
 .hover\:text-\[\#6B4B38\]:hover {
   --tw-text-opacity: 1;
   color: rgb(107 75 56 / var(--tw-text-opacity));
@@ -3143,6 +3162,11 @@ video {
 .group:hover .group-hover\:text-sky-700 {
   --tw-text-opacity: 1;
   color: rgb(3 105 161 / var(--tw-text-opacity));
+}
+
+.group:hover .group-hover\:text-\[\#6B4B38\] {
+  --tw-text-opacity: 1;
+  color: rgb(107 75 56 / var(--tw-text-opacity));
 }
 
 .group:hover .group-hover\:opacity-45 {
@@ -3433,6 +3457,10 @@ video {
   .md\:text-base {
     font-size: 1rem;
     line-height: 1.5rem;
+  }
+
+  .md\:text-\[38px\] {
+    font-size: 38px;
   }
 }
 
