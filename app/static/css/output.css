@@ -1770,11 +1770,6 @@ video {
   background-color: rgb(59 130 246 / var(--tw-bg-opacity));
 }
 
-.bg-blue-600 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(37 99 235 / var(--tw-bg-opacity));
-}
-
 .bg-emerald-100 {
   --tw-bg-opacity: 1;
   background-color: rgb(209 250 229 / var(--tw-bg-opacity));
@@ -2290,6 +2285,10 @@ video {
   font-size: 32px;
 }
 
+.text-\[8px\] {
+  font-size: 8px;
+}
+
 .text-\[9px\] {
   font-size: 9px;
 }
@@ -2317,10 +2316,6 @@ video {
 .text-xs {
   font-size: 0.75rem;
   line-height: 1rem;
-}
-
-.text-\[8px\] {
-  font-size: 8px;
 }
 
 .font-\[800\] {
@@ -2879,11 +2874,6 @@ video {
   background-color: rgb(96 165 250 / var(--tw-bg-opacity));
 }
 
-.hover\:bg-blue-500:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(59 130 246 / var(--tw-bg-opacity));
-}
-
 .hover\:bg-gray-100:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(243 244 246 / var(--tw-bg-opacity));
@@ -3055,16 +3045,16 @@ video {
   outline-offset: 2px;
 }
 
+.focus-visible\:outline-\[\#543b2c\]:focus-visible {
+  outline-color: #543b2c;
+}
+
 .focus-visible\:outline-\[\#6B4B38\]:focus-visible {
   outline-color: #6B4B38;
 }
 
 .focus-visible\:outline-blue-500:focus-visible {
   outline-color: #3b82f6;
-}
-
-.focus-visible\:outline-blue-600:focus-visible {
-  outline-color: #2563eb;
 }
 
 .focus-visible\:outline-gray-500:focus-visible {
