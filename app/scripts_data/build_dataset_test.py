@@ -131,10 +131,10 @@ def cov_descriptors():
                 # User.username,
                 VOC.id,
                 VOC.user_id,
-                VOC.name,
-                VOC.smile,
-                VOC.obps,
-                VOC.molecular_formula,
+                VOC.name.label('Compound name'),
+                VOC.smile.label('Smiles'),
+                VOC.obps.label('OBPs'),
+                VOC.molecular_formula.label('Molecular formula'),
                 VOC.source_pdb.label('ligand_pdb'),
                 VOC.source_mol2.label('ligand_mol2'),
                 VOC.source_pdbqt.label('ligand_pdbqt'),
@@ -152,7 +152,8 @@ def cov_descriptors():
         
 
 
-        base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+        # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+        base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
         df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.concat([
             df.drop(columns="features"),
