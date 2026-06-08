@@ -153,7 +153,8 @@ def cov_descriptors():
 
 
         # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
-        base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+        base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "features"]
+        df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.concat([
             df.drop(columns="features"),
@@ -175,7 +176,7 @@ def cov_descriptors():
         # print("y_test:", data["y_test"].shape)
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
-        df.to_excel("cov_descriptors_normalized11.xlsx")
+        df.to_excel("cov_descriptors_normalized11.xlsx", index=False)
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
