@@ -165,8 +165,9 @@ def cov_descriptors():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print("Dataset Covs_descriptors crudo:\n", df.shape)
         print(df)
+        print("\n")
 
         # data = preprocess_dataset(df)
 
@@ -177,7 +178,7 @@ def cov_descriptors():
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
         df.to_excel("cov_descriptors_normalized11.xlsx", index=False)
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        print("Dataset Covs_descriptors Guardado.....")
 
     finally:
         db.close()
