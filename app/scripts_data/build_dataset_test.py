@@ -154,8 +154,8 @@ def cov_descriptors():
 
         # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
         base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "features"]
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
+        # df = pd.DataFrame(query, columns=["voc_id", "features"])
+        df = pd.DataFrame(query, columns=base_cols)
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
