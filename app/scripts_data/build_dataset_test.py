@@ -129,13 +129,13 @@ def cov_descriptors():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOCFeatures.voc_id,
+                VOC.id,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
                 VOCFeatures.features,
                 # TrainingPair.version_set,
             ).all()
-            # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            .join(VOC, VOCFeatures.voc_id == VOC.id)
             # .join(User, ChangeDataVOC.user_id == User.id)
             # # .join(Protein, TrainingPair.protein_id == Protein.id)
             # # .join(VOC, TrainingPair.voc_id == VOC.id)
@@ -144,6 +144,7 @@ def cov_descriptors():
         
 
 
+        base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
         df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.concat([
             df.drop(columns="features"),
