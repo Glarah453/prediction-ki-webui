@@ -130,12 +130,20 @@ def cov_descriptors():
                 # User.id,
                 # User.username,
                 VOC.id,
+                VOC.user_id,
+                VOC.name,
+                VOC.smile,
+                VOC.obps,
+                VOC.molecular_formula,
+                VOC.source_pdb,
+                VOC.source_mol2,
+                VOC.source_pdbqt,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
                 VOCFeatures.features,
                 # TrainingPair.version_set,
-            ).all()
-            .join(VOC, VOCFeatures.voc_id == VOC.id)
+            )
+            .join(VOC, VOCFeatures.voc_id == VOC.id).all()
             # .join(User, ChangeDataVOC.user_id == User.id)
             # # .join(Protein, TrainingPair.protein_id == Protein.id)
             # # .join(VOC, TrainingPair.voc_id == VOC.id)
