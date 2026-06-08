@@ -164,7 +164,8 @@ def cov_descriptors():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
+        # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
+        df.to_excel("cov_descriptors_normalized11.xlsx")
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
@@ -172,7 +173,7 @@ def cov_descriptors():
 
 
 
-def cov_descriptors():
+def obp_descriptors():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
