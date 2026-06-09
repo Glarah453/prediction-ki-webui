@@ -248,13 +248,28 @@ def obp_descriptors():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOCFeaturesMordred.voc_id,
+                Protein.id,
+                Protein.user_id,
+                Protein.name.label('Compound name'),
+                Protein.sequence.label('Smiles'),
+                Protein.binding_protein_type.label('OBPs'),
+                Protein.source_paper.label('Molecular formula'),
+                Protein.binding_assay.label('Molecular formula'),
+                Protein.binding_value_units.label('Molecular formula'),
+                Protein.species.label('Molecular formula'),
+                Protein.aa_sequence_signal_peptide.label('Molecular formula'),
+                Protein.cystine_count.label('Molecular formula'),
+                Protein.assession_number_id.label('Molecular formula'),
+                Protein.unitprot_id.label('ligand_pdb'),
+                Protein.source_pdb.label('ligand_mol2'),
+                Protein.source_pdbqt.label('ligand_pdbqt'),
+                Protein.is_new.label('Molecular formula'),
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
-                VOCFeaturesMordred.features,
+                ProteinFeatures.features,
                 # TrainingPair.version_set,
-            ).all()
-            # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            )
+            .join(Protein, ProteinFeatures.protein_id == Protein.id).all()
             # .join(User, ChangeDataVOC.user_id == User.id)
             # # .join(Protein, TrainingPair.protein_id == Protein.id)
             # # .join(VOC, TrainingPair.voc_id == VOC.id)
@@ -291,7 +306,7 @@ def obp_descriptors():
 
 
 
-def mordred():
+def mordred_descriptors():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
