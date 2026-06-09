@@ -183,7 +183,7 @@ def cov_descriptors():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOC.id,
+                # VOC.id,
                 VOC.user_id,
                 VOC.name.label('Compound name'),
                 VOC.smile.label('Smiles'),
@@ -359,6 +359,9 @@ def mordred_descriptors():
 
 
 if __name__ == "__main__":
-    main()
-    main2()
-    main3()
+    trainingpair()
+    sminatrainingpair()
+    sminadescriptorpair()
+    cov_descriptors()
+    obp_descriptors()
+    mordred_descriptors()
