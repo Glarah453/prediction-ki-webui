@@ -14,8 +14,11 @@ from app.db.models import (
     VOC,
     VOCFeatures,
     VOCFeaturesMordred,
+    VOCiOBPdb,
+    News,
     TrainingPair,
     SminaTrainingPair,
+    SminaDescriptorsPair,
     ChangeDataTrainingPairs,
     ChangeDataProtein,
     ChangeDataVOC
@@ -67,6 +70,59 @@ def trainingpair():
 
 
 def sminatrainingpair():
+    # db = SessionLocal()
+    db: Session = SessionLocal()
+
+    try:
+        query = db.query(
+                # Usuario que hizo el cambio
+                # User.id,
+                # User.username,
+                SminaTrainingPair.user_id,
+                SminaTrainingPair.training_pair_id,
+                SminaTrainingPair.voc_id,
+                # User.institute,
+                SminaTrainingPair.protein_id,
+                SminaTrainingPair.features,
+                # TrainingPair.version_set,
+            ).all()
+            # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
+            # .join(User, ChangeDataVOC.user_id == User.id)
+            # # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # # .join(VOC, TrainingPair.voc_id == VOC.id)
+            # .order_by(User.created_it.desc())
+            
+        
+
+
+        df = pd.DataFrame(query, columns=["user_id","training_pair_id","voc_id","protein_id", "features"])
+        df = pd.concat([
+            df.drop(columns="features"),
+            df["features"].apply(pd.Series)
+        ], axis=1)
+
+        df = df.apply(pd.to_numeric, errors='coerce')
+            # return query
+        #
+        # df = pd.DataFrame([row._mapping for row in query])
+        print("Dataset SminaTrainingPair crudo:\n", df.shape)
+        print(df)
+
+        # data = preprocess_dataset(df)
+
+        # print("X_train:", data["X_train"].shape)
+        # print("X_test:", data["X_test"].shape)
+        # print("y_train:", data["y_train"].shape)
+        # print("y_test:", data["y_test"].shape)
+
+        df.to_excel("dataset_sminatrainingpair_proccesed.xlsx")
+        print("Dataset SminaTrainingPair Guardado.....")
+
+    finally:
+        db.close()
+
+
+def sminadescriptorpair():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
