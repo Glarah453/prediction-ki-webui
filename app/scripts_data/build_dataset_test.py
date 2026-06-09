@@ -131,12 +131,10 @@ def sminadescriptorpair():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                SminaTrainingPair.user_id,
-                SminaTrainingPair.training_pair_id,
-                SminaTrainingPair.voc_id,
-                # User.institute,
-                SminaTrainingPair.protein_id,
-                SminaTrainingPair.features,
+                SminaDescriptorsPair.voc_name,
+                SminaDescriptorsPair.protein_name,
+                SminaDescriptorsPair.feature_set,
+                SminaDescriptorsPair.features,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
