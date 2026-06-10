@@ -2618,6 +2618,11 @@ video {
   color: rgb(255 255 255 / 0.65);
 }
 
+.text-\[\#896047\] {
+  --tw-text-opacity: 1;
+  color: rgb(137 96 71 / var(--tw-text-opacity));
+}
+
 .underline {
   text-decoration-line: underline;
 }
