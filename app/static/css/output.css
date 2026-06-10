@@ -1032,6 +1032,10 @@ video {
   height: 100vh;
 }
 
+.h-24 {
+  height: 6rem;
+}
+
 .max-h-\[480px\] {
   max-height: 480px;
 }
