@@ -293,19 +293,28 @@
           <!--   <p class="text-sm text-gray-600">Ki Platform © 2025</p> -->
           <!-- </footer> -->
           <footer class="bg-white border-t border-gray-200 mt-auto">
-              <div class="max-w-7xl mx-auto px-4 py-8 md:flex md:items-center md:justify-between md:gap-4"> 
+              <div class="w-full lg:max-w-7xl mx-auto px-4 py-8 md:flex md:items-center md:justify-between gap-12"> 
 
-                  <div class="mt-6 md:mt-0 flex flex-wrap justify-center md:justify-end items-center gap-6 lg:gap-8 mb-10">
-                      <img src="/static/img/Logo laboratorio.png" alt="Universidad de La Frontera" class="h-10 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
-                      <img src="/static/img/logo mindslab.jpg" alt="Universidad de La Frontera" class="h-10 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
-                      <img src="/static/img/01-logo-UFRO-azul-horizontal.png" alt="Universidad de La Frontera" class="h-10 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
+                  <div class="mt-6 md:mt-0 flex flex-wrap justify-center  items-center gap-6 mb-10 md:mb-0 md:flex-[2]">
+                      <div class="flex flex-wrap justify-center items-center gap-6">
+                          <img src="/static/img/Logo laboratorio.png" alt="Laboratory of Chemical Ecology" class="h-20 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
+                          <img src="/static/img/logo mindslab.jpg" alt="MINDS Lab Multidisciplinary Intelligent Data Science Lab" class="h-20 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
+                      </div>
+                      <div class="flex flex-wrap justify-center items-center gap-6">
+                          <img src="/static/img/01-logo-UFRO-azul-horizontal.png" alt="Universidad de La Frontera" class="h-14 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
                       
-                      <img src="/static/img/Logo UCM - Horizontal.png" alt="Universidad Católica del Maule" class="h-10 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
+                          <img src="/static/img/LOGO-ANID-CIENCIA-ABIERTA-NEGRO-2025.png" alt="ANID" class="h-16 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
+
+                          <img src="/static/img/Logo UCM - Horizontal.png" alt="Universidad Católica del Maule" class="h-14 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
                       
-                      <img src="/static/img/LOGO-ANID-CIENCIA-ABIERTA-NEGRO-2025.png" alt="ANID" class="h-10 w-auto opacity-80 hover:opacity-100 transition-opacity object-contain">
+                      </div>
+                      <div class="flex flex-wrap justify-center items-center gap-6">
+                          
+
+                      </div>
                   </div>
 
-                  <div class="text-center md:text-left space-y-2 lg:gap-10">
+                  <div class="text-center md:text-left space-y-2 lg:gap-10 md:flex-1">
                       <p class="text-sm text-gray-501 font-medium mb-4">
                           Contact Support: 
                           <a href="mailto:soporte.ki.prediction@gmail.com" class="text-[#896047] hover:underline">
@@ -313,7 +322,7 @@
                           </a>
                       </p>
                       <p class="text-xs text-gray-401">
-                          &copy; {{ now.year if now else '2025' }} Applied Ecological Chemistry Laboratory Fondecyt N° 1240459. All rights reserved.
+                          &copy; {{ now.year if now else '2026' }} Applied Laboratory of Chemical Ecology and MINDS Lab Multidisciplinary Intelligent Data Science Lab, Fondecyt N° 1240459. All rights reserved.
                       </p>
                   </div>
 
