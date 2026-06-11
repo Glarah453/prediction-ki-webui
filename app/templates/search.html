@@ -104,7 +104,7 @@ input.addEventListener("input", () => {
   timeout = setTimeout(async () => {
     const query = input.value;
 
-    if (query.length < 1) {
+    if (query.length < 0) {
       // resultsDiv.innerHTML = "";
       desktopBody.innerHTML = "";
       mobileContainer.innerHTML = "";
