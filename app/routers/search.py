@@ -54,7 +54,7 @@ def dataset_page(request: Request):
 
 @router.get("/search_all")
 def search(query: str, db: Session = Depends(get_db)):
-    if len(query) < 2:
+    if len(query) < 1:
         return []
 
     return search_items(db, query)        

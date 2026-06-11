@@ -1078,7 +1078,7 @@ def search_items(db: Session, query: str):
 
     # ---------- UNIR RESULTADOS ----------
 
-    results = proteins.union_all(compounds).limit(20).all()
+    results = proteins.union_all(compounds).limit(22).all()
 
     return [
         {
