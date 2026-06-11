@@ -1064,6 +1064,14 @@ video {
   height: 1401px;
 }
 
+.h-\[1600px\] {
+  height: 1600px;
+}
+
+.h-\[1800px\] {
+  height: 1800px;
+}
+
 .max-h-\[480px\] {
   max-height: 480px;
 }
