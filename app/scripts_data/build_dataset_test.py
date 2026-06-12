@@ -174,7 +174,7 @@ def sminadescriptorpair():
 
 
 
-def cov_descriptors():
+def cov_iobpdb():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
@@ -238,7 +238,8 @@ def cov_descriptors():
         db.close()
 
 
-def cov_iobpdb():
+
+def cov_descriptors():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
@@ -575,7 +576,7 @@ def news():
 
 
 
-def change_data_protein():
+def change_data_Protein():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
