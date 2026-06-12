@@ -238,6 +238,70 @@ def cov_descriptors():
         db.close()
 
 
+def cov_iobpdb():
+    # db = SessionLocal()
+    db: Session = SessionLocal()
+
+    try:
+        query = db.query(
+                # Usuario que hizo el cambio
+                # User.id,
+                # User.username,
+                # VOC.id,
+                VOC.user_id,
+                VOC.name.label('Compound name'),
+                VOC.smile.label('Smiles'),
+                VOC.obps.label('OBPs'),
+                VOC.molecular_formula.label('Molecular formula'),
+                VOC.source_pdb.label('ligand_pdb'),
+                VOC.source_mol2.label('ligand_mol2'),
+                VOC.source_pdbqt.label('ligand_pdbqt'),
+                # User.institute,
+                # VOCFeaturesMordred.protein_id,
+                VOCFeatures.features,
+                # TrainingPair.version_set,
+            )
+            .join(VOC, VOCFeatures.voc_id == VOC.id).all()
+            # .join(User, ChangeDataVOC.user_id == User.id)
+            # # .join(Protein, TrainingPair.protein_id == Protein.id)
+            # # .join(VOC, TrainingPair.voc_id == VOC.id)
+            # .order_by(User.created_it.desc())
+            
+        
+
+
+        # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+        base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "features"]
+        # df = pd.DataFrame(query, columns=["voc_id", "features"])
+        df = pd.DataFrame(query, columns=base_cols)
+        df = pd.concat([
+            df.drop(columns="features"),
+            df["features"].apply(pd.Series)
+        ], axis=1)
+
+        df = df.apply(pd.to_numeric, errors='coerce')
+            # return query
+        #
+        # df = pd.DataFrame([row._mapping for row in query])
+        print("Dataset Covs_descriptors crudo:\n", df.shape)
+        print(df)
+        print("\n")
+
+        # data = preprocess_dataset(df)
+
+        # print("X_train:", data["X_train"].shape)
+        # print("X_test:", data["X_test"].shape)
+        # print("y_train:", data["y_train"].shape)
+        # print("y_test:", data["y_test"].shape)
+
+        # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
+        df.to_excel("cov_descriptors_normalized11.xlsx", index=False)
+        print("Dataset Covs_descriptors Guardado.....")
+
+    finally:
+        db.close()
+
+
 
 def obp_descriptors():
     # db = SessionLocal()
