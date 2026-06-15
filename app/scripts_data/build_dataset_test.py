@@ -732,8 +732,8 @@ def change_data_TrainingPair():
 
 
 if __name__ == "__main__":
-    trainingpair()
-    sminatrainingpair()
+    training_pair()
+    smina_training_pair()
     sminadescriptorpair()
     cov_descriptors()
     obp_descriptors()
