@@ -740,8 +740,8 @@ if __name__ == "__main__":
     obp_descriptors()
     mordred_descriptors()
 
-    mordred_descriptors()
-    mordred_descriptors()
+    users()
+    sessions()
     mordred_descriptors()
     mordred_descriptors()
     mordred_descriptors()
