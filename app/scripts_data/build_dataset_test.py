@@ -734,7 +734,8 @@ def change_data_TrainingPair():
 if __name__ == "__main__":
     training_pair()
     smina_training_pair()
-    sminadescriptorpair()
+    smina_descriptor_pair()
+    cov_iobpdb()
     cov_descriptors()
     obp_descriptors()
     mordred_descriptors()
