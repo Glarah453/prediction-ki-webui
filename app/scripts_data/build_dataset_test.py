@@ -26,7 +26,7 @@ from app.db.models import (
 )
 
 
-def trainingpair():
+def training_pair():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
@@ -69,7 +69,7 @@ def trainingpair():
         db.close()
 
 
-def sminatrainingpair():
+def smina_training_pair():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
@@ -122,7 +122,7 @@ def sminatrainingpair():
         db.close()
 
 
-def sminadescriptorpair():
+def smina_descriptor_pair():
     # db = SessionLocal()
     db: Session = SessionLocal()
 
