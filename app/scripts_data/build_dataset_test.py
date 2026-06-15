@@ -742,7 +742,7 @@ if __name__ == "__main__":
 
     users()
     sessions()
-    mordred_descriptors()
-    mordred_descriptors()
+    news()
+    change_data_Protein()
     mordred_descriptors()
     mordred_descriptors()
