@@ -744,5 +744,5 @@ if __name__ == "__main__":
     sessions()
     news()
     change_data_Protein()
-    mordred_descriptors()
-    mordred_descriptors()
+    change_data_VOC()
+    change_data_TrainingPair()
