@@ -560,7 +560,7 @@ def news():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print("Dataset news crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
@@ -570,7 +570,7 @@ def news():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_mordred_proccesed.xlsx")
+        df.to_excel("dataset_news.xlsx", index=False)
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
