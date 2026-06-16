@@ -725,7 +725,7 @@ def change_data_TrainingPair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_mordred_proccesed.xlsx")
+        df.to_excel("dataset_change_data_TrainingPair.xlsx", index=False)
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
