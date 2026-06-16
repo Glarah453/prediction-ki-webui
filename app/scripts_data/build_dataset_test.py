@@ -571,7 +571,7 @@ def news():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel("dataset_news.xlsx", index=False)
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        print("Dataset news Guardado.....")
 
     finally:
         db.close()
@@ -623,7 +623,7 @@ def change_data_Protein():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel("dataset_change_data_Protein.xlsx", index=False)
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        print("Dataset change_data_Protein Guardado.....")
 
     finally:
         db.close()
@@ -675,7 +675,7 @@ def change_data_VOC():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel("dataset_change_data_VOC.xlsx", index=False)
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        print("Dataset change_data_VOC Guardado.....")
 
     finally:
         db.close()
@@ -726,7 +726,7 @@ def change_data_TrainingPair():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel("dataset_change_data_TrainingPair.xlsx", index=False)
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        print("Dataset change_data_TrainingPair Guardado.....")
 
     finally:
         db.close()
