@@ -458,7 +458,7 @@ def users():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print("Dataset users crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
@@ -468,8 +468,8 @@ def users():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_mordred_proccesed.xlsx")
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        df.to_excel("dataset_users.xlsx", index=False)
+        print("Dataset users Guardado.....")
 
     finally:
         db.close()
