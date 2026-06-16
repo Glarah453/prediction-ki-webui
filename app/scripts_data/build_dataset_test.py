@@ -664,7 +664,7 @@ def change_data_VOC():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print("Dataset change_data_VOC crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
@@ -715,7 +715,7 @@ def change_data_TrainingPair():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print("Dataset change_data_TrainingPair crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
