@@ -612,7 +612,7 @@ def change_data_Protein():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print("Dataset change_data_Protein crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
@@ -622,7 +622,7 @@ def change_data_Protein():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_mordred_proccesed.xlsx")
+        df.to_excel("dataset_change_data_Protein.xlsx", index=False)
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
