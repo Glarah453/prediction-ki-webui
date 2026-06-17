@@ -231,7 +231,7 @@ def cov_iobpdb():
         # print("y_test:", data["y_test"].shape)
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
-        df.to_excel("cov_descriptors_normalized11.xlsx", index=False)
+        df.to_excel("dataset_cov_iobpdb.xlsx", index=False)
         print("Dataset Covs_descriptors Guardado.....")
 
     finally:
