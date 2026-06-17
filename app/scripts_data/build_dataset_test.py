@@ -62,7 +62,7 @@ def training_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_trainingpair_proccesed.xlsx")
+        df.to_excel("dataset_training_pair.xlsx")
         print("Dataset TrainingPair Guardado.....")
 
     finally:
@@ -219,7 +219,7 @@ def cov_iobpdb():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset Covs_descriptors crudo:\n", df.shape)
+        print("Dataset Covs_iOBPdb crudo:\n", df.shape)
         print(df)
         print("\n")
 
