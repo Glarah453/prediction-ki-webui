@@ -156,7 +156,7 @@ def smina_descriptor_pair():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset SminaTrainingPair crudo:\n", df.shape)
+        print("Dataset SminaDescriptorsPair crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
@@ -166,8 +166,8 @@ def smina_descriptor_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_sminatrainingpair_proccesed.xlsx")
-        print("Dataset SminaTrainingPair Guardado.....")
+        df.to_excel("dataset_smina_descriptor_pair.xlsx")
+        print("Dataset SminaDescriptorsPair Guardado.....")
 
     finally:
         db.close()
