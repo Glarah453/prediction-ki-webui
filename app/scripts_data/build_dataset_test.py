@@ -232,7 +232,7 @@ def cov_iobpdb():
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
         df.to_excel("dataset_cov_iobpdb.xlsx", index=False)
-        print("Dataset Covs_descriptors Guardado.....")
+        print("Dataset Covs_iOBPdb Guardado.....")
 
     finally:
         db.close()
