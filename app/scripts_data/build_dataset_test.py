@@ -355,7 +355,7 @@ def obp_descriptors():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        print("Dataset OBPs_descriptors crudo:\n", df.shape)
         print(df)
 
         # data = preprocess_dataset(df)
@@ -365,8 +365,8 @@ def obp_descriptors():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        df.to_excel("dataset_obps_descriptors.xlsx")
+        print("Dataset OBPs_descriptors Guardado.....")
 
     finally:
         db.close()
