@@ -115,7 +115,7 @@ def smina_training_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_sminatrainingpair_proccesed.xlsx")
+        df.to_excel("dataset_smina_training_pair.xlsx")
         print("Dataset SminaTrainingPair Guardado.....")
 
     finally:
