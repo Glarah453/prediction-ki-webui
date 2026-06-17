@@ -183,7 +183,7 @@ def cov_iobpdb():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                # VOC.id,
+                VOC.id,
                 VOC.user_id,
                 VOC.name.label('Compound name'),
                 VOC.smile.label('Smiles'),
