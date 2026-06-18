@@ -437,6 +437,12 @@ def users():
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
                 User.features,
+                User.features,
+                User.features,
+                User.features,
+                User.features,
+                User.features,
+                User.features,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
