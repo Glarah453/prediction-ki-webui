@@ -441,8 +441,8 @@ def users():
                 User.photo_url,
                 User.role,
                 User.is_verified,
-                User.features,
-                User.features,
+                User.verification_code,
+                User.code_expires_at,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
