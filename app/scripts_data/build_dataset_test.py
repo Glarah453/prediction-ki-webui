@@ -62,7 +62,7 @@ def training_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_training_pair.xlsx")
+        df.to_excel("dataset_training_pair.xlsx", index=False)
         print("Dataset TrainingPair Guardado.....")
 
     finally:
@@ -115,7 +115,7 @@ def smina_training_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_smina_training_pair.xlsx")
+        df.to_excel("dataset_smina_training_pair.xlsx", index=False)
         print("Dataset SminaTrainingPair Guardado.....")
 
     finally:
@@ -166,7 +166,7 @@ def smina_descriptor_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_smina_descriptor_pair.xlsx")
+        df.to_excel("dataset_smina_descriptor_pair.xlsx", index=False)
         print("Dataset SminaDescriptorsPair Guardado.....")
 
     finally:
@@ -365,7 +365,7 @@ def obp_descriptors():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_obps_descriptors.xlsx")
+        df.to_excel("dataset_obps_descriptors.xlsx", index=False)
         print("Dataset OBPs_descriptors Guardado.....")
 
     finally:
@@ -417,7 +417,7 @@ def mordred_descriptors():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_mordred_proccesed.xlsx")
+        df.to_excel("dataset_mordred_proccesed.xlsx", index=False)
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
