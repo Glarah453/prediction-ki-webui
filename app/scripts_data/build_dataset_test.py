@@ -433,7 +433,7 @@ def users():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOCFeaturesMordred.voc_id,
+                User.voc_id,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
                 VOCFeaturesMordred.features,
