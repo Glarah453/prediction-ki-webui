@@ -183,21 +183,21 @@ def cov_iobpdb():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOC.id,
-                VOC.user_id,
-                VOC.name.label('Compound name'),
-                VOC.smile.label('Smiles'),
-                VOC.obps.label('OBPs'),
-                VOC.molecular_formula.label('Molecular formula'),
-                VOC.source_pdb.label('ligand_pdb'),
-                VOC.source_mol2.label('ligand_mol2'),
-                VOC.source_pdbqt.label('ligand_pdbqt'),
+                VOCiOBPdb.id,
+                VOCiOBPdb.user_id,
+                VOCiOBPdb.name.label('Compound name'),
+                VOCiOBPdb.smile.label('Smiles'),
+                VOCiOBPdb.obps.label('OBPs'),
+                VOCiOBPdb.molecular_formula.label('Molecular formula'),
+                VOCiOBPdb.source_pdb.label('ligand_pdb'),
+                VOCiOBPdb.source_mol2.label('ligand_mol2'),
+                VOCiOBPdb.source_pdbqt.label('ligand_pdbqt'),
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
-                VOCFeatures.features,
+                # VOCFeatures.features,
                 # TrainingPair.version_set,
             )
-            .join(VOC, VOCFeatures.voc_id == VOC.id).all()
+            # .join(VOC, VOCFeatures.voc_id == VOC.id).all()
             # .join(User, ChangeDataVOC.user_id == User.id)
             # # .join(Protein, TrainingPair.protein_id == Protein.id)
             # # .join(VOC, TrainingPair.voc_id == VOC.id)
