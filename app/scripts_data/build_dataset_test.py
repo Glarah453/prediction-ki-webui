@@ -211,12 +211,12 @@ def cov_iobpdb():
         base_cols = ["id", "user_id", "Compound name", "Smiles", "Smiles", "OBPs", "Molecular formula"]
         # df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.DataFrame(query, columns=base_cols)
-        df = pd.concat([
-            df.drop(columns="features"),
-            df["features"].apply(pd.Series)
-        ], axis=1)
-
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = pd.concat([
+        #     df.drop(columns="features"),
+        #     df["features"].apply(pd.Series)
+        # ], axis=1)
+        #
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
@@ -382,9 +382,9 @@ def mordred_descriptors():
         query = db.query(
                 # Usuario que hizo el cambio
                 # User.id,
-                # User.username,
+                VOCFeaturesMordred.user_id,
                 VOCFeaturesMordred.voc_id,
-                # User.institute,
+                VOCFeaturesMordred.feature_set,
                 # VOCFeaturesMordred.protein_id,
                 VOCFeaturesMordred.features,
                 # TrainingPair.version_set,
@@ -398,7 +398,7 @@ def mordred_descriptors():
         
 
 
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
+        df = pd.DataFrame(query, columns=["user_id", "voc_id", "feature_set", "features"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
