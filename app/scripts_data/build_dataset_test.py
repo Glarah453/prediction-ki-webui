@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 # from app.ml.datasets.dataset_builder import build_raw_dataset, build_raw_dataset_smina
 # from app.ml.preprocess import preprocess_dataset
 import pandas as pd
+from pathlib import Path
 
 from app.db.models import (
     User,
@@ -24,6 +25,10 @@ from app.db.models import (
     ChangeDataVOC
 
 )
+
+# Definir una vez
+BASE_DIR = Path(__file__).parent.parent
+ORIGINAL_DATA = BASE_DIR / "original_data"
 
 
 def training_pair():
@@ -62,7 +67,7 @@ def training_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_training_pair.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_training_pair.xlsx", index=False)
         print("Dataset TrainingPair Guardado.....")
 
     finally:
@@ -115,7 +120,7 @@ def smina_training_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_smina_training_pair.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_smina_training_pair.xlsx", index=False)
         print("Dataset SminaTrainingPair Guardado.....")
 
     finally:
@@ -232,7 +237,7 @@ def cov_iobpdb():
         # print("y_test:", data["y_test"].shape)
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
-        df.to_excel("dataset_cov_iobpdb.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_cov_iobpdb.xlsx", index=False)
         print("Dataset Covs_iOBPdb Guardado.....")
 
     finally:
@@ -297,7 +302,7 @@ def cov_descriptors():
         # print("y_test:", data["y_test"].shape)
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
-        df.to_excel("cov_descriptors_normalized11.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "cov_descriptors_normalized11.xlsx", index=False)
         print("Dataset Covs_descriptors Guardado.....")
 
     finally:
@@ -366,7 +371,7 @@ def obp_descriptors():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_obps_descriptors.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_obps_descriptors.xlsx", index=False)
         print("Dataset OBPs_descriptors Guardado.....")
 
     finally:
@@ -418,7 +423,7 @@ def mordred_descriptors():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_mordred_proccesed.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_mordred_proccesed.xlsx", index=False)
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
@@ -475,7 +480,7 @@ def users():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_users.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_users.xlsx", index=False)
         print("Dataset users Guardado.....")
 
     finally:
@@ -527,7 +532,7 @@ def sessions():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_sessions.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_sessions.xlsx", index=False)
         print("Dataset sessions Guardado.....")
 
     finally:
@@ -588,7 +593,7 @@ def news():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_news.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_news.xlsx", index=False)
         print("Dataset news Guardado.....")
 
     finally:
@@ -626,12 +631,12 @@ def change_data_Protein():
 
 
         df = pd.DataFrame(query, columns=["id", "user_id", "protein_id", "column_name", "old_value", "new_value", "date_edit"])
-        df = pd.concat([
-            df.drop(columns=features"),
-            df["features"].apply(pd.Series)
-        ], axis=1)
-
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = pd.concat([
+        #     df.drop(columns=features"),
+        #     df["features"].apply(pd.Series)
+        # ], axis=1)
+        #
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
@@ -645,7 +650,7 @@ def change_data_Protein():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_change_data_Protein.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_change_data_Protein.xlsx", index=False)
         print("Dataset change_data_Protein Guardado.....")
 
     finally:
@@ -697,7 +702,7 @@ def change_data_VOC():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_change_data_VOC.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_change_data_VOC.xlsx", index=False)
         print("Dataset change_data_VOC Guardado.....")
 
     finally:
@@ -748,7 +753,7 @@ def change_data_TrainingPair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_change_data_TrainingPair.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_change_data_TrainingPair.xlsx", index=False)
         print("Dataset change_data_TrainingPair Guardado.....")
 
     finally:
