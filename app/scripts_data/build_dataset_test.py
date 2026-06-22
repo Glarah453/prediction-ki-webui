@@ -543,10 +543,19 @@ def news():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOCFeaturesMordred.voc_id,
-                # User.institute,
-                # VOCFeaturesMordred.protein_id,
-                VOCFeaturesMordred.features,
+                News.id,
+                News.title,
+                News.slug,
+                News.summary,
+                News.body,
+                News.category,
+                News.cover_image,
+                News.is_published,
+                News.is_featured,
+                News.created_at,
+                News.updated_at,
+                News.published_at,
+                News.author_id,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
@@ -558,13 +567,14 @@ def news():
         
 
 
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
-        df = pd.concat([
-            df.drop(columns="features"),
-            df["features"].apply(pd.Series)
-        ], axis=1)
-
-        df = df.apply(pd.to_numeric, errors='coerce')
+        base_cols = ["id", "title", "slug", "summary", "body", "category", "cover_image", "is_published", "is_featured", "created_at", "updated_at", "published_at", "author_id"]
+        df = pd.DataFrame(query, columns=base_cols)
+        # df = pd.concat([
+        #     df.drop(columns="features"),
+        #     df["features"].apply(pd.Series)
+        # ], axis=1)
+        #
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
@@ -713,7 +723,7 @@ def change_data_TrainingPair():
         
 
 
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
+        df = pd.DataFrame(query, columns=["id", "email", "password_hash", "photo_url", "role", "is_verified", "verification_code", "code_expires_at"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
