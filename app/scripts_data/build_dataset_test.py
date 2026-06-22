@@ -455,13 +455,13 @@ def users():
         
 
 
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
-        df = pd.concat([
-            df.drop(columns="features"),
-            df["features"].apply(pd.Series)
-        ], axis=1)
-
-        df = df.apply(pd.to_numeric, errors='coerce')
+        df = pd.DataFrame(query, columns=["id", "email", "password_hash", "photo_url", "role", "is_verified", "verification_code", "code_expires_at"])
+        # df = pd.concat([
+        #     df.drop(columns="features"),
+        #     df["features"].apply(pd.Series)
+        # ], axis=1)
+        #
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
