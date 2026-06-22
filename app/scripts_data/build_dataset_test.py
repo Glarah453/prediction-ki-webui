@@ -491,10 +491,11 @@ def sessions():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOCFeaturesMordred.voc_id,
-                # User.institute,
-                # VOCFeaturesMordred.protein_id,
-                VOCFeaturesMordred.features,
+                Sessions.id,
+                Sessions.user_id,
+                Sessions.status,
+                Sessions.login_session,
+                Sessions.logout_session,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
@@ -506,14 +507,14 @@ def sessions():
         
 
 
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
-        df = pd.concat([
-            df.drop(columns="features"),
-            df["features"].apply(pd.Series)
-        ], axis=1)
-
-        df = df.apply(pd.to_numeric, errors='coerce')
-            # return query
+        df = pd.DataFrame(query, columns=["id", "user_id", "status", "login_session", "logout_session"])
+        # df = pd.concat([
+        #     df.drop(columns="features"),
+        #     df["features"].apply(pd.Series)
+        # ], axis=1)
+        #
+        # df = df.apply(pd.to_numeric, errors='coerce')
+        #     # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
         print("Dataset sessions crudo:\n", df.shape)
