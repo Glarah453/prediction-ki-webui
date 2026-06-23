@@ -68,7 +68,7 @@ def training_pair():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_training_pair.xlsx", index=False)
-        print("Dataset TrainingPair Guardado.......")
+        print("Dataset TrainingPair Guardado.....")
 
     finally:
         db.close()
