@@ -255,7 +255,7 @@ async def download_template():
     file_path = (
         project_root
         / "original_data"
-        / "plantillas"
+        / "plantilla"
         / "data_contribution_template.xlsx"
     )
 
