@@ -1,5 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, Form, Body, Request, Depends, BackgroundTasks, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse, FileResponse
 from fastapi.templating import Jinja2Templates
 from app.core.templates import templates
 
@@ -244,3 +244,21 @@ def insert_interaction(
     # finally:
     #     db.close()
 
+@router.get("/download-template")
+async def download_template():
+
+    BASE_DIR = Path.cwd()
+
+    file_path = BASE_DIR / "static" / "templates" / "plantilla.xlsx"
+
+    if not file_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="Plantilla no encontrada"
+        )
+
+    return FileResponse(
+        path=file_path,
+        filename="plantilla.xlsx",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )

@@ -35,38 +35,142 @@
       Load Excel with Data
     </h2>
     <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
-      <h3 class="text-lg font-semibold mb-3 md:pt-0">
-        Expected format with the same names in the columns: 
-      </h3>
-      <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
-        <table class="min-w-full text-gray-900 md:table table-fixed-layout">
-          <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
+       <!-- INSTRUCCIONES PRINCIPALES -->
+      <div class="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
+        <div class="flex items-start gap-3">
+          <span class="text-xl">📋</span>
+          <div>
+            <p class="text-sm font-semibold text-amber-800 mb-1">Before uploading, read carefully:</p>
+            <ul class="text-xs text-amber-700 space-y-1 list-disc list-inside">
+              <li>Your file must be in <strong>.xlsx</strong> format (Excel). No .csv, .xls or other formats are accepted.</li>
+              <li>The column names must be <strong>exactly</strong> as shown in the table below — same spelling, same spacing, same capitalization.</li>
+              <li>Columns in a different order are accepted, but <strong>no column can be renamed or omitted</strong> (except IC50, which is optional).</li>
+              <li>Each row represents one OBP–VOC interaction. You can include as many rows as needed.</li>
+              <li>Do not include extra columns, merged cells, or multiple header rows.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- TÍTULO TABLA + BOTÓN DESCARGAR -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-base font-semibold text-gray-800">Required column format</h3>
+          <p class="text-xs text-gray-500 mt-0.5">
+            The table below shows the exact column names your Excel file must have, along with an example row.
+          </p>
+        </div>
+        <a
+          href="/contribute/download_template"
+          class="inline-flex items-center gap-2 rounded-lg border border-[#6B4B38] px-4 py-2 text-sm font-medium text-[#6B4B38] bg-white hover:bg-[#6B4B38] hover:text-white transition-colors whitespace-nowrap"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Download Template
+        </a>
+      </div>
+
+      <!-- TABLA DE FORMATO -->
+      <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-3 scrollbar-hide">
+        <table class="min-w-full text-gray-900 md:table">
+          <thead class="bg-[#6B4B38] text-left text-sm">
             <tr>
-              <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Compound name</th>
-              <th scope="col" class="px-3 py-5 font-medium">Protein name</th>
-              <th scope="col" class="px-3 py-5 font-medium">Smiles</th>
-              <th scope="col" class="px-3 py-5 font-medium">Sequence W/O signal peptide</th>
-              <!-- <th scope="col" class="px-3 py-5 font-medium">NPN (Opcional)</th> -->
-              <!-- <th scope="col" class="px-3 py-5 font-medium">Kd (Opcional)</th> -->
-              <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (uM)</th>
-              <th scope="col" class="px-3 py-5 font-medium">IC50 (uM) (Opcional)</th>
+              <th scope="col" class="px-4 py-3 font-semibold text-white sm:pl-6">
+                Compound name
+                <span class="block text-xs font-normal text-amber-200">Required</span>
+              </th>
+              <th scope="col" class="px-3 py-3 font-semibold text-white">
+                Protein name
+                <span class="block text-xs font-normal text-amber-200">Required</span>
+              </th>
+              <th scope="col" class="px-3 py-3 font-semibold text-white">
+                Smiles
+                <span class="block text-xs font-normal text-amber-200">Required</span>
+              </th>
+              <th scope="col" class="px-3 py-3 font-semibold text-white">
+                Sequence W/O signal peptide
+                <span class="block text-xs font-normal text-amber-200">Required</span>
+              </th>
+              <th scope="col" class="px-3 py-3 font-semibold text-white">
+                Affinity Ki (uM)
+                <span class="block text-xs font-normal text-amber-200">Required</span>
+              </th>
+              <th scope="col" class="px-3 py-3 font-semibold text-white">
+                IC50 (uM) (Opcional)
+                <span class="block text-xs font-normal text-amber-200">Optional</span>
+              </th>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-gray-100">
-            <tr>
-              <td class="whitespace-nowrap px-3 py-3">octadecanol</td>
-              <td class="whitespace-nowrap px-3 py-3">LbotPBP1</td>
-              <td class="whitespace-nowrap px-3 py-3">CCCCC...</td>
-              <td class="whitespace-nowrap px-3 py-3">SKEVVKDM...</td>
-              <!-- <td class="whitespace-nowrap px-3 py-3">7</td> -->
-              <!-- <td class="whitespace-nowrap px-3 py-3">7</td> -->
-              <td class="whitespace-nowrap px-3 py-3">4.40</td>
-              <td class="whitespace-nowrap px-3 py-3">50.0</td>
+          <tbody class="bg-white divide-y divide-gray-100 text-sm">
+            <tr class="bg-green-50">
+              <td class="whitespace-nowrap px-4 py-3 sm:pl-6 text-gray-700">octadecanol</td>
+              <td class="whitespace-nowrap px-3 py-3 text-[#6B4B38] font-medium">LbotPBP1</td>
+              <td class="whitespace-nowrap px-3 py-3 text-gray-700 font-mono text-xs">CCCCCCCCCCCCCCCCCCCO</td>
+              <td class="whitespace-nowrap px-3 py-3 text-gray-700 font-mono text-xs">SKEVVKDMXXXXXXXX...</td>
+              <td class="whitespace-nowrap px-3 py-3 text-gray-700">4.40</td>
+              <td class="whitespace-nowrap px-3 py-3 text-gray-400 italic">50.0</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p>
+
+      <!-- NOTA VERDE BAJO LA TABLA -->
+      <p class="text-xs text-gray-500 mb-5 pl-1">
+        🟢 The green row is an example — replace it with your own data. You may add as many rows as needed below it.
+        The <span class="italic">IC50 (uM) (Opcional)</span> column can be left empty if not available.
+      </p>
+
+      <!-- DESCRIPCIÓN DE CADA COLUMNA -->
+      <div class="mb-6 rounded-lg border border-gray-200 bg-white divide-y divide-gray-100 text-sm">
+        <div class="px-4 py-2 bg-gray-50 rounded-t-lg">
+          <p class="font-semibold text-gray-700 text-xs uppercase tracking-wider">Column descriptions</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0 divide-y divide-gray-100 sm:divide-y-0">
+          <div class="flex gap-3 px-4 py-3 border-b border-gray-100">
+            <span class="mt-0.5 text-[#6B4B38]">●</span>
+            <div>
+              <p class="font-semibold text-gray-800">Compound name</p>
+              <p class="text-gray-500">Common or IUPAC name of the volatile organic compound (VOC).</p>
+            </div>
+          </div>
+          <div class="flex gap-3 px-4 py-3 border-b border-gray-100">
+            <span class="mt-0.5 text-[#6B4B38]">●</span>
+            <div>
+              <p class="font-semibold text-gray-800">Protein name</p>
+              <p class="text-gray-500">Identifier of the odorant-binding protein (OBP/PBP/GOBP).</p>
+            </div>
+          </div>
+          <div class="flex gap-3 px-4 py-3 border-b border-gray-100">
+            <span class="mt-0.5 text-[#6B4B38]">●</span>
+            <div>
+              <p class="font-semibold text-gray-800">Smiles</p>
+              <p class="text-gray-500">SMILES string representing the chemical structure of the compound.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 px-4 py-3 border-b border-gray-100">
+            <span class="mt-0.5 text-[#6B4B38]">●</span>
+            <div>
+              <p class="font-semibold text-gray-800">Sequence W/O signal peptide</p>
+              <p class="text-gray-500">Full amino acid sequence of the protein, <strong>without</strong> the signal peptide.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 px-4 py-3 border-b border-gray-100">
+            <span class="mt-0.5 text-[#6B4B38]">●</span>
+            <div>
+              <p class="font-semibold text-gray-800">Affinity Ki (uM)</p>
+              <p class="text-gray-500">Binding affinity constant (Ki) in micromolar. Numeric value, e.g. <code class="bg-gray-100 px-1 rounded">4.40</code>. Range: 0.01–500.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 px-4 py-3">
+            <span class="mt-0.5 text-gray-400">○</span>
+            <div>
+              <p class="font-semibold text-gray-600">IC50 (uM) (Opcional)</p>
+              <p class="text-gray-500">IC50 in micromolar. Leave the cell <strong>empty</strong> if not available — do not delete the column header.</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <form action="/contribute/upload_excel" method="post" enctype="multipart/form-data">
         <div class="mb-4">
