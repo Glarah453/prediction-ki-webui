@@ -8,6 +8,7 @@ import uuid
 import os
 import io
 import pandas as pd
+from pathlib import Path
 from typing import Optional
 # from sqlalchemy.orm import Session
 # from app.db.database import SessionLocal
@@ -244,12 +245,19 @@ def insert_interaction(
     # finally:
     #     db.close()
 
-@router.get("/download-template")
+
+
+@router.get("/download_template")
 async def download_template():
 
-    BASE_DIR = Path.cwd()
+    project_root = Path(__file__).resolve().parents[2]
 
-    file_path = BASE_DIR / "static" / "templates" / "plantilla.xlsx"
+    file_path = (
+        project_root
+        / "original_data"
+        / "plantillas"
+        / "data_contribution_template.xlsx"
+    )
 
     if not file_path.exists():
         raise HTTPException(
@@ -259,6 +267,7 @@ async def download_template():
 
     return FileResponse(
         path=file_path,
-        filename="plantilla.xlsx",
+        filename="data_contribution_template.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        
     )
