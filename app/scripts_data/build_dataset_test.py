@@ -40,11 +40,13 @@ def training_pair():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
+                TrainingPair.id,
                 TrainingPair.user_id,
                 TrainingPair.voc_id,
                 # User.country,
                 # User.institute,
                 TrainingPair.protein_id,
+                TrainingPair.ic50,
                 TrainingPair.affinity,
                 # TrainingPair.version_set,
             ).all()
