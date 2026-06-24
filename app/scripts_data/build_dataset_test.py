@@ -667,10 +667,15 @@ def change_data_VOC():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
-                VOCFeaturesMordred.voc_id,
+                ChangeDataProtein.id,
+                ChangeDataProtein.user_id,
+                ChangeDataProtein.protein_id,
+                ChangeDataProtein.column_name,
+                ChangeDataProtein.old_value,
+                ChangeDataProtein.new_value,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
-                VOCFeaturesMordred.features,
+                ChangeDataProtein.date_edit,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
@@ -682,7 +687,7 @@ def change_data_VOC():
         
 
 
-        df = pd.DataFrame(query, columns=["voc_id", "features"])
+        df = pd.DataFrame(query, columns=["id", "user_id", "protein_id", "column_name", "old_value", "new_value", "date_edit"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
