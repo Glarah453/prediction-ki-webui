@@ -721,12 +721,15 @@ def change_data_TrainingPair():
     try:
         query = db.query(
                 # Usuario que hizo el cambio
-                # User.id,
-                # User.username,
-                VOCFeaturesMordred.voc_id,
+                ChangeDataVOC.id,
+                ChangeDataVOC.user_id,
+                ChangeDataVOC.voc_id,
+                ChangeDataVOC.column_name,
+                ChangeDataVOC.old_value,
+                ChangeDataVOC.new_value,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
-                VOCFeaturesMordred.features,
+                ChangeDataVOC.date_edit,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
