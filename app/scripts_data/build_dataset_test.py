@@ -723,7 +723,7 @@ def change_data_TrainingPair():
                 # Usuario que hizo el cambio
                 ChangeDataTrainingPairs.id,
                 ChangeDataTrainingPairs.user_id,
-                ChangeDataTrainingPairs.voc_id,
+                ChangeDataTrainingPairs.training_pair_id,
                 ChangeDataTrainingPairs.column_name,
                 ChangeDataTrainingPairs.old_value,
                 ChangeDataTrainingPairs.new_value,
