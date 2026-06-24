@@ -739,7 +739,7 @@ def change_data_TrainingPair():
         
 
 
-        df = pd.DataFrame(query, columns=["id", "user_id", "voc_id", "column_name", "old_value", "new_value", "date_edit"])
+        df = pd.DataFrame(query, columns=["id", "user_id", "training_pair_id", "column_name", "old_value", "new_value", "date_edit"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
