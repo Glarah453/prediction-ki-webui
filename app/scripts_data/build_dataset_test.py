@@ -59,7 +59,7 @@ def training_pair():
             
         # return query
         #
-        df = pd.DataFrame(query, columns=["user_id","voc_id","protein_id", "affinity"])
+        df = pd.DataFrame(query, columns=[ "id", "user_id", "voc_id", "protein_id", "ic50", "affinity", "version_set"])
         print("Dataset TrainingPair crudo:\n", df.shape)
         print(df)
 
