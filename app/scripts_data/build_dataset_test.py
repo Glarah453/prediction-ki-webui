@@ -49,6 +49,8 @@ def training_pair():
                 TrainingPair.ic50,
                 TrainingPair.affinity,
                 TrainingPair.version_set,
+                TrainingPair.created_it,
+                TrainingPair.last_edit,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
@@ -59,7 +61,7 @@ def training_pair():
             
         # return query
         #
-        df = pd.DataFrame(query, columns=[ "id", "user_id", "voc_id", "protein_id", "ic50", "affinity", "version_set"])
+        df = pd.DataFrame(query, columns=[ "id", "user_id", "voc_id", "protein_id", "ic50", "affinity", "version_set", "created_it", "last_edit"])
         print("Dataset TrainingPair crudo:\n", df.shape)
         print(df)
 
