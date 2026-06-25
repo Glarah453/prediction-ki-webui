@@ -28,7 +28,7 @@ from app.db.models import (
 
 # Definir una vez
 BASE_DIR = Path(__file__).parent.parent
-ORIGINAL_DATA = BASE_DIR / "original_data"
+ORIGINAL_DATA = BASE_DIR / "original_data" / "XLSX data"
 
 
 def training_pair():
