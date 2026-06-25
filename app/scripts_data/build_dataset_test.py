@@ -96,6 +96,8 @@ def smina_training_pair():
                 SminaTrainingPair.protein_id,
                 SminaTrainingPair.feature_set,
                 SminaTrainingPair.features,
+                SminaTrainingPair.created_it,
+                SminaTrainingPair.last_edit,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
@@ -107,7 +109,7 @@ def smina_training_pair():
         
 
 
-        df = pd.DataFrame(query, columns=["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "features"])
+        df = pd.DataFrame(query, columns=["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "features", "created_it", "last_edit"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
