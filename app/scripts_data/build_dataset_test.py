@@ -86,11 +86,13 @@ def smina_training_pair():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
+                SminaTrainingPair.id,
                 SminaTrainingPair.user_id,
                 SminaTrainingPair.training_pair_id,
                 SminaTrainingPair.voc_id,
                 # User.institute,
                 SminaTrainingPair.protein_id,
+                SminaTrainingPair.feature_set,
                 SminaTrainingPair.features,
                 # TrainingPair.version_set,
             ).all()
@@ -103,7 +105,7 @@ def smina_training_pair():
         
 
 
-        df = pd.DataFrame(query, columns=["user_id","training_pair_id","voc_id","protein_id", "features"])
+        df = pd.DataFrame(query, columns=["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "features"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
