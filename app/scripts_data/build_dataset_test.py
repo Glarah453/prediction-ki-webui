@@ -145,10 +145,13 @@ def smina_descriptor_pair():
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
+                SminaDescriptorsPair.id,
                 SminaDescriptorsPair.voc_name,
                 SminaDescriptorsPair.protein_name,
                 SminaDescriptorsPair.feature_set,
                 SminaDescriptorsPair.features,
+                SminaDescriptorsPair.created_it,
+                SminaDescriptorsPair.last_edit,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
@@ -160,7 +163,7 @@ def smina_descriptor_pair():
         
 
 
-        df = pd.DataFrame(query, columns=["user_id","training_pair_id","voc_id","protein_id", "features"])
+        df = pd.DataFrame(query, columns=["id", "voc_name", "protein_name", "feature_set", "features", "created_it", "last_edit"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
