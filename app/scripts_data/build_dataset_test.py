@@ -48,6 +48,7 @@ def training_pair():
                 TrainingPair.protein_id,
                 TrainingPair.ic50,
                 TrainingPair.affinity,
+                TrainingPair.version_set,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
