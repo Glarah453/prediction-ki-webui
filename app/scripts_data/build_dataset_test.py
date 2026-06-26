@@ -401,11 +401,14 @@ def mordred_descriptors():
         query = db.query(
                 # Usuario que hizo el cambio
                 # User.id,
+                VOCFeaturesMordred.id,
                 VOCFeaturesMordred.user_id,
                 VOCFeaturesMordred.voc_id,
                 VOCFeaturesMordred.feature_set,
                 # VOCFeaturesMordred.protein_id,
                 VOCFeaturesMordred.features,
+                VOCFeaturesMordred.created_it,
+                VOCFeaturesMordred.last_edit,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
@@ -417,7 +420,7 @@ def mordred_descriptors():
         
 
 
-        df = pd.DataFrame(query, columns=["user_id", "voc_id", "feature_set", "features"])
+        df = pd.DataFrame(query, columns=["id", "user_id", "voc_id", "feature_set", "features"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
