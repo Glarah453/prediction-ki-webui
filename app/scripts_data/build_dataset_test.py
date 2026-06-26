@@ -268,6 +268,7 @@ def cov_descriptors():
                 # User.id,
                 # User.username,
                 # VOC.id,
+                VOC.id,
                 VOC.user_id,
                 VOC.name.label('Compound name'),
                 VOC.smile.label('Smiles'),
@@ -315,7 +316,7 @@ def cov_descriptors():
         # print("y_test:", data["y_test"].shape)
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
-        df.to_excel(ORIGINAL_DATA / "cov_descriptors_normalized11.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_cov_descriptors.xlsx", index=False)
         print("Dataset Covs_descriptors Guardado.....")
 
     finally:
