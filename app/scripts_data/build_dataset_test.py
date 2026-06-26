@@ -466,6 +466,8 @@ def users():
                 User.is_verified,
                 User.verification_code,
                 User.code_expires_at,
+                User.created_it,
+                User.last_edit,
                 # TrainingPair.version_set,
             ).all()
             # .join(VOC, ChangeDataVOC.voc_id == VOC.id)
