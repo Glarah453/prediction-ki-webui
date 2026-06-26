@@ -760,12 +760,12 @@ def change_data_TrainingPair():
 
 
         df = pd.DataFrame(query, columns=["id", "user_id", "training_pair_id", "column_name", "old_value", "new_value", "date_edit"])
-        df = pd.concat([
-            df.drop(columns="features"),
-            df["features"].apply(pd.Series)
-        ], axis=1)
-
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = pd.concat([
+        #     df.drop(columns="features"),
+        #     df["features"].apply(pd.Series)
+        # ], axis=1)
+        #
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
