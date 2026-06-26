@@ -479,7 +479,7 @@ def users():
         
 
 
-        df = pd.DataFrame(query, columns=["id", "email", "password_hash", "photo_url", "role", "is_verified", "verification_code", "code_expires_at", "created_it", "last_edit"])
+        df = pd.DataFrame(query, columns=["id", "email", "password_hash", "photo_url", "role", "is_verified", "verification_code", "code_expires_at", "code_expires_at", "last_edit"])
         # df = pd.concat([
         #     df.drop(columns="features"),
         #     df["features"].apply(pd.Series)
@@ -579,6 +579,7 @@ def news():
                 News.created_at,
                 News.updated_at,
                 News.published_at,
+
                 News.author_id,
                 # TrainingPair.version_set,
             ).all()
