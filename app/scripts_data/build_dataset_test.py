@@ -420,7 +420,7 @@ def mordred_descriptors():
         
 
 
-        df = pd.DataFrame(query, columns=["id", "user_id", "voc_id", "feature_set", "features"])
+        df = pd.DataFrame(query, columns=["id", "user_id", "voc_id", "feature_set", "features", "features", "features"])
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
