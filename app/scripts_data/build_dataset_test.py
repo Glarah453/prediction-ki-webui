@@ -349,6 +349,8 @@ def obp_descriptors():
                 Protein.source_pdb.label('protein_pdb'),
                 Protein.source_pdbqt.label('protein_pdbqt'),
                 Protein.is_new.label('is_new'),
+                Protein.created_it,
+                Protein.last_edit,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
                 ProteinFeatures.features,
