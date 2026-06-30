@@ -277,6 +277,8 @@ def cov_descriptors():
                 VOC.source_pdb.label('ligand_pdb'),
                 VOC.source_mol2.label('ligand_mol2'),
                 VOC.source_pdbqt.label('ligand_pdbqt'),
+                VOC.created_it,
+                VOC.last_edit,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
                 VOCFeatures.features,
