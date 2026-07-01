@@ -41,13 +41,9 @@ SMINA_DESCRIPTOR_EXCEL = "original_data/dataset_smina_descriptors.xlsx"
 VOC_MORDRED_EXCEL = "original_data/dataset_mordred_proccesed.xlsx"
 # VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered2.xlsx"
 
-# ==============================
-# LOAD TRAINING PAIRS
-# ==============================
 
-def create_smina_pairs():
-    SminaDescriptorsPair.metadata.create_all(bind=engine)
-    print("✔ Tabla creada correctamente")
+
+
 # ==============================
 # CREATE TABLES
 # ==============================
@@ -82,28 +78,28 @@ def insert_user_zero(db: Session) -> User:
     db.commit()
     print(f"✔  Usuario Insertado!!!")
 
-# ==============================
-# HELPERS
-# ==============================
-def get_or_create_voc(db: Session, name: str, smile: str, source_pdb: str, source_mol2: str, source_pdbqt: str) -> VOC:
-    voc = db.query(VOC).filter_by(name=name).first()
-    if not voc:
-        voc = VOC(name=name, smile=smile, source_pdb=source_pdb, source_mol2=source_mol2, source_pdbqt=source_pdbqt)
-        db.add(voc)
-        db.commit()
-        db.refresh(voc)
-    return voc
-
-
-def get_or_create_protein(db: Session, name: str, sequence: str, source_pdb: str, source_pdbqt: str) -> Protein:
-    protein = db.query(Protein).filter_by(name=name).first()
-    if not protein:
-        # protein = Protein(name=name, sequence=sequence, is_new=False)
-        protein = Protein(name=name, sequence=sequence, source_pdb=source_pdb, source_pdbqt=source_pdbqt)
-        db.add(protein)
-        db.commit()
-        db.refresh(protein)
-    return protein
+# # ==============================
+# # HELPERS
+# # ==============================
+# def get_or_create_voc(db: Session, name: str, smile: str, source_pdb: str, source_mol2: str, source_pdbqt: str) -> VOC:
+#     voc = db.query(VOC).filter_by(name=name).first()
+#     if not voc:
+#         voc = VOC(name=name, smile=smile, source_pdb=source_pdb, source_mol2=source_mol2, source_pdbqt=source_pdbqt)
+#         db.add(voc)
+#         db.commit()
+#         db.refresh(voc)
+#     return voc
+#
+#
+# def get_or_create_protein(db: Session, name: str, sequence: str, source_pdb: str, source_pdbqt: str) -> Protein:
+#     protein = db.query(Protein).filter_by(name=name).first()
+#     if not protein:
+#         # protein = Protein(name=name, sequence=sequence, is_new=False)
+#         protein = Protein(name=name, sequence=sequence, source_pdb=source_pdb, source_pdbqt=source_pdbqt)
+#         db.add(protein)
+#         db.commit()
+#         db.refresh(protein)
+#     return protein
 
 
 # ==============================
