@@ -444,7 +444,7 @@ def mordred_descriptors():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel(ORIGINAL_DATA / "dataset_mordred_proccesed.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_mordred_descriptors.xlsx", index=False)
         print("Dataset VOCFeaturesMordred Guardado.....")
 
     finally:
