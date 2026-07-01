@@ -109,7 +109,8 @@ def load_vocs(db: Session):
     df = pd.read_excel(VOC_EXCEL)
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
-    base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+    # base_cols = ["id", "user_id","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+    base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "features"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
@@ -118,13 +119,17 @@ def load_vocs(db: Session):
         # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
         # if not voc:
         voc = VOC(
+            id=row["id"],
+            user_id=row["user_id"],
             name=row["Compound name"],
             smile=row["Smiles"], 
             obps=row["OBPs"],
             molecular_formula=row["Molecular formula"],
             source_pdb=row["ligand_pdb"],
             source_mol2=row["ligand_mol2"],
-            source_pdbqt=row["ligand_pdbqt"]
+            source_pdbqt=row["ligand_pdbqt"],
+            created_it=row["created_it"],
+            last_edit=row["last_edit"]
         )
         db.add(voc)
         # db.commit()
@@ -152,9 +157,12 @@ def load_vocs(db: Session):
         features = row[descriptor_cols].to_dict()
 
         record = VOCFeatures(
+            user_id=row["user_id"],
             voc_id=voc.id,
-            feature_set=VOC_FEATURE_SET,
-            features=features
+            feature_set=row["user_id"],
+            features=features,
+            created_it=row["created_it_features"],
+            last_edit=row["last_edit_features"],
         )
         db.add(record)
         count += 1
