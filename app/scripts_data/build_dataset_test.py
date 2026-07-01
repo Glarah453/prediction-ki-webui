@@ -283,6 +283,7 @@ def cov_descriptors():
                 # VOCFeaturesMordred.protein_id,
                 VOCFeatures.created_it.label('created_it_features'),
                 VOCFeatures.last_edit.label('last_edit_features'),
+                VOCFeatures.feature_set,
                 VOCFeatures.features,
                 # TrainingPair.version_set,
             )
@@ -296,7 +297,7 @@ def cov_descriptors():
 
 
         # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
-        base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "features"]
+        base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
         # df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.DataFrame(query, columns=base_cols)
         df = pd.concat([
