@@ -18,6 +18,13 @@ from app.db.models import (
 from app.db.database import SessionLocal
 import time
 import os
+from pathlib import Path
+
+
+# Definir una vez
+BASE_DIR = Path(__file__).parent.parent
+ORIGINAL_DATA = BASE_DIR / "original_data" / "XLSX data"
+
 
 
 VOC_FEATURE_SET = "padelpy_v1"
@@ -27,7 +34,12 @@ VOC_FEATURE_MORDRED_SET = "mordred_v1"
 
 # SMINA_EXCEL = "original_data/dataset_smina - 1458x3057.xlsx"
 # VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
-VOC_EXCEL = "original_data/cov_descriptors_normalized11.xlsx"
+# VOC_EXCEL = "original_data/cov_descriptors_normalized11.xlsx"
+VOC_EXCEL = ORIGINAL_DATA / "dataset_cov_descriptors.xlsx"
+
+
+
+
 VOC_IOBPDB_EXCEL = "original_data/df_obps_covs_info_all_filtrered_recorted.xlsx"
 # PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
 PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors111.xlsx"
@@ -110,7 +122,7 @@ def load_vocs(db: Session):
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     # base_cols = ["id", "user_id","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
-    base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "features"]
+    base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
@@ -159,7 +171,7 @@ def load_vocs(db: Session):
         record = VOCFeatures(
             user_id=row["user_id"],
             voc_id=voc.id,
-            feature_set=row["user_id"],
+            feature_set=row["feature_set"],
             features=features,
             created_it=row["created_it_features"],
             last_edit=row["last_edit_features"],
