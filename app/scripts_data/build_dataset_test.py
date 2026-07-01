@@ -281,6 +281,8 @@ def cov_descriptors():
                 VOC.last_edit,
                 # User.institute,
                 # VOCFeaturesMordred.protein_id,
+                VOCFeatures.created_it.label('ligand_pdbqt'),
+                VOCFeatures.last_edit.label('ligand_pdbqt'),
                 VOCFeatures.features,
                 # TrainingPair.version_set,
             )
