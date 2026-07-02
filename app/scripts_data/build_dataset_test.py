@@ -372,7 +372,7 @@ def obp_descriptors():
             
         
 
-        base_cols = ["id", "user_id", "Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt", "is_new", "created_it", "last_edit", "created_it_features", "last_edit_features", "features"]
+        base_cols = ["id", "user_id", "Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt", "is_new", "created_it", "last_edit", "created_it_features", "last_edit_features", "features", "features"]
 
         # df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.DataFrame(query, columns=base_cols)
