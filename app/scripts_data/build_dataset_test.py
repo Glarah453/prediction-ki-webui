@@ -361,6 +361,7 @@ def obp_descriptors():
                 ProteinFeatures.created_it.label('created_it_features'),
                 ProteinFeatures.last_edit.label('last_edit_features'),
                 ProteinFeatures.features,
+                ProteinFeatures.features,
                 # TrainingPair.version_set,
             )
             .join(Protein, ProteinFeatures.protein_id == Protein.id).all()
