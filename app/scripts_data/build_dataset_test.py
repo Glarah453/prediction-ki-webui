@@ -360,7 +360,7 @@ def obp_descriptors():
                 # VOCFeaturesMordred.protein_id,
                 ProteinFeatures.created_it.label('created_it_features'),
                 ProteinFeatures.last_edit.label('last_edit_features'),
-                ProteinFeatures.features,
+                ProteinFeatures.feature_set,
                 ProteinFeatures.features,
                 # TrainingPair.version_set,
             )
