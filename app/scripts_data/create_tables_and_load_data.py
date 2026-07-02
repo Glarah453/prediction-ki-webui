@@ -122,7 +122,9 @@ def load_vocs(db: Session):
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     # base_cols = ["id", "user_id","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
-    base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
+    # base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
+    base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set"]
+
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
@@ -247,7 +249,8 @@ def load_proteins(db: Session):
     # base_cols = ["Binding Protein Name", "AA Sequence W/O signal peptide", "protein_pdb", "protein_pdbqt"]
     # base_cols = ["Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt"]
 
-    base_cols = ["id", "user_id", "Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt", "is_new", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
+    # base_cols = ["id", "user_id", "Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt", "is_new", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
+    base_cols = ["id", "user_id", "Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt", "is_new", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set"]
 
 
     descriptor_cols = [c for c in df.columns if c not in base_cols]
@@ -267,6 +270,8 @@ def load_proteins(db: Session):
         # if not protein:
             # protein = Protein(name=name, sequence=sequence, is_new=False)
         protein = Protein(
+            id=row["id"],
+            user_id=row["user_id"],
             name=row["Binding Protein Name"],
             sequence=row["AA Sequence W/O signal peptide"],
             binding_protein_type=row["Binding Protein Type"],
@@ -279,7 +284,10 @@ def load_proteins(db: Session):
             assession_number_id=row["Accession number / ID"],
             unitprot_id=row["UniProtID"],
             source_pdb=row["protein_pdb"],
-            source_pdbqt=row["protein_pdbqt"]
+            source_pdbqt=row["protein_pdbqt"],
+            is_new=row["is_new"],
+            created_it=row["created_it"],
+            last_edit=row["last_edit"]
         )
         db.add(protein)
         # db.commit()
