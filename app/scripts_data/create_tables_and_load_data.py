@@ -302,9 +302,12 @@ def load_proteins(db: Session):
         features = row[descriptor_cols].to_dict()
 
         record = ProteinFeatures(
-            protein_id=protein.id,
-            feature_set=PROTEIN_FEATURE_SET,
-            features=features
+            user_id=row["user_id"],
+            protein_id=voc.id,
+            feature_set=row["feature_set"],
+            features=features,
+            created_it=row["created_it_features"],
+            last_edit=row["last_edit_features"],
         )
         db.add(record)
         count += 1
