@@ -111,13 +111,15 @@ def load_users(db: Session):
         # if not voc:
         user = User(
             id=row["id"],
-            user_id=row["user_id"],
-            name=row["Compound name"],
-            smile=row["Smiles"], 
-            cas_number=row["CAS-number"],
-            obps=row["OBPs"],
-            molecular_formula=row["Molecular formula"],
-            dated_it=row["dated_it"]
+            email=row["email"],
+            password_hash=row["password_hash"],
+            photo_url=row["photo_url"], 
+            role=row["role"],
+            is_verified=row["is_verified"],
+            verification_code=row["verification_code"],
+            code_expires_at=row["code_expires_at"],
+            created_it=row["created_it"],
+            last_edit=row["last_edit"]
         )
         db.add(user)
         # db.commit()
