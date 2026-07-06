@@ -35,6 +35,10 @@ VOC_FEATURE_MORDRED_SET = "mordred_v1"
 # SMINA_EXCEL = "original_data/dataset_smina - 1458x3057.xlsx"
 # VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
 # VOC_EXCEL = "original_data/cov_descriptors_normalized11.xlsx"
+USERS_EXCEL = ORIGINAL_DATA_XLSX / "dataset_users.xlsx"
+
+SESSIONS_EXCEL = ORIGINAL_DATA_XLSX / "dataset_sessions.xlsx"
+
 VOC_EXCEL = ORIGINAL_DATA_XLSX / "dataset_cov_descriptors.xlsx"
 
 VOC_IOBPDB_EXCEL = ORIGINAL_DATA_XLSX / "dataset_cov_iobpdb.xlsx"
@@ -46,9 +50,9 @@ PROTEIN_EXCEL = ORIGINAL_DATA_XLSX / "dataset_obps_descriptors.xlsx"
 
 
 
-VOC_IOBPDB_EXCEL = "original_data/df_obps_covs_info_all_filtrered_recorted.xlsx"
-# PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
-PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors111.xlsx"
+# VOC_IOBPDB_EXCEL = "original_data/df_obps_covs_info_all_filtrered_recorted.xlsx"
+# # PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
+# PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors111.xlsx"
 # TRAIN_EXCEL = "original_data/dataset_original_44_normalized.xlsx"
 TRAIN_EXCEL = "original_data/dataset_trainingpair_proccesed.xlsx"
 # SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed.xlsx"
