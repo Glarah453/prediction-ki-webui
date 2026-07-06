@@ -39,6 +39,8 @@ VOC_EXCEL = ORIGINAL_DATA_XLSX / "dataset_cov_descriptors.xlsx"
 
 VOC_IOBPDB_EXCEL = ORIGINAL_DATA_XLSX / "dataset_cov_iobpdb.xlsx"
 
+PROTEIN_EXCEL = ORIGINAL_DATA_XLSX / "dataset_obps_descriptors.xlsx"
+
 
 
 
