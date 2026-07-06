@@ -23,7 +23,7 @@ from pathlib import Path
 
 # Definir una vez
 BASE_DIR = Path(__file__).parent.parent
-ORIGINAL_DATA = BASE_DIR / "original_data" / "XLSX data"
+ORIGINAL_DATA_XLSX = BASE_DIR / "original_data" / "XLSX data"
 
 
 
@@ -35,7 +35,11 @@ VOC_FEATURE_MORDRED_SET = "mordred_v1"
 # SMINA_EXCEL = "original_data/dataset_smina - 1458x3057.xlsx"
 # VOC_EXCEL = "original_data/cov_descriptors_normalized1.xlsx"
 # VOC_EXCEL = "original_data/cov_descriptors_normalized11.xlsx"
-VOC_EXCEL = ORIGINAL_DATA / "dataset_cov_descriptors.xlsx"
+VOC_EXCEL = ORIGINAL_DATA_XLSX / "dataset_cov_descriptors.xlsx"
+
+VOC_IOBPDB_EXCEL = ORIGINAL_DATA_XLSX / "dataset_cov_iobpdb.xlsx"
+
+
 
 
 
