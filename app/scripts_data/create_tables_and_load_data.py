@@ -197,11 +197,14 @@ def load_vocs_iobpdb(db: Session):
         # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
         # if not voc:
         voc = VOCiOBPdb(
+            id=row["id"],
+            user_id=row["user_id"],
             name=row["Compound name"],
             smile=row["Smiles"], 
             cas_number=row["CAS-number"],
             obps=row["OBPs"],
-            molecular_formula=row["Molecular formula"]
+            molecular_formula=row["Molecular formula"],
+            dated_it=row["dated_it"]
         )
         db.add(voc)
         # db.commit()
