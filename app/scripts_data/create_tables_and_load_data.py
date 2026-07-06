@@ -96,6 +96,68 @@ def insert_user_zero(db: Session) -> User:
     db.commit()
     print(f"✔  Usuario Insertado!!!")
 
+
+
+def load_users(db: Session):
+    df = pd.read_excel(USERS_EXCEL)
+
+    # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
+    # descriptor_cols = [c for c in df.columns if c not in base_cols]
+    # df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    #
+    count = 0
+    for _, row in df.iterrows():
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        # if not voc:
+        user = User(
+            id=row["id"],
+            user_id=row["user_id"],
+            name=row["Compound name"],
+            smile=row["Smiles"], 
+            cas_number=row["CAS-number"],
+            obps=row["OBPs"],
+            molecular_formula=row["Molecular formula"],
+            dated_it=row["dated_it"]
+        )
+        db.add(user)
+        # db.commit()
+        db.flush()   # ⬅ NO commit aquí
+        # db.refresh(voc)
+        # voc = get_or_create_voc(
+        #     db, 
+        #     row["Compound name"], 
+        #     row["Smiles"], 
+        #     row["ligand_pdb"], 
+        #     row["ligand_mol2"], 
+        #     row["ligand_pdbqt"]
+        # )
+
+        # exists = (
+        #     db.query(VOCFeatures)
+        #     .filter_by(voc_id=voc.id, feature_set=VOC_FEATURE_SET)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        # features = row[descriptor_cols].dropna().to_dict()
+        # features = row[descriptor_cols].fillna(0).to_dict()
+        # features = row[descriptor_cols].to_dict()
+        #
+        # record = VOCFeatures(
+        #     voc_id=voc.id,
+        #     feature_set=VOC_FEATURE_SET,
+        #     features=features
+        # )
+        # db.add(record)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} Users cargados")
+
+
+
+
 # # ==============================
 # # HELPERS
 # # ==============================
@@ -320,7 +382,7 @@ def load_proteins(db: Session):
 
         record = ProteinFeatures(
             user_id=row["user_id"],
-            protein_id=voc.id,
+            protein_id=protein.id,
             feature_set=row["feature_set"],
             features=features,
             created_it=row["created_it_features"],
