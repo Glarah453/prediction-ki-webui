@@ -524,7 +524,7 @@ def load_news(db: Session):
         # if exists:
         #     continue
 
-        pair = News(
+        new = News(
             id=row["id"],
             title=row["title"],
             slug=row["slug"],
@@ -539,7 +539,7 @@ def load_news(db: Session):
             published_at=row["published_at"],
             author_id=row["author_id"]
         )
-        db.add(pair)
+        db.add(new)
         count += 1
 
     db.commit()
