@@ -464,7 +464,7 @@ def load_vocs_features_mordred(db: Session):
     df = pd.read_excel(VOC_MORDRED_EXCEL)
 
     # base_cols = ["Compound name"]
-    base_cols = ["voc_id"]
+    base_cols = ["id", "user_id", "voc_id", "feature_set", "features", "created_it", "last_edit"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
 
@@ -486,8 +486,12 @@ def load_vocs_features_mordred(db: Session):
         features = row[descriptor_cols].to_dict()
 
         record = VOCFeaturesMordred(
+            id=row["voc_id"],
+            user_id=row["voc_id"],
             voc_id=row["voc_id"],
-            feature_set=VOC_FEATURE_MORDRED_SET,
+            feature_set=row["voc_id"],
+            created_it=VOC_FEATURE_MORDRED_SET,
+            last_edit=VOC_FEATURE_MORDRED_SET,
             features=features
         )
         db.add(record)
