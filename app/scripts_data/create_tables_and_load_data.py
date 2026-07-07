@@ -490,9 +490,9 @@ def load_vocs_features_mordred(db: Session):
             id=row["id"],
             user_id=row["user_id"],
             voc_id=row["voc_id"],
-            feature_set=row["voc_id"],
-            created_it=VOC_FEATURE_MORDRED_SET,
-            last_edit=VOC_FEATURE_MORDRED_SET,
+            feature_set=row["feature_set"],
+            created_it=row["created_it"],
+            last_edit=row["last_edit"],
             features=features
         )
         db.add(record)
