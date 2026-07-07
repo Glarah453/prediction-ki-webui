@@ -51,8 +51,9 @@ VOC_IOBPDB_EXCEL = ORIGINAL_DATA_XLSX / "dataset_cov_iobpdb.xlsx"
 
 PROTEIN_EXCEL = ORIGINAL_DATA_XLSX / "dataset_obps_descriptors.xlsx"
 
+VOC_MORDRED_EXCEL = ORIGINAL_DATA_XLSX / "dataset_mordred_descriptors.xlsx"
 
-
+NEWS_EXCEL = ORIGINAL_DATA_XLSX / "dataset_news.xlsx"
 
 
 
@@ -66,7 +67,7 @@ SMINA_EXCEL = "original_data/dataset_sminatrainingpair_proccesed.xlsx"
 SMINA_DESCRIPTOR_EXCEL = "original_data/dataset_smina_descriptors.xlsx"
 # SMINA_EXCEL = "original_data/dataset_smina_normalized_renamed2.xlsx"
 # VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered.xlsx"
-VOC_MORDRED_EXCEL = "original_data/dataset_mordred_proccesed.xlsx"
+# VOC_MORDRED_EXCEL = "original_data/dataset_mordred_proccesed.xlsx"
 # VOC_MORDRED_EXCEL = "original_data/dataset_mordred_ordered2.xlsx"
 
 
