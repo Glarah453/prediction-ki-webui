@@ -502,6 +502,51 @@ def load_vocs_features_mordred(db: Session):
     print(f"✔  {count} Descriptores de Mordred cargados")
 
 
+
+
+def load_news(db: Session):
+    df = pd.read_excel(NEWS_EXCEL)
+
+    count = 0
+    for _, row in df.iterrows():
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
+        #
+        # if not voc or not protein:
+        #     print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
+        #     continue
+
+        # exists = (
+        #     db.query(TrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        pair = News(
+            id=row["id"],
+            title=row["title"],
+            slug=row["slug"],
+            summary=row["summary"],
+            body=row["body"],
+            category=row["category"],
+            cover_image=row["cover_image"],
+            is_published=row["is_published"],
+            is_featured=row["is_featured"],
+            created_at=row["created_at"],
+            updated_at=row["updated_at"],
+            published_at=row["published_at"],
+            author_id=row["author_id"]
+        )
+        db.add(pair)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} News cargados")
+
+
+
 # ==============================
 # LOAD SMINA TRAINING PAIRS
 # ==============================
