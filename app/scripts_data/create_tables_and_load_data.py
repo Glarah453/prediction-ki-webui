@@ -5,15 +5,21 @@ import pandas as pd
 from sqlalchemy.orm import Session
 from app.db.models import (
     User,
-    VOC, 
+    Sessions,
+    Protein,
+    ProteinFeatures,
+    VOC,
+    VOCFeatures,
+    VOCFeaturesMordred,
     VOCiOBPdb,
-    Protein, 
-    VOCFeatures, 
-    VOCFeaturesMordred, 
-    ProteinFeatures, 
-    TrainingPair, 
+    News,
+    TrainingPair,
     SminaTrainingPair,
-    SminaDescriptorsPair
+    SminaDescriptorsPair,
+    ChangeDataTrainingPairs,
+    ChangeDataProtein,
+    ChangeDataVOC
+
 )
 from app.db.database import SessionLocal
 import time
