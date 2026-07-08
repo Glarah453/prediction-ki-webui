@@ -224,28 +224,6 @@ def load_sessions(db: Session):
     print(f"✔  {count} Sessions cargados")
 
 
-# # ==============================
-# # HELPERS
-# # ==============================
-# def get_or_create_voc(db: Session, name: str, smile: str, source_pdb: str, source_mol2: str, source_pdbqt: str) -> VOC:
-#     voc = db.query(VOC).filter_by(name=name).first()
-#     if not voc:
-#         voc = VOC(name=name, smile=smile, source_pdb=source_pdb, source_mol2=source_mol2, source_pdbqt=source_pdbqt)
-#         db.add(voc)
-#         db.commit()
-#         db.refresh(voc)
-#     return voc
-#
-#
-# def get_or_create_protein(db: Session, name: str, sequence: str, source_pdb: str, source_pdbqt: str) -> Protein:
-#     protein = db.query(Protein).filter_by(name=name).first()
-#     if not protein:
-#         # protein = Protein(name=name, sequence=sequence, is_new=False)
-#         protein = Protein(name=name, sequence=sequence, source_pdb=source_pdb, source_pdbqt=source_pdbqt)
-#         db.add(protein)
-#         db.commit()
-#         db.refresh(protein)
-#     return protein
 
 
 # ==============================
@@ -681,7 +659,7 @@ def load_smina_training_pairs(db: Session):
             feature_set=row["feature_set"],
             features=features,
             created_it=row["created_it"],
-            last_edit=row["protein_id"]
+            last_edit=row["last_edit"]
         )
 
         db.add(pair)
@@ -756,7 +734,9 @@ def main():
     try:
         start_time = time.time()
         create_tables()
-        insert_user_zero(db)
+        # insert_user_zero(db)
+        load_users(db)
+        load_sessions(db)
         load_vocs(db)
         load_vocs_iobpdb(db)
         load_proteins(db)
@@ -765,6 +745,8 @@ def main():
         load_smina_training_pairs(db)
         # create_smina_pairs()
         load_smina_descriptors_pairs(db)
+
+        load_news(db)
         end_time = time.time()
         print("Time total: ", end_time - start_time)
     finally:
