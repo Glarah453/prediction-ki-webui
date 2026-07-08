@@ -679,12 +679,9 @@ def load_smina_training_pairs(db: Session):
             voc_id=row["voc_id"],
             protein_id=row["protein_id"],
             feature_set=row["feature_set"],
-            protein_id=row["protein_id"],
-            protein_id=row["protein_id"],
-            protein_id=row["protein_id"],
-            protein_id=row["protein_id"],
-            feature_set=SMINA_FEATURE_SET,
-            features=features
+            features=features,
+            created_it=row["created_it"],
+            last_edit=row["protein_id"]
         )
 
         db.add(pair)
