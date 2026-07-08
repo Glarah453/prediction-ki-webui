@@ -204,7 +204,7 @@ def cov_iobpdb():
                 VOCiOBPdb.user_id,
                 VOCiOBPdb.name.label('Compound name'),
                 VOCiOBPdb.smile.label('Smiles'),
-                VOCiOBPdb.cas_number.label('Smiles'),
+                VOCiOBPdb.cas_number.label('CAS-number'),
                 VOCiOBPdb.obps.label('OBPs'),
                 VOCiOBPdb.molecular_formula.label('Molecular formula'),
                 VOCiOBPdb.dated_it,
@@ -226,7 +226,7 @@ def cov_iobpdb():
 
 
         # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
-        base_cols = ["id", "user_id", "Compound name", "Smiles", "Smiles", "OBPs", "Molecular formula", "dated_it"]
+        base_cols = ["id", "user_id", "Compound name", "Smiles", "CAS-number", "OBPs", "Molecular formula", "dated_it"]
         # df = pd.DataFrame(query, columns=["voc_id", "features"])
         df = pd.DataFrame(query, columns=base_cols)
         # df = pd.concat([
