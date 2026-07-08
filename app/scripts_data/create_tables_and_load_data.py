@@ -593,6 +593,51 @@ def load_news(db: Session):
 #     db.commit()
 #     print(f"✔  {count} SminaPairs de entrenamiento cargados")
 
+
+# ==============================
+# LOAD TRAINING PAIRS
+# ==============================
+def load_training_pairs(db: Session):
+    df = pd.read_excel(TRAIN_EXCEL)
+
+    count = 0
+    for _, row in df.iterrows():
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
+        #
+        # if not voc or not protein:
+        #     print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
+        #     continue
+
+        # exists = (
+        #     db.query(TrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        pair = TrainingPair(
+            id=row["id"],
+            user_id=row["user_id"],
+            voc_id=row["voc_id"],
+            protein_id=row["protein_id"],
+            protein_id=row["protein_id"],
+            protein_id=row["protein_id"],
+            protein_id=row["protein_id"],
+            protein_id=row["protein_id"],
+            affinity=row["affinity"]
+        )
+        db.add(pair)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} Pairs de entrenamiento cargados")
+
+
+
+
+
 def load_smina_training_pairs(db: Session):
     df = pd.read_excel(SMINA_EXCEL)
 
@@ -640,40 +685,6 @@ def load_smina_training_pairs(db: Session):
     db.commit()
     print(f"✔ {count} SminaPairs de entrenamiento cargados")
 
-# ==============================
-# LOAD TRAINING PAIRS
-# ==============================
-def load_training_pairs(db: Session):
-    df = pd.read_excel(TRAIN_EXCEL)
-
-    count = 0
-    for _, row in df.iterrows():
-        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
-        # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
-        #
-        # if not voc or not protein:
-        #     print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
-        #     continue
-
-        # exists = (
-        #     db.query(TrainingPair)
-        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
-        #     .first()
-        # )
-        # if exists:
-        #     continue
-
-        pair = TrainingPair(
-            user_id=row["user_id"],
-            voc_id=row["voc_id"],
-            protein_id=row["protein_id"],
-            affinity=row["affinity"]
-        )
-        db.add(pair)
-        count += 1
-
-    db.commit()
-    print(f"✔  {count} Pairs de entrenamiento cargados")
 
 # ==============================
 # LOAD SMINA DESCRIPTORS PAIRS
