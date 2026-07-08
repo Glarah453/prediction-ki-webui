@@ -622,11 +622,11 @@ def load_training_pairs(db: Session):
             user_id=row["user_id"],
             voc_id=row["voc_id"],
             protein_id=row["protein_id"],
-            protein_id=row["protein_id"],
-            protein_id=row["protein_id"],
-            protein_id=row["protein_id"],
-            protein_id=row["protein_id"],
-            affinity=row["affinity"]
+            protein_id=row["ic50"],
+            protein_id=row["affinity"],
+            protein_id=row["version_set"],
+            protein_id=row["created_it"],
+            affinity=row["last_edit"]
         )
         db.add(pair)
         count += 1
