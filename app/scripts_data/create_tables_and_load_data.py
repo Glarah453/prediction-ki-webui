@@ -642,7 +642,9 @@ def load_smina_training_pairs(db: Session):
     df = pd.read_excel(SMINA_EXCEL)
 
     # base_cols = ["Compound name", "protein_name", "affinity"]
-    base_cols = ["user_id","training_pair_id","voc_id", "protein_id"]
+    # base_cols = ["user_id","training_pair_id","voc_id", "protein_id"]
+    # base_cols = ["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "features", "created_it", "last_edit"]
+    base_cols = ["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "created_it", "last_edit"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
     
@@ -671,9 +673,15 @@ def load_smina_training_pairs(db: Session):
         features = row[descriptor_cols].to_dict()
 
         pair = SminaTrainingPair(
+            id=row["id"],   # 🔹 relación directa
             user_id=row["user_id"],   # 🔹 relación directa
             training_pair_id=row["training_pair_id"],   # 🔹 relación directa
             voc_id=row["voc_id"],
+            protein_id=row["protein_id"],
+            feature_set=row["feature_set"],
+            protein_id=row["protein_id"],
+            protein_id=row["protein_id"],
+            protein_id=row["protein_id"],
             protein_id=row["protein_id"],
             feature_set=SMINA_FEATURE_SET,
             features=features
