@@ -681,7 +681,7 @@ def load_smina_descriptors_pairs(db: Session):
     db.commit()
     end_time  = time.time()
     print("Tiempo: ", end_time - start_time)
-    print(f"✔ {count} SminaPairs de entrenamiento cargados")
+    print(f"✔ {count} SminaDescriptorsPair de entrenamiento cargados")
 
 
 
