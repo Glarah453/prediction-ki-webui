@@ -745,7 +745,7 @@ def load_change_data_VOC(db: Session):
         # if exists:
         #     continue
 
-        pair = TrainingPair(
+        pair = ChangeDataVOC(
             id=row["id"],
             user_id=row["user_id"],
             voc_id=row["voc_id"],
@@ -760,7 +760,7 @@ def load_change_data_VOC(db: Session):
         count += 1
 
     db.commit()
-    print(f"✔  {count} Pairs de entrenamiento cargados")    
+    print(f"✔  {count} ChangeDataVOC cargados")    
 
 
 
