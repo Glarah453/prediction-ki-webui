@@ -784,7 +784,7 @@ def load_change_data_TrainingPair(db: Session):
         # if exists:
         #     continue
 
-        pair = TrainingPair(
+        pair = ChangeDataTrainingPairs(
             id=row["id"],
             user_id=row["user_id"],
             voc_id=row["voc_id"],
@@ -799,7 +799,7 @@ def load_change_data_TrainingPair(db: Session):
         count += 1
 
     db.commit()
-    print(f"✔  {count} Pairs de entrenamiento cargados")
+    print(f"✔  {count} ChangeDataTrainingPairs cargados")
 
 
 # ==============================
