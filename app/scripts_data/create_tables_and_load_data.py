@@ -685,6 +685,123 @@ def load_smina_descriptors_pairs(db: Session):
 
 
 
+
+def load_change_data_Protein(db: Session):
+    df = pd.read_excel(TRAIN_PAIR_EXCEL)
+
+    count = 0
+    for _, row in df.iterrows():
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
+        #
+        # if not voc or not protein:
+        #     print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
+        #     continue
+
+        # exists = (
+        #     db.query(TrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        pair = TrainingPair(
+            id=row["id"],
+            user_id=row["user_id"],
+            voc_id=row["voc_id"],
+            protein_id=row["protein_id"],
+            ic50=row["ic50"],
+            affinity=row["affinity"],
+            version_set=row["version_set"],
+            created_it=row["created_it"],
+            last_edit=row["last_edit"]
+        )
+        db.add(pair)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} Pairs de entrenamiento cargados")
+
+
+
+def load_change_data_VOC(db: Session):
+    df = pd.read_excel(TRAIN_PAIR_EXCEL)
+
+    count = 0
+    for _, row in df.iterrows():
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
+        #
+        # if not voc or not protein:
+        #     print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
+        #     continue
+
+        # exists = (
+        #     db.query(TrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        pair = TrainingPair(
+            id=row["id"],
+            user_id=row["user_id"],
+            voc_id=row["voc_id"],
+            protein_id=row["protein_id"],
+            ic50=row["ic50"],
+            affinity=row["affinity"],
+            version_set=row["version_set"],
+            created_it=row["created_it"],
+            last_edit=row["last_edit"]
+        )
+        db.add(pair)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} Pairs de entrenamiento cargados")    
+
+
+
+def load_change_data_TrainingPair(db: Session):
+    df = pd.read_excel(TRAIN_PAIR_EXCEL)
+
+    count = 0
+    for _, row in df.iterrows():
+        # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
+        # protein = db.query(Protein).filter_by(name=row["protein_name"]).first()
+        #
+        # if not voc or not protein:
+        #     print(f"No se encuentra este VOC {row['Compound name']} o Proteina {row['protein_name']}")
+        #     continue
+
+        # exists = (
+        #     db.query(TrainingPair)
+        #     .filter_by(voc_id=voc.id, protein_id=protein.id)
+        #     .first()
+        # )
+        # if exists:
+        #     continue
+
+        pair = TrainingPair(
+            id=row["id"],
+            user_id=row["user_id"],
+            voc_id=row["voc_id"],
+            protein_id=row["protein_id"],
+            ic50=row["ic50"],
+            affinity=row["affinity"],
+            version_set=row["version_set"],
+            created_it=row["created_it"],
+            last_edit=row["last_edit"]
+        )
+        db.add(pair)
+        count += 1
+
+    db.commit()
+    print(f"✔  {count} Pairs de entrenamiento cargados")
+
+
 # ==============================
 # MAIN
 # ==============================
