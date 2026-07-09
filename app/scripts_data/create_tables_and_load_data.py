@@ -633,14 +633,16 @@ def load_smina_descriptors_pairs(db: Session):
     start_time = time.time()
     df = pd.read_excel(SMINA_DESCRIPTOR_EXCEL)
 
-    base_cols = ["Compound Name", "protein_name", "affinity"]
+    # base_cols = ["Compound Name", "protein_name", "affinity"]
+    # base_cols = ["id", "voc_name", "protein_name", "feature_set", "features", "created_it", "last_edit"]
+    base_cols = ["id", "voc_name", "protein_name", "feature_set", "created_it", "last_edit"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
     df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
     
     count = 0
     for _, row in df.iterrows():
-        if count % 1000 == 0: # Mostramos cada 10 filas o al final
-            print("filas ingresadas: ", count)
+        # if count % 1000 == 0: # Mostramos cada 10 filas o al final
+        #     print("filas ingresadas: ", count)
         # voc = db.query(VOC).filter_by(name=row["Compound name"]).first()
 
         protein_name = row["protein_name"].replace("_", " ")
