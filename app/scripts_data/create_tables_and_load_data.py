@@ -666,10 +666,13 @@ def load_smina_descriptors_pairs(db: Session):
         features = row[descriptor_cols].to_dict()
 
         pair = SminaDescriptorsPair(
-            voc_name=row['Compound Name'],
+            id=row['id'],
+            voc_name=row['voc_name'],
             protein_name=protein_name,
-            feature_set="smina_descriptor_pair_v1",
-            features=features
+            feature_set=row['protein_name'],
+            features=features,
+            features=row['protein_name'],
+            features=row['protein_name']
         )
 
         db.add(pair)
