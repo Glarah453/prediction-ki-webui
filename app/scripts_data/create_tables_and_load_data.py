@@ -784,12 +784,10 @@ def load_change_data_TrainingPair(db: Session):
             id=row["id"],
             user_id=row["user_id"],
             voc_id=row["voc_id"],
-            protein_id=row["protein_id"],
-            ic50=row["ic50"],
-            affinity=row["affinity"],
-            version_set=row["version_set"],
-            created_it=row["created_it"],
-            last_edit=row["last_edit"]
+            column_name=row["column_name"],
+            old_value=row["old_value"],
+            new_value=row["new_value"],
+            date_edit=row["date_edit"]
         )
         db.add(pair)
         count += 1
