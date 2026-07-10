@@ -746,7 +746,7 @@ def load_change_data_VOC(db: Session):
         pair = ChangeDataVOC(
             id=row["id"],
             user_id=row["user_id"],
-            protein_id=row["protein_id"],
+            voc_id=row["voc_id"],
             column_name=row["column_name"],
             old_value=row["old_value"],
             new_value=row["new_value"],
