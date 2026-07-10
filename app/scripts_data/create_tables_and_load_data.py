@@ -687,7 +687,7 @@ def load_smina_descriptors_pairs(db: Session):
 
 
 def load_change_data_Protein(db: Session):
-    df = pd.read_excel(TRAIN_PAIR_EXCEL)
+    df = pd.read_excel(CHANGE_PROTEIN_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
@@ -709,13 +709,11 @@ def load_change_data_Protein(db: Session):
         pair = ChangeDataProtein(
             id=row["id"],
             user_id=row["user_id"],
-            voc_id=row["voc_id"],
-            protein_id=row["protein_id"],
-            ic50=row["ic50"],
-            affinity=row["affinity"],
-            version_set=row["version_set"],
-            created_it=row["created_it"],
-            last_edit=row["last_edit"]
+            protein_id=row["voc_id"],
+            column_name=row["protein_id"],
+            old_value=row["ic50"],
+            new_value=row["affinity"],
+            date_edit=row["version_set"]
         )
         db.add(pair)
         count += 1
