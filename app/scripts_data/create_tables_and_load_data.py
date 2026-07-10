@@ -761,7 +761,7 @@ def load_change_data_VOC(db: Session):
 
 
 def load_change_data_TrainingPair(db: Session):
-    df = pd.read_excel(TRAIN_PAIR_EXCEL)
+    df = pd.read_excel(CHANGE_TRAIN_PAIR_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
