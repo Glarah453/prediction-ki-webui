@@ -709,11 +709,11 @@ def load_change_data_Protein(db: Session):
         pair = ChangeDataProtein(
             id=row["id"],
             user_id=row["user_id"],
-            protein_id=row["voc_id"],
-            column_name=row["protein_id"],
-            old_value=row["ic50"],
-            new_value=row["affinity"],
-            date_edit=row["version_set"]
+            protein_id=row["protein_id"],
+            column_name=row["column_name"],
+            old_value=row["old_value"],
+            new_value=row["new_value"],
+            date_edit=row["date_edit"]
         )
         db.add(pair)
         count += 1
