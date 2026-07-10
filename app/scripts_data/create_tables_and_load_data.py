@@ -783,7 +783,7 @@ def load_change_data_TrainingPair(db: Session):
         pair = ChangeDataTrainingPairs(
             id=row["id"],
             user_id=row["user_id"],
-            voc_id=row["voc_id"],
+            training_pair_id=row["training_pair_id"],
             column_name=row["column_name"],
             old_value=row["old_value"],
             new_value=row["new_value"],
