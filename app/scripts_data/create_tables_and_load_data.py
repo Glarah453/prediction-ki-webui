@@ -724,7 +724,7 @@ def load_change_data_Protein(db: Session):
 
 
 def load_change_data_VOC(db: Session):
-    df = pd.read_excel(TRAIN_PAIR_EXCEL)
+    df = pd.read_excel(CHANGE_VOC_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
@@ -746,13 +746,11 @@ def load_change_data_VOC(db: Session):
         pair = ChangeDataVOC(
             id=row["id"],
             user_id=row["user_id"],
-            voc_id=row["voc_id"],
             protein_id=row["protein_id"],
-            ic50=row["ic50"],
-            affinity=row["affinity"],
-            version_set=row["version_set"],
-            created_it=row["created_it"],
-            last_edit=row["last_edit"]
+            column_name=row["column_name"],
+            old_value=row["old_value"],
+            new_value=row["new_value"],
+            date_edit=row["date_edit"]
         )
         db.add(pair)
         count += 1
