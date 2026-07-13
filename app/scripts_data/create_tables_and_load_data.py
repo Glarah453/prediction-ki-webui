@@ -820,7 +820,7 @@ def main():
         load_smina_descriptors_pairs(db)
 
         load_news(db)
-        load_news(db)
+        load_change_data_Protein(db)
         load_change_data_VOC(db)
         load_change_data_TrainingPair(db)
 
