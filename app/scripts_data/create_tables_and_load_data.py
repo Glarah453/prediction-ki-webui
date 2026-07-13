@@ -821,7 +821,7 @@ def main():
 
         load_news(db)
         load_news(db)
-        load_news(db)
+        load_change_data_VOC(db)
         load_change_data_TrainingPair(db)
 
         end_time = time.time()
