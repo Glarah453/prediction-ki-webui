@@ -821,6 +821,7 @@ def main():
 
         load_news(db)
         load_news(db)
+        load_news(db)
 
         end_time = time.time()
         print("Time total: ", end_time - start_time)
