@@ -819,10 +819,10 @@ def main():
         # create_smina_pairs()
         load_smina_descriptors_pairs(db)
 
-        load_news(db)
         load_change_data_Protein(db)
         load_change_data_VOC(db)
         load_change_data_TrainingPair(db)
+        load_news(db)
 
         end_time = time.time()
         print("Time total: ", end_time - start_time)
