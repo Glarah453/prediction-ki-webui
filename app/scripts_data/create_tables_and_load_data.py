@@ -61,7 +61,11 @@ SMINA_PAIR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_training_pair.xlsx"
 
 SMINA_DESCRIPTOR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xlsx"
 
+SMINA_DESCRIPTOR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xlsx"
 
+SMINA_DESCRIPTOR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xlsx"
+
+SMINA_DESCRIPTOR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xlsx"
 
 # VOC_IOBPDB_EXCEL = "original_data/df_obps_covs_info_all_filtrered_recorted.xlsx"
 # # PROTEIN_EXCEL = "original_data/pbp_gobp_descriptors11.xlsx"
