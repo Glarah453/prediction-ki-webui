@@ -14,7 +14,7 @@ DATABASE_URL = config.DATABASE_URL
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    pool_recycle=300,
+    pool_recycle=1800,
     pool_size=10,
     max_overflow=20
 )
