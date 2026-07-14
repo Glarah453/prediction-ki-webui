@@ -183,7 +183,7 @@ def smina_descriptor_pair():
         # print("y_train:", data["y_train"].shape)
         # print("y_test:", data["y_test"].shape)
 
-        df.to_excel("dataset_smina_descriptor_pair.xlsx", index=False)
+        df.to_excel(ORIGINAL_DATA / "dataset_smina_descriptor_pair.xlsx", index=False)
         print("Dataset SminaDescriptorsPair Guardado.....")
 
     finally:
