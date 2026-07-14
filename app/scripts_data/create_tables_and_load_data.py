@@ -59,7 +59,7 @@ TRAIN_PAIR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_training_pair.xlsx"
 
 SMINA_PAIR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_training_pair.xlsx"
 
-SMINA_DESCRIPTOR_EXCEL = "original_data/dataset_smina_descriptors.xlsx"
+SMINA_DESCRIPTOR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xlsx"
 
 
 
