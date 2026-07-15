@@ -63,7 +63,7 @@ SMINA_DESCRIPTOR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xls
 
 CHANGE_PROTEIN_EXCEL = ORIGINAL_DATA_XLSX / "dataset_change_data_Protein.xlsx"
 
-CHANGE_VOC_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xlsx"
+CHANGE_VOC_EXCEL = ORIGINAL_DATA_XLSX / "dataset_change_data_VOC.xlsx"
 
 CHANGE_TRAIN_PAIR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_smina_descriptor_pair.xlsx"
 
