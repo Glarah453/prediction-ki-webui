@@ -199,7 +199,7 @@ def load_sessions(db: Session):
         )
         db.add(session)
         # db.commit()
-        db.flush()   # ⬅ NO commit aquí
+        # db.flush()   # ⬅ NO commit aquí
         # db.refresh(voc)
         # voc = get_or_create_voc(
         #     db, 
