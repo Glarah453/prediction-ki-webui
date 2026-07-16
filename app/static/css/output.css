@@ -2398,6 +2398,14 @@ video {
   line-height: 1rem;
 }
 
+.text-\[7px\] {
+  font-size: 7px;
+}
+
+.text-\[6px\] {
+  font-size: 6px;
+}
+
 .font-\[800\] {
   font-weight: 800;
 }
