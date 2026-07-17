@@ -364,6 +364,11 @@ form {
   transition: all 0.3s ease-in-out;
 }
 
+.login-btn:hover {
+  background-color: #6B4B38;
+  transition: all 0.3s ease-in-out;
+}
+
 .container p {
   font-size: 14.5px;
   margin: 15px 0;
