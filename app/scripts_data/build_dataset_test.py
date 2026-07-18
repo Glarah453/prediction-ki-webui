@@ -263,7 +263,8 @@ def cov_descriptors():
     db: Session = SessionLocal()
 
     try:
-        query = db.query(
+        query = (
+            db.query(
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
@@ -288,6 +289,7 @@ def cov_descriptors():
                 # TrainingPair.version_set,
             )
             .join(VOCFeatures, VOCFeatures.voc_id == VOC.id).all()
+        )
             # .join(User, ChangeDataVOC.user_id == User.id)
             # # .join(Protein, TrainingPair.protein_id == Protein.id)
             # # .join(VOC, TrainingPair.voc_id == VOC.id)
@@ -297,9 +299,12 @@ def cov_descriptors():
 
 
         # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
-        base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
+        # base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
         # df = pd.DataFrame(query, columns=["voc_id", "features"])
-        df = pd.DataFrame(query, columns=base_cols)
+        # df = pd.DataFrame(query, columns=base_cols)
+
+        df = pd.DataFrame([row._mapping for row in query])
+
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
@@ -334,7 +339,8 @@ def obp_descriptors():
     db: Session = SessionLocal()
 
     try:
-        query = db.query(
+        query = (
+            db.query(
                 # Usuario que hizo el cambio
                 # User.id,
                 # User.username,
@@ -369,13 +375,16 @@ def obp_descriptors():
             # # .join(Protein, TrainingPair.protein_id == Protein.id)
             # # .join(VOC, TrainingPair.voc_id == VOC.id)
             # .order_by(User.created_it.desc())
-            
+        )
         
 
-        base_cols = ["id", "user_id", "Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt", "is_new", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
+        # base_cols = ["id", "user_id", "Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt", "is_new", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set", "features"]
 
         # df = pd.DataFrame(query, columns=["voc_id", "features"])
-        df = pd.DataFrame(query, columns=base_cols)
+        # df = pd.DataFrame(query, columns=base_cols)
+
+        df = pd.DataFrame([row._mapping for row in query])
+
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
