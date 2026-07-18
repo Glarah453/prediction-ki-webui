@@ -287,7 +287,7 @@ def cov_descriptors():
                 VOCFeatures.features,
                 # TrainingPair.version_set,
             )
-            .join(VOCFeatures, VOC.voc_id == VOCFeatures.id).all()
+            .join(VOCFeatures, VOCFeatures.voc_id == VOC.id).all()
             # .join(User, ChangeDataVOC.user_id == User.id)
             # # .join(Protein, TrainingPair.protein_id == Protein.id)
             # # .join(VOC, TrainingPair.voc_id == VOC.id)
