@@ -427,8 +427,8 @@ form {
 }
 
 .login-btn:hover {
-  background-color: #6B4B38;
-  transition: all 0.3s ease-in-out;
+  border: 2px solid #E5DBD1;       /* Borde blanco */
+  color: #E5DBD1; 
 }
 
 
