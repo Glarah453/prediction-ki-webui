@@ -331,11 +331,50 @@ form {
   margin: -15px 0 15px;
 }
 
+/* .forgot-link a { */
+/*   font-size: 14.5px; */
+/*   color: #aaa; */
+/*   text-decoration: none; */
+/* } */
+/**/
+/* .forgot-link a:hover { */
+  /* font-size: 14.5px; */
+/*   color: #afafaf; */
+  /* text-decoration: none; */
+/* } */
+
+
 .forgot-link a {
   font-size: 14.5px;
   color: #aaa;
   text-decoration: none;
+  position: relative; /* Necesario para posicionar la línea */
+  display: inline-block; /* Asegura que la línea mida lo mismo que el texto */
 }
+
+/* Estado normal del enlace al pasar el cursor (cambio de color) */
+.forgot-link a:hover {
+  color: #afafaf;
+}
+
+/* Creamos la línea oculta debajo del enlace */
+.forgot-link a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px; /* Espacio entre el texto y la línea */
+  width: 100%;
+  height: 2px; /* Grosor de la línea */
+  background-color: #afafaf; /* Color de la línea igual al texto del hover */
+  transform: scaleX(0); /* Oculta la línea reduciendo su escala a 0 */
+  transition: transform 0.3s ease; /* Controla la velocidad de la animación */
+}
+
+/* Mostramos la línea cuando se pasa el cursor sobre el enlace */
+.forgot-link a:hover::after {
+  transform: scaleX(1); /* Expande la línea al 100% de su tamaño */
+}
+
 
 .btn {
   width: 100%;

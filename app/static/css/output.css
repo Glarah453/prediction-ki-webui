@@ -1004,6 +1004,10 @@ video {
   height: 18px;
 }
 
+.h-\[2px\] {
+  height: 2px;
+}
+
 .h-\[350px\] {
   height: 350px;
 }
@@ -1034,14 +1038,6 @@ video {
 
 .h-screen {
   height: 100vh;
-}
-
-.h-\[1px\] {
-  height: 1px;
-}
-
-.h-\[2px\] {
-  height: 2px;
 }
 
 .max-h-\[480px\] {
@@ -2404,14 +2400,6 @@ video {
 .text-xs {
   font-size: 0.75rem;
   line-height: 1rem;
-}
-
-.text-\[7px\] {
-  font-size: 7px;
-}
-
-.text-\[6px\] {
-  font-size: 6px;
 }
 
 .font-\[800\] {
