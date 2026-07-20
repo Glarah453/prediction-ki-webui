@@ -402,15 +402,16 @@ form {
 
 
 .register-btn {
-  background-color: transparent; /* Fondo transparente como en tu imagen */
+  background-color: #fff; /* Fondo transparente como en tu imagen */
   border: 2px solid #fff;       /* Borde blanco */
   color: #fff;                  /* Texto blanco */
 }
 
 
 .register-btn:hover {
-  background-color: #6B4B38;
-  transition: all 0.3s ease-in-out;
+  background-color: #C4AD97;       /* El fondo se vuelve blanco */
+  border: 2px solid #C4AD97;       /* Borde blanco */
+  color: #C4AD97;  
 }
 
 .login-btn:hover {
@@ -507,7 +508,7 @@ form {
   width: 160px;
   height: 46px;
   background: transparent;
-  border: 2px solid #fff;
+  /* border: 2px solid #fff; */
   box-shadow: none;
 }
 
