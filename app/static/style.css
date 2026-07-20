@@ -412,7 +412,7 @@ form {
 
 .register-btn:hover {
   /* background-color: #E5DBD1;       /* El fondo se vuelve blanco */ 
-  border: 2px solid #E5DBD1;       /* Borde blanco */
+  border: 2px solid #C4AD97;       /* Borde blanco */
   color: #E5DBD1;  
 }
 
@@ -421,13 +421,13 @@ form {
    BOTÓN INICIAR SESIÓN (Derecha - Fondo Claro)
    =================================================== */
 .login-btn {
-  background-color: #6B4B38;    /* Fondo marrón sólido */
-  border: none;
+  /* background-color: #6B4B38;    /* Fondo marrón sólido */ 
+  border: 2px solid #fff;       /* Borde blanco */
   color: #fff;                  /* Texto blanco */
 }
 
 .login-btn:hover {
-  border: 2px solid #E5DBD1;       /* Borde blanco */
+  border: 2px solid #C4AD97;       /* Borde blanco */
   color: #E5DBD1; 
 }
 
