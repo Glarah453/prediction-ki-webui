@@ -400,6 +400,14 @@ form {
   transition: all 0.3s ease-in-out;
 }
 
+
+.register-btn {
+  background-color: transparent; /* Fondo transparente como en tu imagen */
+  border: 2px solid #fff;       /* Borde blanco */
+  color: #fff;                  /* Texto blanco */
+}
+
+
 .register-btn:hover {
   background-color: #6B4B38;
   transition: all 0.3s ease-in-out;
