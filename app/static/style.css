@@ -329,6 +329,8 @@ form {
 
 .forgot-link {
   margin: -15px 0 15px;
+  display: flex;
+  justify-content: center;
 }
 
 /* .forgot-link a { */
