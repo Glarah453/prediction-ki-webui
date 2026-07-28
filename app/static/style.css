@@ -357,7 +357,7 @@ form {
   text-decoration: none;
   position: relative; /* Necesario para posicionar la línea */
   display: inline-block; /* Asegura que la línea mida lo mismo que el texto */
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 /* Estado normal del enlace al pasar el cursor (cambio de color) */
@@ -554,7 +554,7 @@ form {
   .form-box {
     bottom: 0;
     width: 100%;
-    height: 73%;
+    height: 75%;
   }
 
   .container.active .form-box {
