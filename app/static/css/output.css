@@ -684,10 +684,6 @@ video {
   top: 100%;
 }
 
-.top-1 {
-  top: 0.25rem;
-}
-
 .z-10 {
   z-index: 10;
 }
