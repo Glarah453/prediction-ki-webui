@@ -581,14 +581,10 @@ form {
 }
 
 @media screen and (max-width: 400px) {
-  .container {
-    /* height: calc(100vh - 40px); */
-    /* height: calc(100vh - 170px); */
-    height: calc(100vh - 350px);
-  }
-  .form-box {
-    padding: 20px;
-  }
+  
+  /* .form-box { */
+  /*   padding: 20px; */
+  /* } */
 
   .toggle-panel h1 {
     font-size: 30px;
@@ -609,17 +605,17 @@ form {
     transition: border-color 0.15s, box-shadow 0.15s;
   }
 
-  container {
+  .container {
     /* height: calc(100vh - 40px); */
     /* height: calc(100vh - 170px); */
-    height: calc(100vh - 350px);
+    height: calc(100vh - 190px);
   }
 
-  /* .form-box { */
-  /*   bottom: 0; */
-  /*   width: 100%; */
-  /*   height: 73%; */
-  /* } */
+  .form-box {
+    bottom: 0;
+    width: 100%;
+    height: 73%;
+  }
 
   .container.active .form-box {
     right: 0;
