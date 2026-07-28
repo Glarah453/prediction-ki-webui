@@ -531,7 +531,18 @@ form {
   .container {
     /* height: calc(100vh - 40px); */
     /* height: calc(100vh - 170px); */
-    height: calc(100vh - 350px);
+    height: calc(100vh - 200px);
+  }
+
+  .container h1 {
+    font-size: 28px;
+    margin: 5px 0;
+  }
+  
+  .container p {
+    font-size: 12px;
+    margin-top: 0;
+    margin-bottom: 5px;
   }
 
   .form-box {
