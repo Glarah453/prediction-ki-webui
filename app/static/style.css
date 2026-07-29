@@ -413,6 +413,7 @@ form {
   background-color: #fff; /* Fondo transparente como en tu imagen */
   border: 2px solid #fff;       /* Borde blanco */
   color: #fff;                  /* Texto blanco */
+  margin-bottom: 10px;
 }
 
 
