@@ -1024,7 +1024,7 @@ def ranking_new_voc(
             )
 
         else:
-            raise ValueError(f"Modelo no soportado: {model_name}")
+            raise ValueError(f"Unsupported model: {model_name}")
 
         # return templates.TemplateResponse(
         #     "predict.html",
@@ -1114,7 +1114,7 @@ def ranking_new_voc(
 def export_results_in_excel(ranking_id: str):
     cached = get_ranking(ranking_id)
     if not cached:
-        return {"error": "No hay ranking para exportar. Vuelve a ejecutar la predicción."}
+        return {"error": "There is no ranking to export. Please run the prediction again."}
  
     df     = cached["df"]
     title  = cached["title"]
