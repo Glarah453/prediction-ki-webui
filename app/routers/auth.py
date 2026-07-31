@@ -79,14 +79,14 @@ async def register(
     if not email:
         return templates.TemplateResponse("auth.html", {
             "request": request,
-            "error": "Email inválido"
+            "error": "Invalid email"
         })
 
     if password != confirm:
         return templates.TemplateResponse("auth.html", {
             "request": request,
             # "step": "new_password",
-            "error": "Las contraseñas no coinciden"
+            "error": "The passwords do not match"
         })
 
     # Verificar si ya existe
@@ -100,7 +100,7 @@ async def register(
     if existing:
         return templates.TemplateResponse("auth.html", {
             "request": request,
-            "error": "Usuario o email ya existe"
+            "error": "Email already exists"
         })
 
     password_hash = hash_password(password)
@@ -189,21 +189,21 @@ def verify_code(
     if not user:
         return templates.TemplateResponse("auth/verify.html", {
             "request": request,
-            "error": "Usuario no encontrado"
+            "error": "Email not found"
         })
 
     if user.verification_code != code:
         return templates.TemplateResponse("auth/verify.html", {
             "request": request,
             "email": email,
-            "error": "Código incorrecto"
+            "error": "Incorrect code"
         })
 
     if datetime.utcnow() > user.code_expires_at:
         return templates.TemplateResponse("auth/verify.html", {
             "request": request,
             "email": email,
-            "error": "Código expirado, solicita uno nuevo"
+            "error": "Code expired, request a new one"
         })
 
     # ✅ Verificar usuario
@@ -260,7 +260,7 @@ async def resend_code(
     return templates.TemplateResponse("auth/verify.html", {
         "request": request,
         "email": email,
-        "message": "Código reenviado"
+        "message": "Code forwarded"
     })
 
 
@@ -283,7 +283,7 @@ def login(
     if not user or not verify_password(password, user.password_hash):
         return templates.TemplateResponse("auth.html", {
             "request": request,
-            "error": "Credenciales incorrectas",
+            "error": "Incorrect credentials",
             "next": next
         })
 
@@ -344,7 +344,7 @@ async def forgot_password(
         "request": request,
         "step": "verify",   # paso 2: ingresar código
         "email": email,
-        "message": "Si el correo existe, recibirás un código"
+        "message": "If the email address exists, you will receive a code."
     })
 
 
@@ -366,7 +366,7 @@ def reset_verify(
             "request": request,
             "step": "verify",
             "email": email,
-            "error": "Código incorrecto"
+            "error": "Incorrect code"
         })
 
     if datetime.utcnow() > user.code_expires_at:
@@ -374,7 +374,7 @@ def reset_verify(
             "request": request,
             "step": "verify",
             "email": email,
-            "error": "Código expirado"
+            "error": "Expired code"
         })
 
     # ✅ Código válido, permitir nueva password
@@ -399,7 +399,7 @@ def reset_password(
         return templates.TemplateResponse("auth/reset_password.html", {
             "request": request,
             "step": "new_password",
-            "error": "Las contraseñas no coinciden"
+            "error": "Passwords do not match"
         })
 
     email = request.session.get("reset_email")
@@ -420,7 +420,7 @@ def reset_password(
 
     return templates.TemplateResponse("auth.html", {
         "request": request,
-        "message": "Contraseña actualizada, ya puedes iniciar sesión"
+        "message": "Password updated, you can now log in"
     })
 
 
