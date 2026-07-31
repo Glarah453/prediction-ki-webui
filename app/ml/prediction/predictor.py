@@ -122,7 +122,7 @@ class KiPredictor:
         exists = protein_exists(protein_name, protein_sequence)
 
         if exists:
-            raise ValueError(f"La Proteina {protein_name} ya se encuentra en la base de datos!!!")
+            raise ValueError(f"The protein {protein_name} is already in the database!!!")
             # continue
 
 
@@ -225,7 +225,7 @@ class KiPredictor:
         exists = voc_exists(voc_smile)
 
         if exists:
-            raise ValueError(f"El VOC {voc_name} con SMILE '{voc_smile}' ya se encuentra en la base de datos!!!")
+            raise ValueError(f"The VOC {voc_name} with SMILE '{voc_smile}' is already in the database!!!")
             # continue
 
         # print("smile: ", voc_smile)
@@ -344,7 +344,7 @@ class KiPredictor:
         X = self.build_smina_feature_vector(voc_id, protein_id)
 
         if X is None or X.empty:
-            raise ValueError("Feature vector SMINA vacío, No existe la combinación compuesto–proteína para el Modelo LightGBM, Pruebe con Xgboost.")
+            raise ValueError("Feature vector SMINA empty, No compound-protein combination exists for LightGBM Model, Try Xgboost.")
 
         # print("SMINA features:", X.shape)
         # print("Expected features:", len(self.expected_features))
