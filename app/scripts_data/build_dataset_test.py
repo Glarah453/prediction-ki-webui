@@ -27,7 +27,8 @@ from app.db.models import (
 )
 
 # Definir una vez
-BASE_DIR = Path(__file__).parent.parent
+# BASE_DIR = Path(__file__).parent.parent
+BASE_DIR = Path(__file__).parent.parent.parent
 ORIGINAL_DATA = BASE_DIR / "original_data" / "XLSX data"
 
 
