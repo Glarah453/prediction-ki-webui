@@ -1,8 +1,0 @@
-[phases.setup]
-nixPkgs = ["jdk17", "openbabel", "libgomp", "libxrender", "libxext", "libx11"]
-
-[phases.install]
-cmds = ["pip install -r requirements.txt"]
-
-[start]
-cmd = "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
