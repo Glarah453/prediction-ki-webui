@@ -176,7 +176,9 @@ def convert_pdb_to_mol2(input_pdb_path, voc_id, output_folder=MOL2_FOLDER_VOCS):
     output_folder = Path(output_folder)
     output_folder.mkdir(parents=True, exist_ok=True)
     full_mol2_path = output_folder / f"{voc_id}.mol2"
-    obabel_exe = BASE_DIR / "app" / "ml" / "features" / "OpenBabel" / "bin" / "obabel.exe"
+    # obabel_exe = BASE_DIR / "app" / "ml" / "features" / "OpenBabel" / "bin" / "obabel.exe"
+    import shutil
+    obabel_exe = shutil.which("obabel") or BASE_DIR / "app" / "ml" / "features" / "OpenBabel" / "bin" / "obabel.exe"
     
     if not input_path.exists():
         print(f"❌ ERROR: No existe el input en: {input_path}")
