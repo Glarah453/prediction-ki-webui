@@ -28,12 +28,23 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-def startup_event():
-    print("🚀 Inicializando ModelManager...")
-    app.state.model_manager = ModelManager()
-    print("✅ ModelManager listo")
+# @app.on_event("startup")
+# def startup_event():
+#     print("🚀 Inicializando ModelManager...")
+#     app.state.model_manager = ModelManager()
+#     print("✅ ModelManager listo")
 
+
+@app.on_event("startup")
+async def startup_event():
+    try:
+        print("🚀 Inicializando ModelManager...")
+        app.state.model_manager = ModelManager()
+        print("✅ ModelManager listo")
+    except Exception as e:
+        print(f"❌ Error en startup: {e}")
+        import traceback
+        traceback.print_exc()    
 
 
 
