@@ -1,5 +1,6 @@
 [phases.setup]
-nixPkgs = ["jdk17", "libxrender", "libxext", "libx11"]
+# nixPkgs = ["jdk17", "libxrender", "libxext", "libx11"]
+nixPkgs = ["jdk17"]
 
 [phases.install]
 cmds = ["pip install -r requirements.txt"]
