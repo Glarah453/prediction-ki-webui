@@ -1,5 +1,5 @@
 [phases.setup]
-nixPkgs = ["jdk17", "openbabel"]
+nixPkgs = ["jdk17", "openbabel", "libgomp", "libxrender", "libxext", "libx11"]
 
 [phases.install]
 cmds = ["pip install -r requirements.txt"]
