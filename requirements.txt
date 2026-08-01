@@ -118,6 +118,7 @@ rpds-py==2026.6.3
 safetensors==0.7.0
 scikit-learn==1.8.0
 scipy==1.16.3
+setuptools==80.9.0
 six==1.17.0
 soupsieve==2.9.1
 SQLAlchemy==2.0.45
