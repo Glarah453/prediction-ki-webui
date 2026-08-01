@@ -1,7 +1,7 @@
 import subprocess
 import os
 from pathlib import Path
-from openbabel import pybel
+# from openbabel import pybel
 from multiprocessing import Pool
 import platform
 import re
@@ -295,6 +295,7 @@ def calculate_box_from_pdb(pdb_path):
 
 
 def extract_sdf_descriptors(sdf_path, protein_id, voc_id):
+    from openbabel import pybel
     full_path = BASE_DIR / sdf_path
     if not full_path.exists():
         print(f"❌ ERROR: No existe archivo SDF en: {full_path}")
