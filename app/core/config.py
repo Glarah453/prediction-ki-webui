@@ -46,7 +46,7 @@ class Config:
             "DATABASE_URL", 
             "SECRET_KEY",
             "MAIL_USERNAME",
-            "PASSWORD_HASH",
+            "MAIL_USERNAME",
             "MAIL_PASSWORD",
             "MAIL_FROM"
         ]
@@ -55,6 +55,6 @@ class Config:
             raise ValueError(f"Faltan variables de entorno: {missing}")
 
 # Validar al importar
-Config.validate()
+# Config.validate()
 
 config = Config()

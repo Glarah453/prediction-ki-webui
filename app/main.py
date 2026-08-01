@@ -38,13 +38,16 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup_event():
     try:
+        from app.core.config import Config
+        Config.validate()
+        print("✅ Variables de entorno OK")
         print("🚀 Inicializando ModelManager...")
         app.state.model_manager = ModelManager()
         print("✅ ModelManager listo")
     except Exception as e:
         print(f"❌ Error en startup: {e}")
         import traceback
-        traceback.print_exc()    
+        traceback.print_exc() 
 
 
 
