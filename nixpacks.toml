@@ -1,3 +1,6 @@
+[phases.setup]
+nixPkgs = ["jdk17"]
+
 [phases.install]
 cmds = ["pip install -r requirements.txt --use-deprecated=legacy-resolver"]
 
