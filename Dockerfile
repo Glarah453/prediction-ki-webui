@@ -35,6 +35,7 @@ FROM python:3.11.9-slim
 
 # Instalar dependencias del sistema
 RUN apt-get update && apt-get install -y \
+    git \
     libgomp1 \
     libxrender1 \
     libxext6 \
