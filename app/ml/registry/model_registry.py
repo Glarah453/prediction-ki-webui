@@ -260,7 +260,9 @@ class ModelRegistry:
         return {
             "framework": framework,
             "version": next_version,
-            "path": str(model_dir)
+            # "path": str(model_dir)
+            "path": str(model_dir).replace("\\", "/")
+            
         }
 
         # 🔹 modelo por defecto (primer modelo del json)

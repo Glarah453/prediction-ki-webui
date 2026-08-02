@@ -9,7 +9,7 @@
       "xgb_v1": {
         "framework": "xgb",
         "task": "regression",
-        "path": "app\\ml\\artifacts\\models\\xgb\\xgb_v1"
+        "path": "app/ml/artifacts/models/xgb/xgb_v1"
       }
     },
     "lgbm": {
@@ -21,7 +21,7 @@
       "lgbm_v1": {
         "framework": "lgbm",
         "task": "regression",
-        "path": "app\\ml\\artifacts\\models\\lgbm\\lgbm_v1"
+        "path": "app/ml/artifacts/models/lgbm/lgbm_v1"
       }
     }
   }
