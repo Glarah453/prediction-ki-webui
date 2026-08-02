@@ -40,8 +40,8 @@ from app.ml.optimization.run_bayes_opt import run_training_opt_with_task
 # from app.ml.optimization.metrics import regression_metrics
 # from app.ml.preprocessing.preprocess import preprocess_dataset_train
 
-if not config.ENABLE_TRAINING:
-    raise HTTPException(status_code=403, detail="Training disabled in production")
+# if not config.ENABLE_TRAINING:
+#     raise HTTPException(status_code=403, detail="Training disabled in production")
 
 # router = APIRouter()
 router = APIRouter(dependencies=[Depends(require_role("trainer", "admin"))])
@@ -55,6 +55,8 @@ def train_page(request: Request):
     # count_1d_2d = db.query(func.count()).select_from(TrainingPair).scalar()
 
     # count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
+    if not config.ENABLE_TRAINING:
+        raise HTTPException(status_code=403, detail="Training disabled in production")
 
     count_1d_2d, count_3d = count_data()
     
