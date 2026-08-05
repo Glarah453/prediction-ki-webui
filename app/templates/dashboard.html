@@ -14,7 +14,7 @@
         ('tabla_pair', 'Interactions Table'),
         ('tabla_protein', 'Protein Table'),
         ('tabla_voc', 'Voc Table'),
-        ('news', 'News Table'),
+        ('tabla_news', 'News Table'),
         ('tabla_user', 'Users Table'),
     ] %}
 
@@ -751,7 +751,7 @@
       </div>
     </div>
   </div>
-  <div id="news" class="tab-content border-none outline-none shadow-none {% if active_tab == 'news' %}active{% endif %}">
+  <div id="tabla_news" class="tab-content border-none outline-none shadow-none {% if active_tab == 'news' %}active{% endif %}">
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
       Table of News
     </h2>
@@ -762,7 +762,7 @@
         </label>
         <input
           type="text"
-          id="search_input_proteins"
+          id="search_input_news"
           class="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
           placeholder="Voc, Proteina, Usuario, Fecha, Etc..."
         >
@@ -1546,6 +1546,39 @@ document.getElementById('search_input_proteins').addEventListener('input', funct
         card.style.display = card.textContent.toLowerCase().includes(search) ? '' : 'none';
     });
 });
+
+
+document.getElementById('search_input_vocs').addEventListener('input', function() {
+    const search = this.value.toLowerCase().trim();
+
+  // Tabla desktop
+    document.querySelectorAll('#tabla_voc tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+
+    // Cards mobile
+    document.querySelectorAll('.mobile-row-voc').forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+});
+
+
+
+document.getElementById('search_input_news').addEventListener('input', function() {
+    const search = this.value.toLowerCase().trim();
+
+  // Tabla desktop
+    document.querySelectorAll('#tabla_news tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+
+    // Cards mobile
+    document.querySelectorAll('.mobile-row-new').forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+});
+
+
 
 
 document.getElementById('search_input_user').addEventListener('input', function() {
