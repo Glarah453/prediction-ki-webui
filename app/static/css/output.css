@@ -2365,8 +2365,8 @@ video {
   font-size: 30px;
 }
 
-.text-\[32px\] {
-  font-size: 32px;
+.text-\[6px\] {
+  font-size: 6px;
 }
 
 .text-\[8px\] {
@@ -2402,14 +2402,6 @@ video {
   line-height: 1rem;
 }
 
-.text-\[6px\] {
-  font-size: 6px;
-}
-
-.text-\[5px\] {
-  font-size: 5px;
-}
-
 .font-\[800\] {
   font-weight: 800;
 }
@@ -2436,18 +2428,6 @@ video {
 
 .font-semibold {
   font-weight: 600;
-}
-
-.font-\[700\] {
-  font-weight: 700;
-}
-
-.font-\[600\] {
-  font-weight: 600;
-}
-
-.font-\[750\] {
-  font-weight: 750;
 }
 
 .uppercase {
@@ -3611,29 +3591,17 @@ video {
     font-size: 28px;
   }
 
-  .md\:text-\[68px\] {
-    font-size: 68px;
-  }
-
-  .md\:text-base {
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
-
-  .md\:text-\[66px\] {
-    font-size: 66px;
-  }
-
-  .md\:text-\[67px\] {
-    font-size: 67px;
-  }
-
   .md\:text-\[65px\] {
     font-size: 65px;
   }
 
   .md\:text-\[8px\] {
     font-size: 8px;
+  }
+
+  .md\:text-base {
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
 }
 
