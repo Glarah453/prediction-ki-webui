@@ -787,6 +787,90 @@
     <div class="rounded-lg bg-gray-200 p-2">
       <div class="md:hidden">
         {% for row in news_items %}
+        <div class="mobile-row-user mb-2 w-full rounded-md bg-white border-b p-4">
+          <div class="flex items-center justify-between border-b pb-2">
+            <div>
+              <div class="mb-2 flex items-center">
+                <p class="font-bold pr-2">
+                  <a href="/news/{{ row.slug }}" class="text-[#C4AD97] font-medium">{{ row.title }}</a>
+                </p>
+              </div>
+              <div class="flex items-center gap-1">
+                <img
+                  src="{{ row.photo_url }}"
+                  class="rounded-full"
+                  width=20"
+                  height="20"
+                  alt="{{ row.email }}'s profile picture"
+                />
+                <p class="font-bold text-sm pb-2">
+                  {{ row.email }}
+                </p>
+              </div>
+              <!-- <div class="mb-2 flex items-center"> -->
+              <!--   <p class="font-semibold pr-2"> -->
+              <!--     {{ row.email }} -->
+              <!--   </p> -->
+              <!-- </div> -->
+              <p class="text-sm text-gray-500">
+                <div class="flex items-center">
+
+                  <div class="flex flex-col justify-center space-y-0">
+                    <p class="text-xs text-gray-500 leading-normal">
+                      <!-- Instituto:  {{ row.institute }} -->
+                      <div class="flex gap-3">
+                        <span class="text-xs ml-1 p-0 text-gray-500">Verificado</span>
+                        <span class="text-xs p-0 text-gray-500">Rol User</span>
+                      </div>
+                      <div class=" gap-4">  
+                        <span
+                          class="inline-flex items-center rounded-full px-2 py-1 text-xs
+                          {% if row.is_published == False %}
+                              bg-gray-100 text-gray-500
+                          {% else %}
+                              bg-green-500 text-white
+                          {% endif %}"
+                        >
+                          {% if row.is_published == False %}
+                            No
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                          {% else %}
+                            Yes
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                          {% endif %}
+                        </span>
+                        <span
+                          class="inline-flex items-center rounded-full px-2 py-1 text-xs
+                          {% if row.is_featured == False %}
+                              bg-gray-100 text-gray-500
+                          {% else %}
+                              bg-green-500 text-white
+                          {% endif %}"
+                        >
+                          {% if row.is_featured == False %}
+                            No
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                          {% else %}
+                            Yes
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                          {% endif %}
+                        </span>
+                      </div>
+                    </p>
+                  </div>
+                </div>
+              </p>
+            </div>
+          </div>
+
         <div class="mobile-row-protein mb-2 w-full rounded-md bg-white border-b p-4">
           <div class="flex items-center justify-between border-b pb-2">
             <div>
@@ -1220,7 +1304,7 @@
                 
               <div class="flex justify-end">
                 <div class="flex justify-end gap-3">
-                  {% if row.email != "soporte.ki.prediction@gmail.com" %}
+                  {% if row.email != "support.molpai.ki.prediction@gmail.com" %}
                   <a
                     href="/dashboard/user/{{ row.id }}/edit"
                     class="rounded-md border p-2 hover:bg-gray-100"
