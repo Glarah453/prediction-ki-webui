@@ -795,7 +795,7 @@
                   <a href="/news/{{ row.slug }}" class="text-[#C4AD97] font-medium">{{ row.title }}</a>
                 </p>
               </div>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1 mb-2">
                 <p class="text-sm text-gray-500">
                   <div class="flex items-center gap-1">
                     <div>
@@ -826,11 +826,11 @@
                   <div class="flex flex-col justify-center space-y-0">
                     <p class="text-xs text-gray-500 leading-normal">
                       <!-- Instituto:  {{ row.institute }} -->
-                      <div class="flex gap-3">
+                      <div class="flex gap-4">
                         <span class="text-xs p-0 text-gray-500">Is Published</span>
                         <span class="text-xs p-0 text-gray-500">Is Featured</span>
                       </div>
-                      <div class=" gap-6">  
+                      <div class="flex ml-2 gap-6">  
                         <span
                           class="inline-flex items-center rounded-full px-2 py-1 text-xs
                           {% if row.is_published == False %}
@@ -988,11 +988,11 @@
           <div class="flex w-full items-center justify-between pt-4">
             <div class="flex items-center justify-between w-full">
               <div class="flex items-center justify-between gap-4">
-                <div>
-                  <p class="text-sm font-medium text-gray-700">Category:</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.category.value }}</p>
-                </div>
-                <hr>
+                <!-- <div> -->
+                <!--   <p class="text-sm font-medium text-gray-700">Category:</p> -->
+                <!--   <p class="text-xs text-gray-500 leading-normal">{{ row.category.value }}</p> -->
+                <!-- </div> -->
+                <!-- <hr> -->
                 <div>
                   <p class="text-sm font-medium text-gray-700">Create At:</p>
                   <p class="text-xs text-gray-500 leading-normal">{{ row.created_at.strftime("%A, %d %B %Y,") if row.created_at else '—' }}</p>
@@ -1005,7 +1005,12 @@
                 </div>
               </div>
                 
-              <div class="flex justify-end">
+              <div class="flex-row justify-end">
+                <div class="mb-2">
+                  <p class="text-sm font-medium text-gray-700">Category:</p>
+                  <p class="text-xs text-gray-500 leading-normal">{{ row.category.value }}</p>
+                </div>
+                <hr>
                 <div class="flex justify-end gap-3">
                   <a
                     href="/dashboard/news/{{ row.id }}/edit"
