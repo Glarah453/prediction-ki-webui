@@ -796,15 +796,23 @@
                 </p>
               </div>
               <div class="flex items-center gap-1">
-                <img
-                  src="{{ row.photo_url }}"
-                  class="rounded-full"
-                  width=20"
-                  height="20"
-                  alt="{{ row.email }}'s profile picture"
-                />
-                <p class="font-bold text-sm pb-2">
-                  {{ row.email }}
+                <p class="text-sm text-gray-500">
+                  <div class="flex items-center gap-1">
+                    <div>
+                      <img
+                        src="{{ row.user_avatar }}"
+                        class="rounded-full"
+                        width="16"
+                        height="16"
+                        alt="{{ row.email }}'s profile picture"
+                      />
+                    </div>
+                    <div class="flex flex-col justify-center space-y-0">
+                      <p class="flex items-center gap-1 text-xs text-gray-500 leading-none">
+                        {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3">
+                      </p>
+                    </div>
+                  </div>
                 </p>
               </div>
               <!-- <div class="mb-2 flex items-center"> -->
@@ -819,10 +827,10 @@
                     <p class="text-xs text-gray-500 leading-normal">
                       <!-- Instituto:  {{ row.institute }} -->
                       <div class="flex gap-3">
-                        <span class="text-xs ml-1 p-0 text-gray-500">Verificado</span>
-                        <span class="text-xs p-0 text-gray-500">Rol User</span>
+                        <span class="text-xs p-0 text-gray-500">Is Published</span>
+                        <span class="text-xs p-0 text-gray-500">Is Featured</span>
                       </div>
-                      <div class=" gap-4">  
+                      <div class=" gap-6">  
                         <span
                           class="inline-flex items-center rounded-full px-2 py-1 text-xs
                           {% if row.is_published == False %}
