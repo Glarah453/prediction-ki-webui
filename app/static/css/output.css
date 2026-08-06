@@ -1044,6 +1044,10 @@ video {
   max-height: 480px;
 }
 
+.max-h-\[450px\] {
+  max-height: 450px;
+}
+
 .min-h-\[120px\] {
   min-height: 120px;
 }
@@ -1078,6 +1082,14 @@ video {
 
 .min-h-\[350px\] {
   min-height: 350px;
+}
+
+.min-h-\[400px\] {
+  min-height: 400px;
+}
+
+.min-h-\[321px\] {
+  min-height: 321px;
 }
 
 .w-1 {
