@@ -1044,6 +1044,10 @@ video {
   max-height: 480px;
 }
 
+.max-h-\[450px\] {
+  max-height: 450px;
+}
+
 .min-h-\[120px\] {
   min-height: 120px;
 }
@@ -1070,6 +1074,22 @@ video {
 
 .min-h-screen {
   min-height: 100vh;
+}
+
+.min-h-\[320px\] {
+  min-height: 320px;
+}
+
+.min-h-\[350px\] {
+  min-height: 350px;
+}
+
+.min-h-\[400px\] {
+  min-height: 400px;
+}
+
+.min-h-\[321px\] {
+  min-height: 321px;
 }
 
 .w-1 {
@@ -1246,6 +1266,22 @@ video {
 
 .max-w-none {
   max-width: none;
+}
+
+.max-w-\[430px\] {
+  max-width: 430px;
+}
+
+.max-w-\[420px\] {
+  max-width: 420px;
+}
+
+.max-w-\[300px\] {
+  max-width: 300px;
+}
+
+.max-w-\[350px\] {
+  max-width: 350px;
 }
 
 .flex-1 {
@@ -3442,6 +3478,10 @@ video {
 
   .md\:w-64 {
     width: 16rem;
+  }
+
+  .md\:max-w-\[420px\] {
+    max-width: 420px;
   }
 
   .md\:flex-1 {
