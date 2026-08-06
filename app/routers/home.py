@@ -30,7 +30,7 @@ def home(request: Request):
         "index.html",
         {
             "request": request,
-            "view_gif": view_gif,
+            # "view_gif": view_gif,
             "count_vocs": count_vocs,
             "count_obps": count_obps,
             "count_data_h": count_data_h,
