@@ -57,24 +57,48 @@
     </div>
 
     {# GIF #}
+    <!-- <div class="w-full md:w-1/2 flex justify-center md:justify-end"> -->
+    <!--   <div class="bg-white border border-[#F0F0F0] rounded-[2rem] p-4 shadow-xl w-full max-w-[450px] min-h-[350px]"> -->
+    <!--     <div class="rounded-[1.5rem] overflow-hidden bg-[#F9F9F9] aspect-[4/3] max-w-[450px] min-h-[320px] flex items-center justify-center"> -->
+    <!--       <div class="w-full h-full"> -->
+             {#<!-- {{ view_gif | safe }} -->#}
+    <!--         <img src="/static/assets/obp-voc-3d-smina.gif" alt="OBP - VOC - 3D"> -->
+    <!--       </div> -->
+    <!--     </div> -->
+    <!--     <div class="flex items-center justify-between pt-4 px-2"> -->
+    <!--       {#<!-- <span class="font-['JetBrains_Mono'] text-[9px] text-[#6B4B38] bg-[#FDF4EC] px-2 py-0.5 rounded-full uppercase font-bold"> --> -->#}
+    <!--       <span class="text-[8px] text-[#6B4B38] bg-[#FDF4EC] px-2 py-0.5 rounded-full uppercase font-bold"> -->
+    <!--         @ Protein–Ligand Visualization -->
+    <!--       </span> -->
+    <!--      {# <!-- <span class="font-['JetBrains_Mono'] text-[9px] text-[#BBB]">OBP - VOC · 3D</span> --> -->#}
+    <!--       <span class="text-[9px] text-[#BBB]">OBP - VOC · 3D</span> -->
+    <!--     </div> -->
+    <!--   </div> -->
+    <!-- </div> -->
+
+    {# GIF #}
     <div class="w-full md:w-1/2 flex justify-center md:justify-end">
-      <div class="bg-white border border-[#F0F0F0] rounded-[2rem] p-4 shadow-xl w-full max-w-[450px] min-h-[300px]">
-        <div class="rounded-[1.5rem] overflow-hidden bg-[#F9F9F9] aspect-[4/3] flex items-center justify-center">
-          <div class="w-full h-full">
-             {{ view_gif | safe }}
-          </div>
+      <div class="bg-white border border-[#F0F0F0] rounded-[2rem] p-4 shadow-xl w-full max-w-[350px] md:max-w-[420px]">
+        <div class="rounded-[1.5rem] overflow-hidden bg-[#F9F9F9] flex items-center justify-center">
+          <img 
+            src="/static/assets/obp-voc-3d-smina.gif" 
+            alt="OBP - VOC - 3D"
+            class="w-full h-auto object-contain"
+          >
         </div>
         <div class="flex items-center justify-between pt-4 px-2">
-          <!-- <span class="font-['JetBrains_Mono'] text-[9px] text-[#6B4B38] bg-[#FDF4EC] px-2 py-0.5 rounded-full uppercase font-bold"> -->
           <span class="text-[8px] text-[#6B4B38] bg-[#FDF4EC] px-2 py-0.5 rounded-full uppercase font-bold">
             @ Protein–Ligand Visualization
           </span>
-          <!-- <span class="font-['JetBrains_Mono'] text-[9px] text-[#BBB]">OBP - VOC · 3D</span> -->
           <span class="text-[9px] text-[#BBB]">OBP - VOC · 3D</span>
         </div>
       </div>
     </div>
+
+
   </div>
+
+  
 
   {# ── STATS SECTION ── #}
   <div class="max-w-[1200px] mx-auto px-4 mb-10">

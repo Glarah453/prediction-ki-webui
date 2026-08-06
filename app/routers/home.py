@@ -20,7 +20,7 @@ def home(request: Request):
     count_vocs = count_total_vocs()
     count_obps = count_total_obps()
     count_data_h = count_data_home()
-    view_gif = view_docking_obp_voc()
+    # view_gif = view_docking_obp_voc()
 
     registry = ModelRegistry()
     cant_models = registry.count_server_models()
@@ -30,7 +30,7 @@ def home(request: Request):
         "index.html",
         {
             "request": request,
-            "view_gif": view_gif,
+            # "view_gif": view_gif,
             "count_vocs": count_vocs,
             "count_obps": count_obps,
             "count_data_h": count_data_h,
