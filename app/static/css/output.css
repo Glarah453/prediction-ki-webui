@@ -1268,6 +1268,22 @@ video {
   max-width: none;
 }
 
+.max-w-\[430px\] {
+  max-width: 430px;
+}
+
+.max-w-\[420px\] {
+  max-width: 420px;
+}
+
+.max-w-\[300px\] {
+  max-width: 300px;
+}
+
+.max-w-\[350px\] {
+  max-width: 350px;
+}
+
 .flex-1 {
   flex: 1 1 0%;
 }
@@ -3462,6 +3478,10 @@ video {
 
   .md\:w-64 {
     width: 16rem;
+  }
+
+  .md\:max-w-\[420px\] {
+    max-width: 420px;
   }
 
   .md\:flex-1 {
