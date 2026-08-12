@@ -1,5 +1,5 @@
 # from fastapi import Request
-from sqlalchemy import func, literal, distinct, desc, select, cast, Integer
+from sqlalchemy import func, literal, distinct, desc, select, cast, Integer, or_
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
