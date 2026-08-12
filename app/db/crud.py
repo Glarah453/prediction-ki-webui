@@ -1030,6 +1030,19 @@ def search_items(db: Session, query: str):
         .subquery()
     )
 
+    # proteins = (
+    #     db.query(
+    #         Protein.id.label("id"),
+    #         Protein.name.label("name"),
+    #         literal("protein").label("type"),
+    #         func.coalesce(training_protein_sub.c.training_count, 0).label("training_count"),
+    #         func.coalesce(smina_protein_sub.c.smina_count, 0).label("smina_count")
+    #     )
+    #     .outerjoin(training_protein_sub, Protein.id == training_protein_sub.c.protein_id)
+    #     .outerjoin(smina_protein_sub, Protein.id == smina_protein_sub.c.protein_id)
+    #     .filter(Protein.name.ilike(f"%{query}%"))
+    # )
+
     proteins = (
         db.query(
             Protein.id.label("id"),
@@ -1040,7 +1053,12 @@ def search_items(db: Session, query: str):
         )
         .outerjoin(training_protein_sub, Protein.id == training_protein_sub.c.protein_id)
         .outerjoin(smina_protein_sub, Protein.id == smina_protein_sub.c.protein_id)
-        .filter(Protein.name.ilike(f"%{query}%"))
+        .filter(
+            or_(
+                Protein.name.ilike(f"%{query}%"),
+                Protein.species.ilike(f"%{query}%")
+            )
+        )
     )
 
     # ---------- SUBQUERY COMPOUND COUNTS ----------
