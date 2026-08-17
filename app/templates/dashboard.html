@@ -16,6 +16,7 @@
         ('tabla_voc', 'Voc Table'),
         ('tabla_news', 'News Table'),
         ('tabla_user', 'Users Table'),
+        ('tabla_models', 'Models Table'),
     ] %}
 
     {% for id, label in items %}
@@ -44,6 +45,8 @@
   {% include "dashboard/sections/tabla_news.html" %}
 
   {% include "dashboard/sections/tabla_user.html" %}
+
+  {% include "dashboard/sections/tabla_models.html" %}
 
   
   <div id="loading-modal"
@@ -159,6 +162,21 @@ document.getElementById('search_input_user').addEventListener('input', function(
 
     // Cards mobile
     document.querySelectorAll('.mobile-row-user').forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+});
+
+
+document.getElementById('search_input_models').addEventListener('input', function() {
+    const search = this.value.toLowerCase().trim();
+
+  // Tabla desktop
+    document.querySelectorAll('#tabla_models tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+
+    // Cards mobile
+    document.querySelectorAll('.mobile-row-models').forEach(card => {
         card.style.display = card.textContent.toLowerCase().includes(search) ? '' : 'none';
     });
 });
