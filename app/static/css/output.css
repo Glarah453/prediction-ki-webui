@@ -3167,12 +3167,12 @@ video {
   outline-offset: 2px;
 }
 
-.focus-visible\:outline-\[\#543b2c\]:focus-visible {
-  outline-color: #543b2c;
-}
-
 .focus-visible\:outline-\[\#6B4B38\]:focus-visible {
   outline-color: #6B4B38;
+}
+
+.focus-visible\:outline-\[\#896048\]:focus-visible {
+  outline-color: #896048;
 }
 
 .focus-visible\:outline-blue-500:focus-visible {
