@@ -33,257 +33,258 @@
 
   </div>
   <!-- TAB 1: PREDICCIÓN PUNTUAL -->
-  <div id="tabla_pair" class="tab-content border-none outline-none shadow-none {% if active_tab == 'tabla_pair' %}active{% endif %}">
-    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-      Busqueda de Cambios en Tabla de Interacciónes
-    </h2>
-    <div class="mt-4 flex items-center justify-between gap-2 md:mt-8">
-      <div class="relative flex flex-1 flex-shrink-0">
-        <label id="search_pair" class="sr-only">
-          Buscar o Filtrar Interacción....
-        </label>
-        <input
-          type="text"
-          id="search_input_pair"
-          class="peer block w-full rounded-md border border-gray-300 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
-          placeholder="Voc, Proteina, Usuario, Fecha, Etc..."
-        >
-        <!-- <magnifyingglassicon class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" /> -->
-        <img src="/static/icons/magnifying-glass.svg" class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
-      </div>
 
-    </div>
-    <br>
-    {% if error %}
-    <hr>
-    <p class="bg-red-500 text-white p-2 rounded-xl">{{ error }}</p>
-    {% endif %} 
-    <div class="rounded-lg bg-gray-200 p-2">
-      <div class="md:hidden">
-        {% for row in change_pairs %}
-        <div class="mobile-row-pair mb-2 w-full rounded-md bg-white border-b p-4"
-            data-voc_name="{{ row.voc_name }}" 
-            data-protein_name="{{ row.protein_name }}" 
-            data-date_edit="{{ row.date_edit }}"
-        >
-          <div class="flex items-center justify-between border-b pb-2">
-            <div>
-              <div class="flex items-center">
-                <p class="font-bold pr-2">
-                  Compound:  <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a>
-                </p>
-              </div>
-              <div class="mb-2 flex items-center">
-                <p class="font-bold pr-2">
-                  Protein:  <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a>
-                </p>
-              </div>
-                <p class="text-sm text-gray-500">
-                  <div class="flex items-center gap-1">
-                    <div>
-                      <img
-                        src="{{ row.user_avatar }}"
-                        class="rounded-full"
-                        width="16"
-                        height="16"
-                        alt="{{ row.email }}'s profile picture"
-                      />
-                    </div>
-                    <div class="flex flex-col justify-center space-y-0">
-                      <p class="flex items-center gap-1 text-xs text-gray-500 leading-none">
-                        {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3">
-                      </p>
-                      <!-- <p class="text-xs text-gray-500 leading-normal"> -->
-                      <!--   {{ row.email }} -->
-                      <!-- </p> -->
-                    </div>
-                  </div>
-                </p>
-            </div>
-            <div>
-              <!-- <div class="flex justify-end pr-3"> -->
-              <!--   <span class="text-xs p-0 text-gray-500">Is New</span> -->
-              <!-- </div> -->
-              <!-- <div class="flex justify-end">   -->
-              <!--   <span -->
-              <!--     class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
-              <!--     {% if row.is_new == False %} -->
-              <!--         bg-gray-100 text-gray-500 -->
-              <!--     {% else %} -->
-              <!--         bg-green-500 text-white -->
-              <!--     {% endif %}" -->
-              <!--   > -->
-              <!--     {% if row.is_new == False %} -->
-              <!--       No -->
-              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500"> -->
-              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> -->
-              <!--       </svg> -->
-              <!--     {% else %} -->
-              <!--       Yes -->
-              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
-              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /> -->
-              <!--       </svg> -->
-              <!--     {% endif %} -->
-              <!--   </span> -->
-              <!-- </div> -->
-              <div>
-                <div class="flex justify-end pt-1 pr-4">
-                  <span class="text-xs p-0 text-gray-500">Rol User</span>
-                </div>
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                  {% if row.user_role == "user" %}
-                      bg-blue-400 text-white
-                  {% else %}
-                      bg-yellow-500 text-gray-800
-                  {% endif %}"
-                >
-                  {% if row.user_role == "user" %}
-                    User
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                  {% else %}
-                    Admin
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                    </svg>
-                  {% endif %}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div class="flex w-full items-center justify-between pt-4">
-            <div class="flex items-center justify-between gap-10">
-              <div class="flex items-center justify-between gap-4">
-                <div>
-                  <p class="text-sm font-medium text-gray-700">Column name:</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.column_name }}</p>
-                </div>
-                <hr>
-                <div>
-                  <p class="text-sm font-medium text-gray-700">Old Value</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.old_value }}</p>
-                </div>
-                 <div>
-                  <p class="text-sm font-medium text-gray-700">New Value</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.new_value }}</p>
-                </div>
-              </div>
-              {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
-                
-              <div class="flex justify-end">
-                <div>
-                  <p class="text-sm font-medium text-gray-700">Date:</p>
-                  <p class="text-xs text-gray-500 leading-normal">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.date_edit else '—' }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-                
-      <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-6 scrollbar-hide">
-        <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
-          <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
-            <tr>
-              <th scope="col" class="px-4 py-5 font-medium sm:pl-6"
-                    data-column="voc_name">
-                    Compound name
-                  </th>
-              <th scope="col" class="px-3 py-5 font-medium"
-                    data-column="protein_name">
-                    Protein name
-                  </th>
-              <th scope="col" class="px-3 py-5 font-medium">Column name</th>
-              <th scope="col" class="px-3 py-5 font-medium">Old Value</th>
-              <th scope="col" class="px-3 py-5 font-medium">New Value</th>
-              <!-- <th scope="col" class="px-3 py-5 font-medium">Is New</th> -->
-              <th scope="col" class="px-3 py-5 font-medium">Edited By</th>
-              <th scope="col" class="px-3 py-5 font-medium">Rol User</th>
-              <!-- <th scope="col" class="px-3 py-5 font-medium">Email</th> -->
-              <th scope="col" class="px-3 py-5 font-medium" data-column="date_edit">Date</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-100">
-            {% for row in  change_pairs %}
-            <tr class="hover:bg-gray-100">
-              <!-- <td class="whitespace-nowrap px-3 py-3"> -->
-              <td class="px-3 py-3">
-                <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a>
-              </td>
-              <td class="whitespace-nowrap px-3 py-3">
-                <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a>
-              </td>
-              <td class="whitespace-nowrap px-3 py-3">{{ row.column_name }}</td>
-              <td class="whitespace-nowrap px-3 py-3">{{ row.old_value }}</td>
-              <td class="whitespace-nowrap px-3 py-3">{{ row.new_value }}</td>
-              <!-- <td class="whitespace-nowrap px-3 py-3"> -->
-              <!--   <span -->
-              <!--     class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
-              <!--     {% if row.is_new == False %} -->
-              <!--         bg-gray-100 text-gray-500 -->
-              <!--     {% else %} -->
-              <!--         bg-green-500 text-white -->
-              <!--     {% endif %}" -->
-              <!--   > -->
-              <!--     {% if row.is_new == False %} -->
-              <!--       No -->
-              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500"> -->
-              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> -->
-              <!--       </svg> -->
-              <!--     {% else %} -->
-              <!--       Yes -->
-              <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
-              <!--         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /> -->
-              <!--       </svg> -->
-              <!--     {% endif %} -->
-              <!--   </span> -->
-              <!-- </td> -->
-              <td class="whitespace-nowrap px-3 py-3">
-                <div class="flex items-center gap-1">
-                  <img
-                    src="{{ row.user_avatar }}"
-                    class="rounded-full"
-                    width="24"
-                    height="24"
-                    alt="{{ row.email }}'s profile picture"
-                  />
-                  <p>{{ row.email }}</p>
-                </div>
-              </td>
-              <td class="whitespace-nowrap px-3 py-3">
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                  {% if row.user_role == "user" %}
-                      bg-blue-400 text-white
-                  {% else %}
-                      bg-yellow-500 text-gray-800
-                  {% endif %}"
-                >
-                  {% if row.user_role == "user" %}
-                    User
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                    </svg>
-                  {% else %}
-                    Admin
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                    </svg>
-                  {% endif %}
-                  </span>
-              </td>
-              <!-- <td class="px-3 py-3">{{ row.email }}</td> -->
-              <td class="px-3 py-3">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.date_edit else '—' }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  <!-- <div id="tabla_pair" class="tab-content border-none outline-none shadow-none {% if active_tab == 'tabla_pair' %}active{% endif %}"> -->
+  <!--   <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2"> -->
+  <!--     Busqueda de Cambios en Tabla de Interacciónes -->
+  <!--   </h2> -->
+  <!--   <div class="mt-4 flex items-center justify-between gap-2 md:mt-8"> -->
+  <!--     <div class="relative flex flex-1 flex-shrink-0"> -->
+  <!--       <label id="search_pair" class="sr-only"> -->
+  <!--         Buscar o Filtrar Interacción.... -->
+  <!--       </label> -->
+  <!--       <input -->
+  <!--         type="text" -->
+  <!--         id="search_input_pair" -->
+  <!--         class="peer block w-full rounded-md border border-gray-300 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500" -->
+  <!--         placeholder="Voc, Proteina, Usuario, Fecha, Etc..." -->
+  <!--       > -->
+  <!--       <!-- <magnifyingglassicon class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" /> --> -->
+  <!--       <img src="/static/icons/magnifying-glass.svg" class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+  <!--     </div> -->
+  <!---->
+  <!--   </div> -->
+  <!--   <br> -->
+  <!--   {% if error %} -->
+  <!--   <hr> -->
+  <!--   <p class="bg-red-500 text-white p-2 rounded-xl">{{ error }}</p> -->
+  <!--   {% endif %}  -->
+  <!--   <div class="rounded-lg bg-gray-200 p-2"> -->
+  <!--     <div class="md:hidden"> -->
+  <!--       {% for row in change_pairs %} -->
+  <!--       <div class="mobile-row-pair mb-2 w-full rounded-md bg-white border-b p-4" -->
+  <!--           data-voc_name="{{ row.voc_name }}"  -->
+  <!--           data-protein_name="{{ row.protein_name }}"  -->
+  <!--           data-date_edit="{{ row.date_edit }}" -->
+  <!--       > -->
+  <!--         <div class="flex items-center justify-between border-b pb-2"> -->
+  <!--           <div> -->
+  <!--             <div class="flex items-center"> -->
+  <!--               <p class="font-bold pr-2"> -->
+  <!--                 Compound:  <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a> -->
+  <!--               </p> -->
+  <!--             </div> -->
+  <!--             <div class="mb-2 flex items-center"> -->
+  <!--               <p class="font-bold pr-2"> -->
+  <!--                 Protein:  <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a> -->
+  <!--               </p> -->
+  <!--             </div> -->
+  <!--               <p class="text-sm text-gray-500"> -->
+  <!--                 <div class="flex items-center gap-1"> -->
+  <!--                   <div> -->
+  <!--                     <img -->
+  <!--                       src="{{ row.user_avatar }}" -->
+  <!--                       class="rounded-full" -->
+  <!--                       width="16" -->
+  <!--                       height="16" -->
+  <!--                       alt="{{ row.email }}'s profile picture" -->
+  <!--                     /> -->
+  <!--                   </div> -->
+  <!--                   <div class="flex flex-col justify-center space-y-0"> -->
+  <!--                     <p class="flex items-center gap-1 text-xs text-gray-500 leading-none"> -->
+  <!--                       {{ row.email }} <img src="/static/icons/pencil-square.svg" class="w-3"> -->
+  <!--                     </p> -->
+  <!--                     <!-- <p class="text-xs text-gray-500 leading-normal"> --> -->
+  <!--                     <!--   {{ row.email }} --> -->
+  <!--                     <!-- </p> --> -->
+  <!--                   </div> -->
+  <!--                 </div> -->
+  <!--               </p> -->
+  <!--           </div> -->
+  <!--           <div> -->
+  <!--             <!-- <div class="flex justify-end pr-3"> --> -->
+  <!--             <!--   <span class="text-xs p-0 text-gray-500">Is New</span> --> -->
+  <!--             <!-- </div> --> -->
+  <!--             <!-- <div class="flex justify-end">   --> -->
+  <!--             <!--   <span --> -->
+  <!--             <!--     class="inline-flex items-center rounded-full px-2 py-1 text-xs --> -->
+  <!--             <!--     {% if row.is_new == False %} --> -->
+  <!--             <!--         bg-gray-100 text-gray-500 --> -->
+  <!--             <!--     {% else %} --> -->
+  <!--             <!--         bg-green-500 text-white --> -->
+  <!--             <!--     {% endif %}" --> -->
+  <!--             <!--   > --> -->
+  <!--             <!--     {% if row.is_new == False %} --> -->
+  <!--             <!--       No --> -->
+  <!--             <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500"> --> -->
+  <!--             <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> --> -->
+  <!--             <!--       </svg> --> -->
+  <!--             <!--     {% else %} --> -->
+  <!--             <!--       Yes --> -->
+  <!--             <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> --> -->
+  <!--             <!--         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /> --> -->
+  <!--             <!--       </svg> --> -->
+  <!--             <!--     {% endif %} --> -->
+  <!--             <!--   </span> --> -->
+  <!--             <!-- </div> --> -->
+  <!--             <div> -->
+  <!--               <div class="flex justify-end pt-1 pr-4"> -->
+  <!--                 <span class="text-xs p-0 text-gray-500">Rol User</span> -->
+  <!--               </div> -->
+  <!--               <span -->
+  <!--                 class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
+  <!--                 {% if row.user_role == "user" %} -->
+  <!--                     bg-blue-400 text-white -->
+  <!--                 {% else %} -->
+  <!--                     bg-yellow-500 text-gray-800 -->
+  <!--                 {% endif %}" -->
+  <!--               > -->
+  <!--                 {% if row.user_role == "user" %} -->
+  <!--                   User -->
+  <!--                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
+  <!--                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /> -->
+  <!--                   </svg> -->
+  <!--                 {% else %} -->
+  <!--                   Admin -->
+  <!--                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800"> -->
+  <!--                     <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" /> -->
+  <!--                   </svg> -->
+  <!--                 {% endif %} -->
+  <!--               </span> -->
+  <!--             </div> -->
+  <!--           </div> -->
+  <!--         </div> -->
+  <!--         <div class="flex w-full items-center justify-between pt-4"> -->
+  <!--           <div class="flex items-center justify-between gap-10"> -->
+  <!--             <div class="flex items-center justify-between gap-4"> -->
+  <!--               <div> -->
+  <!--                 <p class="text-sm font-medium text-gray-700">Column name:</p> -->
+  <!--                 <p class="text-xs text-gray-500 leading-normal">{{ row.column_name }}</p> -->
+  <!--               </div> -->
+  <!--               <hr> -->
+  <!--               <div> -->
+  <!--                 <p class="text-sm font-medium text-gray-700">Old Value</p> -->
+  <!--                 <p class="text-xs text-gray-500 leading-normal">{{ row.old_value }}</p> -->
+  <!--               </div> -->
+  <!--                <div> -->
+  <!--                 <p class="text-sm font-medium text-gray-700">New Value</p> -->
+  <!--                 <p class="text-xs text-gray-500 leading-normal">{{ row.new_value }}</p> -->
+  <!--               </div> -->
+  <!--             </div> -->
+  <!--             {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#} -->
+  <!---->
+  <!--             <div class="flex justify-end"> -->
+  <!--               <div> -->
+  <!--                 <p class="text-sm font-medium text-gray-700">Date:</p> -->
+  <!--                 <p class="text-xs text-gray-500 leading-normal">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.date_edit else '—' }}</p> -->
+  <!--               </div> -->
+  <!--             </div> -->
+  <!--           </div> -->
+  <!--         </div> -->
+  <!--       </div> -->
+  <!--       {% endfor %} -->
+  <!--     </div> -->
+  <!---->
+  <!--     <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-6 scrollbar-hide"> -->
+  <!--       <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout"> -->
+  <!--         <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal"> -->
+  <!--           <tr> -->
+  <!--             <th scope="col" class="px-4 py-5 font-medium sm:pl-6" -->
+  <!--                   data-column="voc_name"> -->
+  <!--                   Compound name -->
+  <!--                 </th> -->
+  <!--             <th scope="col" class="px-3 py-5 font-medium" -->
+  <!--                   data-column="protein_name"> -->
+  <!--                   Protein name -->
+  <!--                 </th> -->
+  <!--             <th scope="col" class="px-3 py-5 font-medium">Column name</th> -->
+  <!--             <th scope="col" class="px-3 py-5 font-medium">Old Value</th> -->
+  <!--             <th scope="col" class="px-3 py-5 font-medium">New Value</th> -->
+  <!--             <!-- <th scope="col" class="px-3 py-5 font-medium">Is New</th> --> -->
+  <!--             <th scope="col" class="px-3 py-5 font-medium">Edited By</th> -->
+  <!--             <th scope="col" class="px-3 py-5 font-medium">Rol User</th> -->
+  <!--             <!-- <th scope="col" class="px-3 py-5 font-medium">Email</th> --> -->
+  <!--             <th scope="col" class="px-3 py-5 font-medium" data-column="date_edit">Date</th> -->
+  <!--           </tr> -->
+  <!--         </thead> -->
+  <!--         <tbody class="bg-white divide-y divide-gray-100"> -->
+  <!--           {% for row in  change_pairs %} -->
+  <!--           <tr class="hover:bg-gray-100"> -->
+  <!--             <!-- <td class="whitespace-nowrap px-3 py-3"> --> -->
+  <!--             <td class="px-3 py-3"> -->
+  <!--               <a href="/data/compound/{{row.voc_id}}" class="hover:underline text-[#C4AD97]">{{ row.voc_name }}</a> -->
+  <!--             </td> -->
+  <!--             <td class="whitespace-nowrap px-3 py-3"> -->
+  <!--               <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.protein_name }}</a> -->
+  <!--             </td> -->
+  <!--             <td class="whitespace-nowrap px-3 py-3">{{ row.column_name }}</td> -->
+  <!--             <td class="whitespace-nowrap px-3 py-3">{{ row.old_value }}</td> -->
+  <!--             <td class="whitespace-nowrap px-3 py-3">{{ row.new_value }}</td> -->
+  <!--             <!-- <td class="whitespace-nowrap px-3 py-3"> --> -->
+  <!--             <!--   <span --> -->
+  <!--             <!--     class="inline-flex items-center rounded-full px-2 py-1 text-xs --> -->
+  <!--             <!--     {% if row.is_new == False %} --> -->
+  <!--             <!--         bg-gray-100 text-gray-500 --> -->
+  <!--             <!--     {% else %} --> -->
+  <!--             <!--         bg-green-500 text-white --> -->
+  <!--             <!--     {% endif %}" --> -->
+  <!--             <!--   > --> -->
+  <!--             <!--     {% if row.is_new == False %} --> -->
+  <!--             <!--       No --> -->
+  <!--             <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500"> --> -->
+  <!--             <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> --> -->
+  <!--             <!--       </svg> --> -->
+  <!--             <!--     {% else %} --> -->
+  <!--             <!--       Yes --> -->
+  <!--             <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> --> -->
+  <!--             <!--         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /> --> -->
+  <!--             <!--       </svg> --> -->
+  <!--             <!--     {% endif %} --> -->
+  <!--             <!--   </span> --> -->
+  <!--             <!-- </td> --> -->
+  <!--             <td class="whitespace-nowrap px-3 py-3"> -->
+  <!--               <div class="flex items-center gap-1"> -->
+  <!--                 <img -->
+  <!--                   src="{{ row.user_avatar }}" -->
+  <!--                   class="rounded-full" -->
+  <!--                   width="24" -->
+  <!--                   height="24" -->
+  <!--                   alt="{{ row.email }}'s profile picture" -->
+  <!--                 /> -->
+  <!--                 <p>{{ row.email }}</p> -->
+  <!--               </div> -->
+  <!--             </td> -->
+  <!--             <td class="whitespace-nowrap px-3 py-3"> -->
+  <!--               <span -->
+  <!--                 class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
+  <!--                 {% if row.user_role == "user" %} -->
+  <!--                     bg-blue-400 text-white -->
+  <!--                 {% else %} -->
+  <!--                     bg-yellow-500 text-gray-800 -->
+  <!--                 {% endif %}" -->
+  <!--               > -->
+  <!--                 {% if row.user_role == "user" %} -->
+  <!--                   User -->
+  <!--                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
+  <!--                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /> -->
+  <!--                   </svg> -->
+  <!--                 {% else %} -->
+  <!--                   Admin -->
+  <!--                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800"> -->
+  <!--                     <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" /> -->
+  <!--                   </svg> -->
+  <!--                 {% endif %} -->
+  <!--                 </span> -->
+  <!--             </td> -->
+  <!--             <!-- <td class="px-3 py-3">{{ row.email }}</td> --> -->
+  <!--             <td class="px-3 py-3">{{ row.date_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.date_edit else '—' }}</td> -->
+  <!--           </tr> -->
+  <!--           {% endfor %} -->
+  <!--         </tbody> -->
+  <!--       </table> -->
+  <!--     </div> -->
+  <!--   </div> -->
+  <!-- </div> -->
   <div id="tabla_protein" class="tab-content border-none outline-none shadow-none {% if active_tab == 'tabla_protein' %}active{% endif %}">
     <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
       Busqueda de Cambios en Tabla de Proteínas
