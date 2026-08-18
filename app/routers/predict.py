@@ -178,7 +178,9 @@ def predict_page(request: Request):
 
         # print(count_obps)
 
-        registry = ModelRegistry()
+        # registry = ModelRegistry()
+        registry = request.app.state.model_manager.registry
+
 
         # models = registry.list_all_models()
         # models2 = registry.list_all_models_and_blocked()
@@ -291,7 +293,8 @@ def predict_submit(
         count_vocs = count_total_vocs()
         count_obps = count_total_obps()
 
-        registry = ModelRegistry()
+        # registry = ModelRegistry()
+        registry = request.app.state.model_manager.registry
 
         models = get_models_by_permission(request, registry)
 
@@ -457,7 +460,8 @@ def predict_ranking_obp(
     count_vocs = count_total_vocs()
     count_obps = count_total_obps()
 
-    registry = ModelRegistry()
+    # registry = ModelRegistry()
+    registry = request.app.state.model_manager.registry
 
     models = get_models_by_permission(request, registry)
 
@@ -641,7 +645,8 @@ def predict_ranking_voc(
     count_vocs = count_total_vocs()
     count_obps = count_total_obps()
 
-    registry = ModelRegistry()
+    # registry = ModelRegistry()
+    registry = request.app.state.model_manager.registry
 
     # models = registry.list_all_models()
     # models_xgb = registry.list_by_framework("xgb")
@@ -840,7 +845,8 @@ def ranking_new_protein(
         count_vocs = count_total_vocs()
         count_obps = count_total_obps()
 
-        registry = ModelRegistry()
+        # registry = ModelRegistry()
+        registry = request.app.state.model_manager.registry
 
         models = get_models_by_permission(request, registry)
 
@@ -1013,7 +1019,8 @@ def ranking_new_voc(
         count_vocs = count_total_vocs()
         count_obps = count_total_obps()
 
-        registry = ModelRegistry()
+        # registry = ModelRegistry()
+        registry = request.app.state.model_manager.registry
 
         models = get_models_by_permission(request, registry)
 
