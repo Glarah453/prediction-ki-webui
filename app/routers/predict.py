@@ -146,10 +146,10 @@ def get_models_by_permission(request: Request, registry):
     
     # 2. Si hay usuario y su rol es "admin", tiene acceso total
     if user and user.get("role") == "admin":
-        return registry.list_all_models_and_blocked()
+        return registry.list_all_models()
     
     # 3. Si es usuario normal o público (no logueado), solo ve los no bloqueados
-    return registry.list_all_models()
+    return registry.list_all_models_no_blocked()
 
 
 def get_models_framework_by_permission(request: Request, registry):
@@ -158,10 +158,10 @@ def get_models_framework_by_permission(request: Request, registry):
     
     # 2. Si hay usuario y su rol es "admin", tiene acceso total
     if user and user.get("role") == "admin":
-        return registry.list_by_framework_and_blocked("xgb")
+        return registry.list_by_framework("xgb")
     
     # 3. Si es usuario normal o público (no logueado), solo ve los no bloqueados
-    return registry.list_by_framework("xgb")
+    return registry.list_by_framework_no_blocked("xgb")
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -292,8 +292,13 @@ def predict_submit(
         count_obps = count_total_obps()
 
         registry = ModelRegistry()
-        models = registry.list_all_models()
-        models_xgb = registry.list_by_framework("xgb")
+
+        models = get_models_by_permission(request, registry)
+
+        models_xgb = get_models_framework_by_permission(request, registry)
+
+        # models = registry.list_all_models()
+        # models_xgb = registry.list_by_framework("xgb")
 
         data = get_all_persisted_data(request)
         cleanup_expired_rankings()
@@ -453,9 +458,15 @@ def predict_ranking_obp(
     count_obps = count_total_obps()
 
     registry = ModelRegistry()
-    models = registry.list_all_models()
+
+    models = get_models_by_permission(request, registry)
+
+    models_xgb = get_models_framework_by_permission(request, registry)
+
+    # models = registry.list_all_models()
     # print(models)
-    models_xgb = registry.list_by_framework("xgb")
+    # models_xgb = registry.list_by_framework("xgb")
+
 
     try:
         # protein = db.query(Protein).filter_by(id=protein_id).first()
@@ -631,8 +642,13 @@ def predict_ranking_voc(
     count_obps = count_total_obps()
 
     registry = ModelRegistry()
-    models = registry.list_all_models()
-    models_xgb = registry.list_by_framework("xgb")
+
+    # models = registry.list_all_models()
+    # models_xgb = registry.list_by_framework("xgb")
+
+    models = get_models_by_permission(request, registry)
+
+    models_xgb = get_models_framework_by_permission(request, registry)
 
     try:
         # voc = db.query(VOC).filter_by(id=voc_id).first()
@@ -825,10 +841,18 @@ def ranking_new_protein(
         count_obps = count_total_obps()
 
         registry = ModelRegistry()
-        models = registry.list_all_models()
+
+        models = get_models_by_permission(request, registry)
+
+        models_xgb = get_models_framework_by_permission(request, registry)
+
+        # models = registry.list_all_models()
         # print(models)
-        models_xgb = registry.list_by_framework("xgb")
+        # models_xgb = registry.list_by_framework("xgb")
+
         # print(models_xgb)
+
+        
 
         data = get_all_persisted_data(request)
         # sequence = "".join(sequence.split())
@@ -990,10 +1014,17 @@ def ranking_new_voc(
         count_obps = count_total_obps()
 
         registry = ModelRegistry()
-        models = registry.list_all_models()
+
+        models = get_models_by_permission(request, registry)
+
+        models_xgb = get_models_framework_by_permission(request, registry)
+
+        # models = registry.list_all_models()
         # print(models)
-        models_xgb = registry.list_by_framework("xgb")
+        # models_xgb = registry.list_by_framework("xgb")
         # print(models_xgb)
+
+        
 
         data = get_all_persisted_data(request)
 

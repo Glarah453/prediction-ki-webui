@@ -69,7 +69,7 @@ class ModelRegistry:
         return all_models
 
 
-    def list_all_models_and_blocked(self) -> list[dict]:
+    def list_all_models_no_blocked(self) -> list[dict]:
         all_models = []
 
         for framework, versions in self.metadata["models"].items():
@@ -107,7 +107,7 @@ class ModelRegistry:
 
 
 
-    def list_by_framework_and_blocked(self, framework: str) -> list[dict]:
+    def list_by_framework(self, framework: str) -> list[dict]:
         models = self.metadata["models"].get(framework, {})
         # print("dentro de registry: ", models)
         #
@@ -144,7 +144,7 @@ class ModelRegistry:
         return all_models
 
 
-    def list_by_framework(self, framework: str) -> list[dict]:
+    def list_by_framework_no_blocked(self, framework: str) -> list[dict]:
         models = self.metadata["models"].get(framework, {})
         # print("dentro de registry: ", models)
         #
