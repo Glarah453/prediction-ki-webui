@@ -5,6 +5,11 @@
         "framework": "xgboost",
         "task": "regression",
         "path": "app/ml/artifacts/models/xgb/xgb_v0"
+      },
+      "xgb_v1": {
+        "framework": "xgb",
+        "task": "regression",
+        "path": "app/ml/artifacts/models/xgb/xgb_v1"
       }
     },
     "lgbm": {
@@ -12,6 +17,11 @@
         "framework": "lightgbm",
         "task": "regression",
         "path": "app/ml/artifacts/models/lgbm/lgbm_v0"
+      },
+      "lgbm_v1": {
+        "framework": "lgbm",
+        "task": "regression",
+        "path": "app/ml/artifacts/models/lgbm/lgbm_v1"
       }
     }
   }
