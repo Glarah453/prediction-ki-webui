@@ -1076,10 +1076,6 @@ video {
   min-height: 100vh;
 }
 
-.min-h-\[300px\] {
-  min-height: 300px;
-}
-
 .w-1 {
   width: 0.25rem;
 }
@@ -3197,10 +3193,6 @@ video {
 
 .focus-visible\:outline-yellow-500:focus-visible {
   outline-color: #eab308;
-}
-
-.focus-visible\:outline-\[\#543b2c\]:focus-visible {
-  outline-color: #543b2c;
 }
 
 .active\:scale-95:active {

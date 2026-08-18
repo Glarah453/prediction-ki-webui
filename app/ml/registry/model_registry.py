@@ -69,6 +69,42 @@ class ModelRegistry:
         return all_models
 
 
+    def list_all_models_no_blocked(self) -> list[dict]:
+        all_models = []
+
+        for framework, versions in self.metadata["models"].items():
+            # print(versions)
+            for version_name, info in versions.items():
+                # print(info["blocked"])
+
+                if info["blocked"] != True:
+                    # print(info["blocked"])
+
+                    model_info = self.get_model_info(version_name)
+                    # print(model_info)
+                    model_dir = Path(model_info["path"])
+
+                    features_path = model_dir / "feature_config.json"
+                    
+                    with open(features_path, "r") as f:
+                        feature_config = json.load(f)
+
+                    all_models.append({
+                        "framework": framework,
+                        "name": version_name,
+                        "metric": feature_config["metric"],
+                        "score": feature_config["score"],
+                        "n_data": feature_config["n_data"],
+                        "n_features": feature_config["n_features"],
+                        **info
+                    })
+
+
+        # print(all_models)
+
+        return all_models
+
+
 
 
     def list_by_framework(self, framework: str) -> list[dict]:
@@ -251,6 +287,7 @@ class ModelRegistry:
         self.metadata["models"][framework][next_version] = {
             "framework": framework,
             "task": task,
+            "blocked": True,
             "path": str(model_dir)
         }
 

@@ -156,6 +156,7 @@ def predict_page(request: Request):
 
         registry = ModelRegistry()
         models = registry.list_all_models()
+        models2 = registry.list_all_models_no_blocked()
         models_xgb = registry.list_by_framework("xgb")
         # print("\n models: ", models)
         # print("\n models_xgb: ", models_xgb)

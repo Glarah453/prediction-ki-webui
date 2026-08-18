@@ -4,11 +4,13 @@
       "xgb_v0": {
         "framework": "xgboost",
         "task": "regression",
+        "blocked": false,
         "path": "app/ml/artifacts/models/xgb/xgb_v0"
       },
       "xgb_v1": {
         "framework": "xgb",
         "task": "regression",
+        "blocked": true,
         "path": "app/ml/artifacts/models/xgb/xgb_v1"
       }
     },
@@ -16,11 +18,13 @@
       "lgbm_v0": {
         "framework": "lightgbm",
         "task": "regression",
+        "blocked": false,
         "path": "app/ml/artifacts/models/lgbm/lgbm_v0"
       },
       "lgbm_v1": {
         "framework": "lgbm",
         "task": "regression",
+        "blocked": true,
         "path": "app/ml/artifacts/models/lgbm/lgbm_v1"
       }
     }
