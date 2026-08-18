@@ -136,8 +136,32 @@ def get_all_persisted_data(request: Request):
 
     return persisted
 
+# ══════════════════════════════════════════════════════════════════
+#  HELPER — verifica sesión admin
+# ══════════════════════════════════════════════════════════════════
+ 
+def get_models_by_permission(request: Request, registry):
+    # 1. Obtenemos el usuario de la sesión
+    user = request.session.get("user")
+    
+    # 2. Si hay usuario y su rol es "admin", tiene acceso total
+    if user and user.get("role") == "admin":
+        return registry.list_all_models_and_blocked()
+    
+    # 3. Si es usuario normal o público (no logueado), solo ve los no bloqueados
+    return registry.list_all_models()
 
 
+def get_models_framework_by_permission(request: Request, registry):
+    # 1. Obtenemos el usuario de la sesión
+    user = request.session.get("user")
+    
+    # 2. Si hay usuario y su rol es "admin", tiene acceso total
+    if user and user.get("role") == "admin":
+        return registry.list_by_framework_and_blocked("xgb")
+    
+    # 3. Si es usuario normal o público (no logueado), solo ve los no bloqueados
+    return registry.list_by_framework("xgb")
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -155,9 +179,15 @@ def predict_page(request: Request):
         # print(count_obps)
 
         registry = ModelRegistry()
-        models = registry.list_all_models()
-        models2 = registry.list_all_models_no_blocked()
-        models_xgb = registry.list_by_framework("xgb")
+
+        # models = registry.list_all_models()
+        # models2 = registry.list_all_models_and_blocked()
+        # models_xgb = registry.list_by_framework("xgb")
+        # models_xgb = registry.list_by_framework_and_blocked("xgb")
+
+        models = get_models_by_permission(request, registry)
+
+        models_xgb = get_models_framework_by_permission(request, registry)
         # print("\n models: ", models)
         # print("\n models_xgb: ", models_xgb)
 
