@@ -43,3 +43,12 @@ class ModelManager:
 
     def clear_cache(self):
         self._cache.clear()
+
+    def reload(self):
+        """
+        Recarga el registry desde model_metadata.json y limpia el cache.
+        Llamar después de cambiar blocked en el registry.
+        """
+        with self._lock:
+            self.registry = ModelRegistry()
+            self._cache.clear()

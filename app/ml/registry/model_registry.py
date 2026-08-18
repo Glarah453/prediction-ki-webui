@@ -349,3 +349,18 @@ class ModelRegistry:
         return self.get(default_id)
 
 
+    def set_blocked(self, model_name: str, blocked: bool) -> None:
+        """
+        Cambia el estado blocked de un modelo en el metadata.
+        model_name: ej. "xgb_v1"
+        blocked: True o False
+        """
+        for framework, versions in self.metadata["models"].items():
+            if model_name in versions:
+                self.metadata["models"][framework][model_name]["blocked"] = blocked
+                self._save_metadata()
+                return
+
+        raise ValueError(f"Model '{model_name}' not found in registry")
+
+
