@@ -40,6 +40,7 @@ def models_page(request: Request):
     
     registry = ModelRegistry()
     models = registry.list_all_models()
+    print(models)
 
     return templates.TemplateResponse(
         "models.html",
@@ -208,3 +209,4 @@ def edit_update_rol_user(request: Request, model_name: str, set_blocked: str = F
         return templates.TemplateResponse("dashboard/edit_user.html", {
             "request": request, "error": str(e),
             "user_update_role": user_update_role, "user_id": user_id,
+    })

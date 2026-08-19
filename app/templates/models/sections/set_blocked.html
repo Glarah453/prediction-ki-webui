@@ -24,7 +24,7 @@
   {% endif %}
   <div class="rounded-lg bg-gray-200 p-2">
     <div class="md:hidden">
-      {% for row in alls_users %}
+      {% for row in models %}
       <div class="mobile-row-models mb-2 w-full rounded-md bg-white border-b p-4">
         <div class="flex items-center justify-between border-b pb-2">
           <div>
@@ -37,7 +37,7 @@
                 alt="{{ row.email }}'s profile picture"
               />
               <p class="font-bold text-sm pb-2">
-                {{ row.email }}
+                {{ row.name }}
               </p>
             </div>
             <!-- <div class="mb-2 flex items-center"> -->
@@ -53,7 +53,7 @@
                     <!-- Instituto:  {{ row.institute }} -->
                     <div class="flex gap-3">
                       <span class="text-xs ml-1 p-0 text-gray-500">Verificado</span>
-                      <span class="text-xs p-0 text-gray-500">Rol User</span>
+                      <!-- <span class="text-xs p-0 text-gray-500">Rol User</span> -->
                     </div>
                     <div class=" gap-4">  
                       <span
@@ -64,7 +64,7 @@
                             bg-green-500 text-white
                         {% endif %}"
                       >
-                        {% if row.is_verified == False %}
+                        {% if row.blocked == False %}
                           No
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -76,26 +76,26 @@
                           </svg>
                         {% endif %}
                       </span>
-                      <span
-                        class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                        {% if row.role == "user" %}
-                            bg-blue-400 text-white
-                        {% else %}
-                            bg-yellow-500 text-gray-800
-                        {% endif %}"
-                      >
-                        {% if row.role == "user" %}
-                          User
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                          </svg>
-                        {% else %}
-                          Admin
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                          </svg>
-                        {% endif %}
-                      </span>
+                      <!-- <span -->
+                      <!--   class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
+                      <!--   {% if row.role == "user" %} -->
+                      <!--       bg-blue-400 text-white -->
+                      <!--   {% else %} -->
+                      <!--       bg-yellow-500 text-gray-800 -->
+                      <!--   {% endif %}" -->
+                      <!-- > -->
+                      <!--   {% if row.role == "user" %} -->
+                      <!--     User -->
+                      <!--     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
+                      <!--       <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /> -->
+                      <!--     </svg> -->
+                      <!--   {% else %} -->
+                      <!--     Admin -->
+                      <!--     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800"> -->
+                      <!--       <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" /> -->
+                      <!--     </svg> -->
+                      <!--   {% endif %} -->
+                      <!-- </span> -->
                     </div>
                   </p>
                 </div>
@@ -108,21 +108,19 @@
             <div class="flex items-center justify-between gap-4">
               <div>
                 <p class="text-sm font-medium text-gray-700">Create It</p>
-                <!-- <p>{{ row.created_it.strftime("%A, %d %B %Y, %I:%M:%S %p") }}</p> -->
-                <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%A, %d %B %Y,") if row.created_it else '—' }}</p>
-                <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%I:%M:%S %p") if row.created_it else '—' }}</p>
+                <!-- <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%A, %d %B %Y,") if row.created_it else '—' }}</p> -->
+                <!-- <p class="text-xs text-gray-500 leading-normal">{{ row.created_it.strftime("%I:%M:%S %p") if row.created_it else '—' }}</p> -->
               </div>
               <div>
                 <p class="text-sm font-medium text-gray-700">Last Edit</p>
-                <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%A, %d %B %Y,") if row.last_edit else '-' }}</p>
-                <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%I:%M:%S %p") if row.last_edit else '-' }}</p>
+                <!-- <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%A, %d %B %Y,") if row.last_edit else '-' }}</p> -->
+                <!-- <p class="text-xs text-gray-500 leading-normal">{{ row.last_edit.strftime("%I:%M:%S %p") if row.last_edit else '-' }}</p> -->
               </div>
             </div>
             {##<p class="text-xs text-gray-500">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
               
             <div class="flex justify-end">
               <div class="flex justify-end gap-3">
-                {% if row.email != "support.molpai.ki.prediction@gmail.com" %}
                 <a
                   href="/dashboard/user/{{ row.id }}/edit"
                   class="rounded-md border p-2 hover:bg-gray-100"
@@ -136,7 +134,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                   </svg>
                 </button>
-                {% endif %}
               </div>
             </div>
           </div>
@@ -165,12 +162,15 @@
       <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
         <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
           <tr>
-            <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Email</th>
+            <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Nombre</th>
             <!-- <th scope="col" class="px-3 py-5 font-medium">Email</th> -->
             <!-- <th scope="col" class="px-3 py-5 font-medium">Pais</th> -->
             <!-- <th scope="col" class="px-3 py-5 font-medium">Instituto</th> -->
-            <th scope="col" class="px-3 py-5 font-medium">Rol</th>
-            <th scope="col" class="px-3 py-5 font-medium">Verificado</th>
+            <th scope="col" class="px-3 py-5 font-medium">Metrica</th>
+            <th scope="col" class="px-3 py-5 font-medium">Score</th>
+            <th scope="col" class="px-3 py-5 font-medium">N° Data</th>
+            <th scope="col" class="px-3 py-5 font-medium">N° Features</th>
+            <th scope="col" class="px-3 py-5 font-medium">Is Blocked</th>
             <th scope="col" class="px-3 py-5 font-medium">Created It</th>
             <th scope="col" class="px-3 py-5 font-medium">Last Edit</th>
             <th scope="col" class="relative py-3 pl-6 pr-3 font-medium">
@@ -180,7 +180,7 @@
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-100">
-          {% for row in  alls_users %}
+          {% for row in models %}
           <tr class="hover:bg-gray-100">
             <td class="whitespace-nowrap px-3 py-3">
             <!-- <td class="px-3 py-3"> -->
@@ -192,44 +192,45 @@
                   height="24"
                   alt="{{ row.email }}'s profile picture"
                 />
-                <p>{{ row.email }}</p>
+                <p>{{ row.name }}</p>
               </div>
             </td>
-            <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.email }}</td> -->
-            <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.country }}</td> -->
-            <!-- <td class="whitespace-nowrap px-3 py-3">{{ row.institute }}</td> -->
+            <td class="whitespace-nowrap px-3 py-3">{{ row.metric }}</td>
+            <td class="whitespace-nowrap px-3 py-3">{{ row.score }}</td>
+            <td class="whitespace-nowrap px-3 py-3">{{ row.n_data }}</td>
+            <td class="whitespace-nowrap px-3 py-3">{{ row.n_features }}</td>
+            <!-- <td class="whitespace-nowrap px-3 py-3"> -->
+            <!--   <span -->
+            <!--     class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
+            <!--     {% if row.role == "user" %} -->
+            <!--         bg-blue-400 text-white -->
+            <!--     {% else %} -->
+            <!--         bg-yellow-500 text-gray-800 -->
+            <!--     {% endif %}" -->
+            <!--   > -->
+            <!--     {% if row.role == "user" %} -->
+            <!--       User -->
+            <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
+            <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /> -->
+            <!--       </svg> -->
+            <!--     {% else %} -->
+            <!--       Admin -->
+            <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800"> -->
+            <!--         <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" /> -->
+            <!--       </svg> -->
+            <!--     {% endif %} -->
+            <!--   </span> -->
+            <!-- </td> -->
             <td class="whitespace-nowrap px-3 py-3">
               <span
                 class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                {% if row.role == "user" %}
-                    bg-blue-400 text-white
-                {% else %}
-                    bg-yellow-500 text-gray-800
-                {% endif %}"
-              >
-                {% if row.role == "user" %}
-                  User
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                  </svg>
-                {% else %}
-                  Admin
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-800">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
-                  </svg>
-                {% endif %}
-              </span>
-            </td>
-            <td class="whitespace-nowrap px-3 py-3">
-              <span
-                class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                {% if row.is_verified == False %}
+                {% if row.blocked == False %}
                     bg-gray-100 text-gray-500
                 {% else %}
                     bg-green-500 text-white
                 {% endif %}"
               >
-                {% if row.is_verified == False %}
+                {% if row.blocked == False %}
                   No
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -242,11 +243,10 @@
                 {% endif %}
               </span>
             </td>
-            <td class="px-3 py-3">{{ row.created_it.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.created_it else '—'  }}</td>
-            <td class="px-3 py-3">{{ row.last_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.last_edit else '-' }}</td>
+            <!-- <td class="px-3 py-3">{{ row.created_it.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.created_it else '—'  }}</td> -->
+            <!-- <td class="px-3 py-3">{{ row.last_edit.strftime("%A, %d %B %Y, %I:%M:%S %p") if row.last_edit else '-' }}</td> -->
             <td class="whitespace-nowrap py-3 pl-6 pr-3">
               <div class="flex justify-end gap-3">
-                {% if row.email != "soporte.ki.prediction@gmail.com" %}
                 <a
                   href="/dashboard/user/{{ row.id }}/edit"
                   class="rounded-md border p-2 hover:bg-gray-100"
@@ -260,7 +260,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                   </svg>
                 </button>
-                {% endif %}
               </div>
             </td>
           </tr>
