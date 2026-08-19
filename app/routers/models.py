@@ -40,7 +40,7 @@ def models_page(request: Request):
     
     registry = ModelRegistry()
     models = registry.list_all_models()
-    print(models)
+    # print(models)
 
     return templates.TemplateResponse(
         "models.html",
@@ -189,22 +189,28 @@ def change_blocked_models(request: Request, task_id: str):
 
 
 @router.get("/change_blocked/{model_name}/edit", response_class=HTMLResponse)
-def edit_user_page(request: Request, model_name: str):
+def edit_model_page(request: Request, model_name: str):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
-    result = get_user_info_by_id(user_id)
-    return templates.TemplateResponse("dashboard/edit_user.html", {
-        "request": request, "data_user": result, "user_id": user_id,
+    
+    registry = request.app.state.model_manager.registry
+
+    model_info = registry.get_model_info(model_name)
+    print(model_info)
+
+    # result = get_user_info_by_id(user_id)
+    return templates.TemplateResponse("models/edit_models.html", {
+        "request": request, "data_user": model_name, "user_id": model_name,
     })
  
  
 @router.post("/change_blocked/{model_name}/edit")
-def edit_update_rol_user(request: Request, model_name: str, set_blocked: str = Form(...)):
+def edit_update_blcok_model(request: Request, model_name: str, set_blocked: str = Form(...)):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     try:
-        update_role_user(user_id, user_update_role)
-        return RedirectResponse(url="/dashboard?tab=tabla_users", status_code=303)
+        # update_role_user(user_id, user_update_role)
+        return RedirectResponse(url="/models?tab=tabla_models", status_code=303)
     except Exception as e:
         return templates.TemplateResponse("dashboard/edit_user.html", {
             "request": request, "error": str(e),

@@ -29,15 +29,15 @@
         <div class="flex items-center justify-between border-b pb-2">
           <div>
             <div class="flex items-center gap-1">
-              <img
-                src="{{ row.photo_url }}"
-                class="rounded-full"
-                width=20"
-                height="20"
-                alt="{{ row.email }}'s profile picture"
-              />
+              <!-- <img -->
+              <!--   src="{{ row.photo_url }}" -->
+              <!--   class="rounded-full" -->
+              <!--   width=20" -->
+              <!--   height="20" -->
+              <!--   alt="{{ row.email }}'s profile picture" -->
+              <!-- /> -->
               <p class="font-bold text-sm pb-2">
-                {{ row.name }}
+                {{ row.name | upper }}
               </p>
             </div>
             <!-- <div class="mb-2 flex items-center"> -->
@@ -122,37 +122,37 @@
             <div class="flex justify-end">
               <div class="flex justify-end gap-3">
                 <a
-                  href="/dashboard/user/{{ row.id }}/edit"
+                  href="/models/change_blocked/{{ row.name }}/edit"
                   class="rounded-md border p-2 hover:bg-gray-100"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
                   </svg>
                 </a>
-                <button type="button" onclick="openCancelModal()" class="rounded-md border p-2 bg-red-500 hover:bg-red-300">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 text-white">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                  </svg>
-                </button>
+                <!-- <button type="button" onclick="openCancelModal()" class="rounded-md border p-2 bg-red-500 hover:bg-red-300"> -->
+                <!--   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 text-white"> -->
+                <!--     <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /> -->
+                <!--   </svg> -->
+                <!-- </button> -->
               </div>
             </div>
           </div>
-          <div id="cancel-modal" style="display:none; position:fixed; top:0; left:0; 
-            width:100%; height:100%; background:rgba(0,0,0,0.5); 
-            align-items:center; justify-content:center; z-index: 100;">
-
-            <div style="background:white; padding:20px; border-radius:10px; z-index: 101;">
-              <p>¿Seguro que deseas eliminar este usuario?</p>
-              <div class="mt-2 flex justify-end gap-4">
-                <button onclick="confirmCancel('{{ row.id }}')" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-                  Sí, Confirmar
-                </button>
-                <button onclick="closeCancelModal()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-                  No
-                </button>
-              </div>
-            </div>
-          </div>
+          <!-- <div id="cancel-modal" style="display:none; position:fixed; top:0; left:0;  -->
+          <!--   width:100%; height:100%; background:rgba(0,0,0,0.5);  -->
+          <!--   align-items:center; justify-content:center; z-index: 100;"> -->
+          <!---->
+          <!--   <div style="background:white; padding:20px; border-radius:10px; z-index: 101;"> -->
+          <!--     <p>¿Seguro que deseas eliminar este usuario?</p> -->
+          <!--     <div class="mt-2 flex justify-end gap-4"> -->
+          <!--       <button onclick="confirmCancel('{{ row.id }}')" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"> -->
+          <!--         Sí, Confirmar -->
+          <!--       </button> -->
+          <!--       <button onclick="closeCancelModal()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"> -->
+          <!--         No -->
+          <!--       </button> -->
+          <!--     </div> -->
+          <!--   </div> -->
+          <!-- </div> -->
         </div>
       </div>
       {% endfor %}
@@ -185,17 +185,17 @@
             <td class="whitespace-nowrap px-3 py-3">
             <!-- <td class="px-3 py-3"> -->
               <div class="flex items-center gap-1">
-                <img
-                  src="{{ row.photo_url }}"
-                  class="rounded-full"
-                  width="24"
-                  height="24"
-                  alt="{{ row.email }}'s profile picture"
-                />
-                <p>{{ row.name }}</p>
+                <!-- <img -->
+                <!--   src="{{ row.photo_url }}" -->
+                <!--   class="rounded-full" -->
+                <!--   width="24" -->
+                <!--   height="24" -->
+                <!--   alt="{{ row.email }}'s profile picture" -->
+                <!-- /> -->
+                <p>{{ row.name | upper }}</p>
               </div>
             </td>
-            <td class="whitespace-nowrap px-3 py-3">{{ row.metric }}</td>
+            <td class="whitespace-nowrap px-3 py-3">{{ row.metric | upper  }}</td>
             <td class="whitespace-nowrap px-3 py-3">{{ row.score }}</td>
             <td class="whitespace-nowrap px-3 py-3">{{ row.n_data }}</td>
             <td class="whitespace-nowrap px-3 py-3">{{ row.n_features }}</td>
@@ -248,37 +248,37 @@
             <td class="whitespace-nowrap py-3 pl-6 pr-3">
               <div class="flex justify-end gap-3">
                 <a
-                  href="/dashboard/user/{{ row.id }}/edit"
+                  href="/models/change_blocked/{{ row.name }}/edit"
                   class="rounded-md border p-2 hover:bg-gray-100"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
                   </svg>
                 </a>
-                <button type="button" onclick="openCancelModal()" class="rounded-md border p-2 bg-red-500 hover:bg-red-300">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 text-white">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                  </svg>
-                </button>
+                <!-- <button type="button" onclick="openCancelModal()" class="rounded-md border p-2 bg-red-500 hover:bg-red-300"> -->
+                <!--   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 text-white"> -->
+                <!--     <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /> -->
+                <!--   </svg> -->
+                <!-- </button> -->
               </div>
             </td>
           </tr>
-          <div id="cancel-modal" style="display:none; position:fixed; top:0; left:0; 
-            width:100%; height:100%; background:rgba(0,0,0,0.5); 
-            align-items:center; justify-content:center; z-index: 100;">
-
-            <div style="background:white; padding:20px; border-radius:10px; z-index: 101;">
-              <p>¿Seguro que deseas eliminar este usuario?</p>
-              <div class="mt-2 flex justify-end gap-4">
-                <button onclick="confirmCancel('{{ row.id }}')" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-                  Sí, Confirmar
-                </button>
-                <button onclick="closeCancelModal()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
-                  No
-                </button>
-              </div>
-            </div>
-          </div>
+          <!-- <div id="cancel-modal" style="display:none; position:fixed; top:0; left:0;  -->
+          <!--   width:100%; height:100%; background:rgba(0,0,0,0.5);  -->
+          <!--   align-items:center; justify-content:center; z-index: 100;"> -->
+          <!---->
+          <!--   <div style="background:white; padding:20px; border-radius:10px; z-index: 101;"> -->
+          <!--     <p>¿Seguro que deseas eliminar este usuario?</p> -->
+          <!--     <div class="mt-2 flex justify-end gap-4"> -->
+          <!--       <button onclick="confirmCancel('{{ row.id }}')" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"> -->
+          <!--         Sí, Confirmar -->
+          <!--       </button> -->
+          <!--       <button onclick="closeCancelModal()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"> -->
+          <!--         No -->
+          <!--       </button> -->
+          <!--     </div> -->
+          <!--   </div> -->
+          <!-- </div> -->
           {% endfor %}
         </tbody>
       </table>
