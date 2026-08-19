@@ -2,15 +2,15 @@
 
 {% block content %}
 <h1 class="text-2xl font-bold text-gray-900 border-b pb-4 mb-4">
-  Comparación de modelos Xgboost - Lightgbm
+  Comparación y Configuración de Modelos
 </h1>
 <div class="w-full">
   <div class="flex flex-nowrap border-b overflow-x-auto overflow-y-hidden scrollbar-hide focus:outline-none items-center">
     
     {# Definimos una lista para no repetir código (DRY con Jinja) #}
     {% set items = [
-        ('comparation_models', 'Users Table'),
-        ('tabla_models', 'Models Table'),
+        ('comparation_models', 'Comparación de Modelos'),
+        ('tabla_models', 'Desbloqueo/bloqueo de Modelos'),
     ] %}
 
     {% for id, label in items %}
@@ -28,7 +28,11 @@
 
   </div>
 
-  <div class="border-none outline-none shadow-none">
+  <div id="comparation_models" class="tab-content border-none outline-none shadow-none {% if active_tab == 'comparation_models' %}active{% endif %}">
+  <!-- <div class="border-none outline-none shadow-none"> -->
+    <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
+      Comparación de modelos Xgboost - Lightgbm
+    </h2>
     <form method="post" action="/models/compare">
       <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
         <div class="mb-4">
@@ -283,7 +287,7 @@
     {% endif %}
   </div>
 
-  {% include "dashboard/sections/tabla_models.html" %}
+  {% include "models/sections/set_blocked.html" %}
 
   <div id="loading-modal-models"
      style="display:none; position:fixed; top:0; left:0;
