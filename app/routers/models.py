@@ -19,7 +19,7 @@ from app.ml.evaluation.compare_models import compare_models, run_compare_models_
 # from app.core.ranking_cache import save_ranking, get_ranking, delete_ranking
 
 # router = APIRouter()
-router = APIRouter(dependencies=[Depends(require_role("trainer", "admin"))])
+router = APIRouter(dependencies=[Depends(require_role("admin"))])
 # templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/", response_class=HTMLResponse)
@@ -45,7 +45,8 @@ def compare_models_view(
     model_1: str = Form(...),
     model_2: str = Form(...)
 ):
-    registry = ModelRegistry()
+    # registry = ModelRegistry()
+    registry = request.app.state.model_manager.registry
     models = registry.list_all_models()
 
     # ✅ SIEMPRE primero
@@ -86,7 +87,9 @@ def compare_models_view(
 
 @router.get("/compare/result/{task_id}", response_class=HTMLResponse)
 def compare_models_result(request: Request, task_id: str):
-    registry = ModelRegistry()
+    # registry = ModelRegistry()
+    registry = request.app.state.model_manager.registry
+
     models = registry.list_all_models()
 
     task = get_task(task_id)

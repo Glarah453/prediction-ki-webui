@@ -46,7 +46,6 @@
 
   {% include "dashboard/sections/tabla_user.html" %}
 
-  {% include "dashboard/sections/tabla_models.html" %}
 
   
   <div id="loading-modal"
@@ -166,20 +165,6 @@ document.getElementById('search_input_user').addEventListener('input', function(
     });
 });
 
-
-document.getElementById('search_input_models').addEventListener('input', function() {
-    const search = this.value.toLowerCase().trim();
-
-  // Tabla desktop
-    document.querySelectorAll('#tabla_models tbody tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
-    });
-
-    // Cards mobile
-    document.querySelectorAll('.mobile-row-models').forEach(card => {
-        card.style.display = card.textContent.toLowerCase().includes(search) ? '' : 'none';
-    });
-});
 
       
 const loadingModal = document.getElementById("loading-modal");

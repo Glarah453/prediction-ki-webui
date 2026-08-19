@@ -5,6 +5,29 @@
   Comparación de modelos Xgboost - Lightgbm
 </h1>
 <div class="w-full">
+  <div class="flex flex-nowrap border-b overflow-x-auto overflow-y-hidden scrollbar-hide focus:outline-none items-center">
+    
+    {# Definimos una lista para no repetir código (DRY con Jinja) #}
+    {% set items = [
+        ('comparation_models', 'Users Table'),
+        ('tabla_models', 'Models Table'),
+    ] %}
+
+    {% for id, label in items %}
+      <button 
+        onclick="openTab('{{ id }}')"
+        class="flex-shrink-0 px-4 py-2 text-sm font-medium transition-colors duration-200 border-b-2 whitespace-nowrap
+        {% if active_tab == id %}
+          border-[#896048] text-[#6B4B38] dark:text-[#C4AD97]
+        {% else %}
+          border-transparent text-gray-500 hover:text-gray-900 hover:border-gray-400 dark:text-gray-900 dark:hover:text-gray-400
+        {% endif %}">
+        {{ label }}
+      </button>
+    {% endfor %}
+
+  </div>
+
   <div class="border-none outline-none shadow-none">
     <form method="post" action="/models/compare">
       <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
@@ -259,8 +282,93 @@
     </div>
     {% endif %}
   </div>
+
+  {% include "dashboard/sections/tabla_models.html" %}
+
+  <div id="loading-modal-models"
+     style="display:none; position:fixed; top:0; left:0;
+     width:100%; height:100%; background:rgba(0,0,0,0.5);
+     align-items:center; justify-content:center; z-index:999;"
+  >
+
+    <div style="background:white; padding:30px; border-radius:12px;">
+      <div class="spinner"></div>
+    </div>
+
+  </div>
 </div>
-  
+<script>
+function openTab(tabId) {
+  // 1. Gestionar Contenidos (tu lógica que ya funciona)
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => {
+      c.classList.remove('active');
+      // Opcional: c.classList.add('hidden'); si quieres asegurar que se oculten
+  });
+  const activeContent = document.getElementById(tabId);
+  if (activeContent) {
+      activeContent.classList.add('active');
+      // activeContent.classList.remove('hidden');
+  }
+
+  // 2. CAMBIO DE COLOR (Aquí está el truco)
+  document.querySelectorAll('button[onclick^="openTab"]').forEach(btn => {
+    if (btn.getAttribute('onclick').includes(`'${tabId}'`)) {
+        // ESTADO AZUL (Activo)
+        btn.classList.add('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
+        btn.classList.remove('border-transparent', 'text-gray-600', 'dark:text-gray-900');
+    } else {
+        // ESTADO GRIS (Inactivo)
+        btn.classList.remove('border-[#896048]', 'text-[#6B4B38]', 'dark:text-[#C4AD97]');
+        btn.classList.add('border-transparent', 'text-gray-600', 'dark:text-gray-900');
+    }
+  });
+}
+
+
+document.getElementById('search_input_models').addEventListener('input', function() {
+    const search = this.value.toLowerCase().trim();
+
+  // Tabla desktop
+    document.querySelectorAll('#tabla_models tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+
+    // Cards mobile
+    document.querySelectorAll('.mobile-row-models').forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(search) ? '' : 'none';
+    });
+});
+
+
+const loadingModal = document.getElementById("loading-modal-models");
+window.addEventListener("pageshow", function(e) {
+  loadingModal.style.display = "none";
+});
+
+
+/* Mostrar loader en links */
+document.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", function(e) {
+
+    const href = this.getAttribute("href");
+
+    if (
+      href &&
+      !href.startsWith("#") &&
+      !href.startsWith("javascript:") &&
+      !this.target  &&
+      !this.hasAttribute("data-no-loading") 
+    ) {
+      loadingModal.style.display = "flex";
+    }
+
+  });
+});
+
+
+
+</script>
 <!-- <script> -->
 <!-- function updateGrid() { -->
 <!--   const grid = document.getElementById("models-grid"); -->
