@@ -22,6 +22,19 @@ from app.ml.evaluation.compare_models import compare_models, run_compare_models_
 router = APIRouter(dependencies=[Depends(require_role("admin"))])
 # templates = Jinja2Templates(directory="app/templates")
 
+
+# ══════════════════════════════════════════════════════════════════
+#  HELPER — verifica sesión admin
+# ══════════════════════════════════════════════════════════════════
+ 
+def _admin_or_403(request: Request):
+    user = request.session.get("user")
+    if not user or user.get("role") != "admin":
+        return None
+    return user
+ 
+
+
 @router.get("/", response_class=HTMLResponse)
 def models_page(request: Request):
     
@@ -33,7 +46,7 @@ def models_page(request: Request):
         {
             "request": request,
             "models": models,
-            "active_tab": "comp_xgb_lgbm"
+            "active_tab": "comparation_models"
         }
     )
 
@@ -79,7 +92,7 @@ def compare_models_view(
             "model_1": model_1,
             "model_2": model_2,
             "task_id": task_id,
-            "active_tab": "comp_xgb_lgbm",
+            "active_tab": "comparation_models",
             "loading": True
         }
     )
@@ -101,7 +114,7 @@ def compare_models_result(request: Request, task_id: str):
                 "request": request,
                 "models": models,
                 "error": "Resultado no disponible",
-                "active_tab": "comp_xgb_lgbm"
+                "active_tab": "comparation_models"
             }
         )
 
@@ -116,6 +129,82 @@ def compare_models_result(request: Request, task_id: str):
             "configs": data["configs"],
             "model_1": data["model_1"],
             "model_2": data["model_2"],
-            "active_tab": "comp_xgb_lgbm"
+            "active_tab": "comparation_models"
         }
     )
+
+
+@router.get("/change_blocked/{task_id}", response_class=HTMLResponse)
+def change_blocked_models(request: Request, task_id: str):
+    # registry = ModelRegistry()
+    try:
+        registry = request.app.state.model_manager.registry
+
+        models = registry.list_all_models()
+
+        task = get_task(task_id)
+
+        if not task or task["status"] != "done":
+            return templates.TemplateResponse(
+                "models.html",
+                {
+                    "request": request,
+                    "models": models,
+                    "error": "Resultado no disponible",
+                    "active_tab": "comparation_models"
+                }
+            )
+
+        data = task["result"]
+
+        return templates.TemplateResponse(
+            "models.html",
+            {
+                "request": request,
+                "models": models,
+                "results": data["results"],
+                "configs": data["configs"],
+                "model_1": data["model_1"],
+                "model_2": data["model_2"],
+                "active_tab": "tabla_models"
+            }
+        )
+
+    except Exception as e:
+        return templates.TemplateResponse(
+            "predict.html",
+            {
+                "request": request,
+                "vocs": vocs,
+                "proteins": proteins,
+                "count_vocs": count_vocs,
+                "count_obps": count_obps,
+                "models": models,
+                "models_xgb": models_xgb,
+                "error": str(e),
+                "active_tab": "ranking_obp_x_vocs"
+            }
+        )
+
+
+@router.get("/change_blocked/{model_name}/edit", response_class=HTMLResponse)
+def edit_user_page(request: Request, model_name: str):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    result = get_user_info_by_id(user_id)
+    return templates.TemplateResponse("dashboard/edit_user.html", {
+        "request": request, "data_user": result, "user_id": user_id,
+    })
+ 
+ 
+@router.post("/change_blocked/{model_name}/edit")
+def edit_update_rol_user(request: Request, model_name: str, set_blocked: str = Form(...)):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    try:
+        update_role_user(user_id, user_update_role)
+        return RedirectResponse(url="/dashboard?tab=tabla_users", status_code=303)
+    except Exception as e:
+        return templates.TemplateResponse("dashboard/edit_user.html", {
+            "request": request, "error": str(e),
+            "user_update_role": user_update_role, "user_id": user_id,
