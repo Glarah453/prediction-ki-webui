@@ -3,6 +3,7 @@ from fastapi import APIRouter, UploadFile, File, Form, Request, Depends
 from fastapi.responses import HTMLResponse, StreamingResponse, RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from app.core.templates import templates
+from app.core.config import config
 
 from app.core.dependencies import require_role
 from app.core.cloudinary_upload import upload_news_image, delete_news_image   # ajusta el import
@@ -36,6 +37,14 @@ def _admin_or_403(request: Request):
         return None
     return user
  
+
+def _is_protected_user(user_id: str) -> bool:
+    """Retorna True si el user_id corresponde al user zero (no editable)."""
+    result = get_user_info_by_id(user_id)
+    if not result:
+        return False
+    return result.email == config.MAIL_USERNAME
+
  
 # ══════════════════════════════════════════════════════════════════
 #  DASHBOARD PRINCIPAL
@@ -43,6 +52,9 @@ def _admin_or_403(request: Request):
  
 @router.get("/", response_class=HTMLResponse)
 def dashboard_page(request: Request, tab: str = "tabla_pair"):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+
     try:
         change_pairs = get_changes_with_training_pairs()
         change_proteins = get_changes_with_proteins()
@@ -67,6 +79,7 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
             "change_vocs": change_vocs.to_dict(orient="records"),
             "alls_users":   alls_users.to_dict(orient="records"),
             "news_items":   news_items.to_dict(orient="records"),
+            "user_zero":   config.MAIL_USERNAME,
             "active_tab":   tab,
         })
     except Exception as e:
@@ -83,6 +96,8 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
 def edit_user_page(request: Request, user_id: str):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
+    if _is_protected_user(user_id):
+        return RedirectResponse(url="/403", status_code=303)
     result = get_user_info_by_id(user_id)
     return templates.TemplateResponse("dashboard/edit_user.html", {
         "request": request, "data_user": result, "user_id": user_id,
@@ -92,6 +107,8 @@ def edit_user_page(request: Request, user_id: str):
 @router.post("/user/{user_id}/edit")
 def edit_update_rol_user(request: Request, user_id: str, user_update_role: str = Form(...)):
     if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    if _is_protected_user(user_id):
         return RedirectResponse(url="/403", status_code=303)
     try:
         update_role_user(user_id, user_update_role)
@@ -107,6 +124,9 @@ def edit_update_rol_user(request: Request, user_id: str, user_update_role: str =
 def delete_user(request: Request, user_id: str):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
+    if _is_protected_user(user_id):
+        return RedirectResponse(url="/403", status_code=303)
+
     try:
         user_cascade_delete(user_id)
         response = RedirectResponse(url="/dashboard?tab=tabla_users", status_code=303)
