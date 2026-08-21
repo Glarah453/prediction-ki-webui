@@ -37,6 +37,8 @@ def _admin_or_403(request: Request):
 
 @router.get("/", response_class=HTMLResponse)
 def models_page(request: Request):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
     
     registry = ModelRegistry()
     models = registry.list_all_models()
@@ -59,6 +61,9 @@ def compare_models_view(
     model_1: str = Form(...),
     model_2: str = Form(...)
 ):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+
     # registry = ModelRegistry()
     registry = request.app.state.model_manager.registry
     models = registry.list_all_models()
@@ -102,6 +107,9 @@ def compare_models_view(
 @router.get("/compare/result/{task_id}", response_class=HTMLResponse)
 def compare_models_result(request: Request, task_id: str):
     # registry = ModelRegistry()
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+
     registry = request.app.state.model_manager.registry
 
     models = registry.list_all_models()
@@ -138,6 +146,8 @@ def compare_models_result(request: Request, task_id: str):
 @router.get("/change_blocked/{task_id}", response_class=HTMLResponse)
 def change_blocked_models(request: Request, task_id: str):
     # registry = ModelRegistry()
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
     try:
         registry = request.app.state.model_manager.registry
 
@@ -200,7 +210,7 @@ def edit_model_page(request: Request, model_name: str):
 
     # result = get_user_info_by_id(user_id)
     return templates.TemplateResponse("models/edit_models.html", {
-        "request": request, "data_user": model_name, "user_id": model_name,
+        "request": request, "data_model": model_info, "model_name": model_name,
     })
  
  
