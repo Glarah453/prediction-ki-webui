@@ -36,7 +36,7 @@ def _admin_or_403(request: Request):
 
 
 @router.get("/", response_class=HTMLResponse)
-def models_page(request: Request):
+def models_page(request: Request, tab: str = "comparation_models"):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     
