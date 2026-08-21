@@ -49,7 +49,7 @@ def models_page(request: Request, tab: str = "comparation_models"):
         {
             "request": request,
             "models": models,
-            "active_tab": "comparation_models"
+            "active_tab": tab
         }
     )
 
