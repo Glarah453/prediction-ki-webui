@@ -6,7 +6,7 @@
   Editar Desbloqueo/Bloqueo de Modelos
 </h1>
 <div class="w-full">
-  <form action="/dashboard/user/{{ user_id }}/edit" method="POST">
+  <form action="/dashboard/user/{{ model_name }}/edit" method="POST">
     <div class="rounded-md bg-gray-50 p-4 md:p-6">
 
       <div class="space-y-6 mb-4">
@@ -28,7 +28,7 @@
             </button>
 
             <p id="email" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8">
-                {{ data_user.email }}
+                {{ data_model.framework }}
             </p>
           </div>
         </div>
@@ -36,7 +36,7 @@
         <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Instituto</h3> -->
         <!--   <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4"> -->
         <!--     <p id="institute" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8"> -->
-        <!--       {{ data_user.institute }} -->
+        <!--       {{ data_model.institute }} -->
         <!--     </p> -->
         <!--   </div> -->
         <!-- </div> -->
@@ -44,7 +44,7 @@
         <!--   <div class="flex-1 min-w-[120px]"> -->
         <!--     <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Pais</h3> -->
         <!--     <p id="country" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200"> -->
-        <!--         {{ data_user.country }} -->
+        <!--         {{ data_model.country }} -->
         <!--     </p> -->
         <!--   </div> -->
           <div class="flex-1 min-w-[120px]">
@@ -53,13 +53,13 @@
                 <!-- {{ data_user.is_verified }} -->
               <span
                 class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                {% if data_user.is_verified == False %}
+                {% if data_model.is_verified == False %}
                     bg-gray-100 text-gray-500
                 {% else %}
                     bg-green-500 text-white
                 {% endif %}"
               >
-                {% if data_user.is_verified == False %}
+                {% if data_model.is_verified == False %}
                   No
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -76,13 +76,13 @@
           <div class="flex-1 min-w-[120px]">
             <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Created It</h3>
             <p id="created_it" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
-                {{ data_user.created_it }}
+                {{ data_model.created_it }}
             </p>
           </div>
           <div class="flex-1 min-w-[120px]">
             <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Last Edit</h3>
             <p id="last_edit" class="break-all font-mono text-xs bg-slate-50 p-4 rounded-md border border-slate-200">
-                {{ data_user.last_edit }}
+                {{ data_model.last_edit }}
             </p>
           </div>
         </div>
@@ -100,7 +100,7 @@
                 name="user_update_role"
                 type="radio"
                 value="user"
-                {% if data_user.role == 'user' %}checked{% endif %}
+                {% if data_model.role == 'user' %}checked{% endif %}
                 class="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
               />
               <label
@@ -139,7 +139,7 @@
                 name="user_update_role"
                 type="radio"
                 value="admin"
-                {% if data_user.role == 'admin' %}checked{% endif %}
+                {% if data_model.role == 'admin' %}checked{% endif %}
                 class="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
               />
               <label
