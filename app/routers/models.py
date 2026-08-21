@@ -195,7 +195,7 @@ def edit_model_page(request: Request, model_name: str):
     
     registry = request.app.state.model_manager.registry
 
-    model_info = registry.get_model_info(model_name)
+    model_info = registry.get_all_info_model(model_name)
     print(model_info)
 
     # result = get_user_info_by_id(user_id)

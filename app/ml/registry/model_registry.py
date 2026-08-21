@@ -40,6 +40,74 @@ class ModelRegistry:
         raise ValueError(f"Model '{model_name}' not registered")
 
 
+    def get(self, model_id: str):
+
+        model_info = self.get_model_info(model_id)
+        model_dir = Path(model_info["path"])
+        # model_dir = Path(self.metadata[model_id]["path"])
+
+        model_path = model_dir / "model.pkl"
+        scaler_path = model_dir / "scaler.pkl"
+        features_path = model_dir / "feature_config.json"
+
+        if not model_path.exists():
+            raise FileNotFoundError(model_path)
+        if not scaler_path.exists():
+            raise FileNotFoundError(scaler_path)
+        if not features_path.exists():
+            raise FileNotFoundError(features_path)
+
+        model = joblib.load(model_path)
+        scaler = joblib.load(scaler_path)
+
+        # print("MODEL TYPE:", type(model))
+        # print("HAS booster:", hasattr(model, "get_booster"))
+
+        with open(features_path, "r") as f:
+            feature_config = json.load(f)
+
+        
+        return model, scaler, feature_config
+
+
+    def get_all_info_model(self, model_id: str):
+
+        model_info = self.get_model_info(model_id)
+        model_dir = Path(model_info["path"])
+        # model_dir = Path(self.metadata[model_id]["path"])
+
+        # model_path = model_dir / "model.pkl"
+        # scaler_path = model_dir / "scaler.pkl"
+        features_path = model_dir / "feature_config.json"
+
+        # if not model_path.exists():
+        #     raise FileNotFoundError(model_path)
+        # if not scaler_path.exists():
+        #     raise FileNotFoundError(scaler_path)
+        if not features_path.exists():
+            raise FileNotFoundError(features_path)
+
+        # model = joblib.load(model_path)
+        # scaler = joblib.load(scaler_path)
+
+        # print("MODEL TYPE:", type(model))
+        # print("HAS booster:", hasattr(model, "get_booster"))
+
+        with open(features_path, "r") as f:
+            feature_config = json.load(f)
+
+               
+        # return model, scaler, feature_config
+        all_info_model = model_info | feature_config
+
+        # Eliminar la clave 'features'
+        all_info_model.pop('features', None)
+
+        return all_info_model
+
+
+
+
     def list_all_models(self) -> list[dict]:
         all_models = []
 
@@ -214,34 +282,7 @@ class ModelRegistry:
 
 
 
-    def get(self, model_id: str):
-
-        model_info = self.get_model_info(model_id)
-        model_dir = Path(model_info["path"])
-        # model_dir = Path(self.metadata[model_id]["path"])
-
-        model_path = model_dir / "model.pkl"
-        scaler_path = model_dir / "scaler.pkl"
-        features_path = model_dir / "feature_config.json"
-
-        if not model_path.exists():
-            raise FileNotFoundError(model_path)
-        if not scaler_path.exists():
-            raise FileNotFoundError(scaler_path)
-        if not features_path.exists():
-            raise FileNotFoundError(features_path)
-
-        model = joblib.load(model_path)
-        scaler = joblib.load(scaler_path)
-
-        # print("MODEL TYPE:", type(model))
-        # print("HAS booster:", hasattr(model, "get_booster"))
-
-        with open(features_path, "r") as f:
-            feature_config = json.load(f)
-
-        
-        return model, scaler, feature_config
+    
 
     # --------------------------------------------------
     # UTILIDADES
