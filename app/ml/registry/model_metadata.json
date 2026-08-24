@@ -5,12 +5,14 @@
         "framework": "xgboost",
         "task": "regression",
         "blocked": false,
+        "saved_at": "2026-01-13T22:54:46.979781",
         "path": "app/ml/artifacts/models/xgb/xgb_v0"
       },
       "xgb_v1": {
         "framework": "xgb",
         "task": "regression",
         "blocked": true,
+        "saved_at": "2026-04-14T14:09:40.701278",
         "path": "app/ml/artifacts/models/xgb/xgb_v1"
       }
     },
@@ -19,12 +21,14 @@
         "framework": "lightgbm",
         "task": "regression",
         "blocked": false,
+        "saved_at": "2026-01-14T03:47:09.790118",
         "path": "app/ml/artifacts/models/lgbm/lgbm_v0"
       },
       "lgbm_v1": {
         "framework": "lgbm",
         "task": "regression",
         "blocked": true,
+        "saved_at": "2026-04-18T10:48:55.650302",
         "path": "app/ml/artifacts/models/lgbm/lgbm_v1"
       }
     }
