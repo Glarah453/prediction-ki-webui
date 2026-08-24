@@ -131,11 +131,11 @@
             <div class="flex items-center justify-between gap-4">
               <div>
                 <p class="text-sm font-medium text-gray-700">Create It</p>
-                <p class="text-xs text-gray-500 leading-normal">{{ row.saved_at[:10] if row.saved_at else '—' }}{{ row.saved_at[11:16] if row.saved_at else '—' }}</p>
+                <p class="text-xs text-gray-500 leading-normal">{{ row.saved_at[:10] if row.saved_at else '—' }}/{{ row.saved_at[11:16] if row.saved_at else '—' }}</p>
               </div>
               <div>
                 <p class="text-sm font-medium text-gray-700">Last Edit</p>
-                <p class="text-xs text-gray-500 leading-normal">{{ row.lasted_at[:10] if row.lasted_at else '—' }}{{ row.lasted_at[11:16] if row.lasted_at else '—' }}</p>
+                <p class="text-xs text-gray-500 leading-normal">{{ row.lasted_at[:10] if row.lasted_at else '—' }}/{{ row.lasted_at[11:16] if row.lasted_at else '—' }}</p>
               </div>
             </div>
               
@@ -264,8 +264,8 @@
               </span>
             </td>
             
-            <td class="px-3 py-3">{{ row.saved_at[:10] if row.saved_at else '—' }}{{ row.saved_at[11:16] if row.saved_at else '—' }}</td>
-            <td class="px-3 py-3">{{ row.lasted_at[:10] if row.lasted_at else '—' }}{{ row.lasted_at[11:16] if row.lasted_at else '—' }}</td>
+            <td class="px-3 py-3">{{ row.saved_at[:10] if row.saved_at else '—' }}/{{ row.saved_at[11:16] if row.saved_at else '—' }}</td>
+            <td class="px-3 py-3">{{ row.lasted_at[:10] if row.lasted_at else '—' }}/{{ row.lasted_at[11:16] if row.lasted_at else '—' }}</td>
     
             <td class="whitespace-nowrap py-3 pl-6 pr-3">
               <div class="flex justify-end gap-3">
