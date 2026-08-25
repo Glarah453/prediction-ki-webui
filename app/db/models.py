@@ -84,8 +84,22 @@ class News(Base):
     # author = relationship("User", back_populates="news")
 
 
+class ChangeDataModel(Base):
+    __tablename__ = "change_data_models"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    model_name = Column(String, default="-")
+    # kd_npn = Column(String, default="-")
+    column_name = Column(String, default="-")
+    old_value = Column(Float, nullable=True)
+    new_value = Column(Float, nullable=True)
+    date_edit = Column(DateTime, nullable=True)
+    # is_new = Column(Boolean, default=False)    
+
+
 class ChangeDataProtein(Base):
-    __tablename__ = "change_data_protein"
+    # __tablename__ = "change_data_protein"
     __tablename__ = "change_data_proteins"
 
     id = Column(Integer, primary_key=True, index=True)
