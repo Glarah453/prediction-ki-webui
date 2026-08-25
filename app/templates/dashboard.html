@@ -192,28 +192,58 @@ document.querySelectorAll("a").forEach(link => {
 });
 
 
-function openCancelModal() {
-    document.getElementById("cancel-modal").style.display = "flex";
+// function openCancelModal() {
+//     document.getElementById("cancel-modal").style.display = "flex";
+// }
+//
+// function closeCancelModal() {
+//     document.getElementById("cancel-modal").style.display = "none";
+// }
+//
+// async function confirmCancel(idUser) {
+//     loadingModalDashboardAd.style.display = "flex";
+//     await fetch(`/dashboard/user/${idUser}/delete`, { method: "POST" }).then(response => {
+//       if (response.redirected) {
+//           window.location.href = response.url; // Esto fuerza la recarga del Dashboard
+//           loadingModalDashboardAd.style.display = "none";
+//       } else {
+//           location.reload(); // Recarga la página actual
+//           loadingModalDashboardAd.style.display = "none";
+//       }
+//     });;
+//     // console.log(idUser)
+//     closeCancelModal();
+// }
+
+
+let userIdToDelete = null;
+
+function openCancelModalUser(idUser) {
+    userIdToDelete = idUser;
+    document.getElementById("cancel-modal-user").style.display = "flex";
 }
 
-function closeCancelModal() {
-    document.getElementById("cancel-modal").style.display = "none";
+function closeCancelModalUser() {
+    document.getElementById("cancel-modal-user").style.display = "none";
+    userIdToDelete = null;
 }
 
-async function confirmCancel(idUser) {
+async function confirmCancelUser() {
+    if (!userIdToDelete) return;
     loadingModalDashboardAd.style.display = "flex";
+    const idUser = userIdToDelete;
     await fetch(`/dashboard/user/${idUser}/delete`, { method: "POST" }).then(response => {
       if (response.redirected) {
-          window.location.href = response.url; // Esto fuerza la recarga del Dashboard
-          loadingModalDashboardAd.style.display = "none";
+          window.location.href = response.url;
       } else {
-          location.reload(); // Recarga la página actual
-          loadingModalDashboardAd.style.display = "none";
+          location.reload();
       }
-    });;
-    // console.log(idUser)
-    closeCancelModal();
+    });
+    closeCancelModalUser();
 }
+//
+
+
 
 
 // function openCancelModalNew() {
