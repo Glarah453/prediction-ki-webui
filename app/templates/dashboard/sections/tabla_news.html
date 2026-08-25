@@ -321,10 +321,10 @@
             <div style="background:white; padding:20px; border-radius:10px; z-index: 101;">
               <p>¿Seguro que deseas eliminar esta noticia?</p>
               <div class="mt-2 flex justify-end gap-4">
-                <button onclick="confirmCancelNew()" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white hover:bg-blue-400">
+                <button onclick="confirmCancelNew()" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
                   Sí, Confirmar
                 </button>
-                <button onclick="closeCancelModalNew()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white hover:bg-red-400">
+                <button onclick="closeCancelModalNew()" class="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white transition-colors hover:bg-red-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 active:bg-red-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
                   No
                 </button>
               </div>
@@ -334,34 +334,5 @@
       </table>
     </div>
   </div>
-  <!-- <script> -->
-  <!---->
-  <!-- let newIdToDelete = null; -->
-  <!---->
-  <!-- function openCancelModalNew(idNew) { -->
-  <!--     newIdToDelete = idNew; -->
-  <!--     document.getElementById("cancel-modal-new").style.display = "flex"; -->
-  <!-- } -->
-  <!---->
-  <!-- function closeCancelModalNew() { -->
-  <!--     document.getElementById("cancel-modal-new").style.display = "none"; -->
-  <!--     newIdToDelete = null; -->
-  <!-- } -->
-  <!---->
-  <!-- async function confirmCancelNew() { -->
-  <!--     if (!newIdToDelete) return; -->
-  <!--     loadingModal.style.display = "flex"; -->
-  <!--     const idNew = newIdToDelete; -->
-  <!--     await fetch(`/dashboard/news/${idNew}/delete`, { method: "POST" }).then(response => { -->
-  <!--       if (response.redirected) { -->
-  <!--           window.location.href = response.url; -->
-  <!--       } else { -->
-  <!--           location.reload(); -->
-  <!--       } -->
-  <!--     }); -->
-  <!--     closeCancelModalNew(); -->
-  <!-- } -->
-  <!---->
-  <!-- </script> -->
 </div>
 
