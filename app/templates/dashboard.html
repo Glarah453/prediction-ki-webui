@@ -216,64 +216,92 @@ async function confirmCancel(idUser) {
 }
 
 
-function openCancelModalNew() {
+// function openCancelModalNew() {
+//     document.getElementById("cancel-modal-new").style.display = "flex";
+// }
+//
+// function closeCancelModalNew() {
+//     document.getElementById("cancel-modal-new").style.display = "none";
+// }
+//
+// async function confirmCancelNew(idNew) {
+//     loadingModal.style.display = "flex";
+//     await fetch(`/dashboard/news/${idNew}/delete`, { method: "POST" }).then(response => {
+//       if (response.redirected) {
+//           window.location.href = response.url; // Esto fuerza la recarga del Dashboard
+//           loadingModal.style.display = "none";
+//       } else {
+//           location.reload(); // Recarga la página actual
+//           loadingModal.style.display = "none";
+//       }
+//     });;
+//     // console.log(idUser)
+//     closeCancelModalNew();
+// }
+
+
+let newIdToDelete = null;
+
+function openCancelModalNew(idNew) {
+    newIdToDelete = idNew;
     document.getElementById("cancel-modal-new").style.display = "flex";
 }
 
 function closeCancelModalNew() {
     document.getElementById("cancel-modal-new").style.display = "none";
+    newIdToDelete = null;
 }
 
-async function confirmCancelNew(idNew) {
+async function confirmCancelNew() {
+    if (!newIdToDelete) return;
     loadingModal.style.display = "flex";
+    const idNew = newIdToDelete;
     await fetch(`/dashboard/news/${idNew}/delete`, { method: "POST" }).then(response => {
       if (response.redirected) {
-          window.location.href = response.url; // Esto fuerza la recarga del Dashboard
-          loadingModal.style.display = "none";
+          window.location.href = response.url;
       } else {
-          location.reload(); // Recarga la página actual
-          loadingModal.style.display = "none";
+          location.reload();
       }
-    });;
-    // console.log(idUser)
+    });
     closeCancelModalNew();
 }
+//
 
 
-let sortDirection = {}; // Para trackear asc/desc por columna
-
-function sortData(column, direction) {
-  // 1. Ordenar Desktop
-  const tableBody = document.querySelector('table tbody');
-  const rows = Array.from(tableBody.querySelectorAll('tr'));
-  
-  rows.sort((a, b) => {
-    // Buscamos el valor en el atributo data del <td> o el texto
-    const valA = a.querySelector(`[data-column="${column}"]`)?.innerText.toLowerCase() || "";
-    const valB = b.querySelector(`[data-column="${column}"]`)?.innerText.toLowerCase() || "";
-    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
-  });
-
-  // 2. Ordenar Mobile
-  const mobileContainer = document.querySelector('.md\:hidden');
-  const cards = Array.from(mobileContainer.querySelectorAll('.mobile-row-pair'));
-
-  cards.sort((a, b) => {
-    // Aquí usamos los atributos data que añadimos arriba
-    const valA = a.getAttribute(`data-${column}`).toLowerCase();
-    const valB = b.getAttribute(`data-${column}`).toLowerCase();
-    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
-  });
-
-  // 3. Re-inyectar en el DOM
-  rows.forEach(row => tableBody.appendChild(row));
-  cards.forEach(card => mobileContainer.appendChild(card));
-}
-
-// Toggle del menú
-document.getElementById('filter_dropdown_btn').addEventListener('click', () => {
-  document.getElementById('filter_menu').classList.toggle('hidden');
-});
+// let sortDirection = {}; // Para trackear asc/desc por columna
+//
+// function sortData(column, direction) {
+//   // 1. Ordenar Desktop
+//   const tableBody = document.querySelector('table tbody');
+//   const rows = Array.from(tableBody.querySelectorAll('tr'));
+//
+//   rows.sort((a, b) => {
+//     // Buscamos el valor en el atributo data del <td> o el texto
+//     const valA = a.querySelector(`[data-column="${column}"]`)?.innerText.toLowerCase() || "";
+//     const valB = b.querySelector(`[data-column="${column}"]`)?.innerText.toLowerCase() || "";
+//     return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+//   });
+//
+//   // 2. Ordenar Mobile
+//   const mobileContainer = document.querySelector('.md\:hidden');
+//   const cards = Array.from(mobileContainer.querySelectorAll('.mobile-row-pair'));
+//
+//   cards.sort((a, b) => {
+//     // Aquí usamos los atributos data que añadimos arriba
+//     const valA = a.getAttribute(`data-${column}`).toLowerCase();
+//     const valB = b.getAttribute(`data-${column}`).toLowerCase();
+//     return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+//   });
+//
+//   // 3. Re-inyectar en el DOM
+//   rows.forEach(row => tableBody.appendChild(row));
+//   cards.forEach(card => mobileContainer.appendChild(card));
+// }
+//
+// // Toggle del menú
+// document.getElementById('filter_dropdown_btn').addEventListener('click', () => {
+//   document.getElementById('filter_menu').classList.toggle('hidden');
+// });
 
 </script>   
 {% endblock %}
