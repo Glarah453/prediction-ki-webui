@@ -47,7 +47,7 @@
 
 
   
-  <div id="loading-modal"
+  <div id="loading-modal-dashboard"
      style="display:none; position:fixed; top:0; left:0;
      width:100%; height:100%; background:rgba(0,0,0,0.5);
      align-items:center; justify-content:center; z-index:999;"
@@ -166,9 +166,9 @@ document.getElementById('search_input_user').addEventListener('input', function(
 
 
       
-const loadingModal = document.getElementById("loading-modal");
+const loadingModalDashboardAd = document.getElementById("loading-modal-dashboard");
 window.addEventListener("pageshow", function(e) {
-  loadingModal.style.display = "none";
+  loadingModalDashboardAd.style.display = "none";
 });
 
 
@@ -185,7 +185,7 @@ document.querySelectorAll("a").forEach(link => {
       !this.target  &&
       !this.hasAttribute("data-no-loading") 
     ) {
-      loadingModal.style.display = "flex";
+      loadingModalDashboardAd.style.display = "flex";
     }
 
   });
@@ -201,14 +201,14 @@ function closeCancelModal() {
 }
 
 async function confirmCancel(idUser) {
-    loadingModal.style.display = "flex";
+    loadingModalDashboardAd.style.display = "flex";
     await fetch(`/dashboard/user/${idUser}/delete`, { method: "POST" }).then(response => {
       if (response.redirected) {
           window.location.href = response.url; // Esto fuerza la recarga del Dashboard
-          loadingModal.style.display = "none";
+          loadingModalDashboardAd.style.display = "none";
       } else {
           location.reload(); // Recarga la página actual
-          loadingModal.style.display = "none";
+          loadingModalDashboardAd.style.display = "none";
       }
     });;
     // console.log(idUser)
@@ -254,7 +254,7 @@ function closeCancelModalNew() {
 
 async function confirmCancelNew() {
     if (!newIdToDelete) return;
-    loadingModal.style.display = "flex";
+    loadingModalDashboardAd.style.display = "flex";
     const idNew = newIdToDelete;
     await fetch(`/dashboard/news/${idNew}/delete`, { method: "POST" }).then(response => {
       if (response.redirected) {
