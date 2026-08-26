@@ -111,6 +111,8 @@ def smina_training_pair():
 
 
         df = pd.DataFrame(query, columns=["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "features", "created_it", "last_edit"])
+        base_cols = ["id", "user_id", "voc_id", "feature_set", "created_it", "last_edit"]
+
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
@@ -168,6 +170,8 @@ def smina_descriptor_pair():
 
 
         df = pd.DataFrame(query, columns=["id", "voc_name", "protein_name", "feature_set", "features", "created_it", "last_edit"])
+        base_cols = ["id", "user_id", "voc_id", "feature_set", "created_it", "last_edit"]
+
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
@@ -311,6 +315,8 @@ def cov_descriptors():
         # df = pd.DataFrame(query, columns=base_cols)
 
         df = pd.DataFrame([row._mapping for row in query])
+        base_cols = [c for c in df.columns if c != "features"]
+
 
         df = pd.concat([
             df.drop(columns="features"),
@@ -395,6 +401,7 @@ def obp_descriptors():
         # df = pd.DataFrame(query, columns=base_cols)
 
         df = pd.DataFrame([row._mapping for row in query])
+        base_cols = [c for c in df.columns if c != "features"]
 
         df = pd.concat([
             df.drop(columns="features"),
