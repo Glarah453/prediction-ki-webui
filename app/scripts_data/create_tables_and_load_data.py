@@ -13,6 +13,7 @@ from app.db.models import (
     VOCFeaturesMordred,
     VOCiOBPdb,
     News,
+    NewsCategory,
     TrainingPair,
     SminaTrainingPair,
     SminaDescriptorsPair,
@@ -543,7 +544,8 @@ def load_news(db: Session):
             slug=row["slug"],
             summary=row["summary"],
             body=row["body"],
-            category=row["category"],
+            # category=row["category"],
+            category=NewsCategory(row["category"]),  # 🔹 reconstruye el enum desde el valor
             cover_image=row["cover_image"],
             is_published=row["is_published"],
             is_featured=row["is_featured"],
