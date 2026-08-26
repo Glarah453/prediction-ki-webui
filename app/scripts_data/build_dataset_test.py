@@ -647,6 +647,10 @@ def news():
         #
         # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
+
+        # 🔹 Convertir el enum a su valor real ("general", "fondecyt", etc.)
+        df["category"] = df["category"].apply(lambda c: c.value if hasattr(c, "value") else c)
+
         #
         # df = pd.DataFrame([row._mapping for row in query])
         print("Dataset news crudo:\n", df.shape)
