@@ -462,6 +462,8 @@ def mordred_descriptors():
 
 
         df = pd.DataFrame(query, columns=["id", "user_id", "voc_id", "feature_set", "features", "created_it", "last_edit"])
+        base_cols = ["id", "user_id", "voc_id", "feature_set", "created_it", "last_edit"]
+
         df = pd.concat([
             df.drop(columns="features"),
             df["features"].apply(pd.Series)
