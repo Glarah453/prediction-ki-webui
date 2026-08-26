@@ -28,7 +28,7 @@ from pathlib import Path
 
 
 # Definir una vez
-BASE_DIR = Path(__file__).parent.parent
+BASE_DIR = Path(__file__).parent.parent.parent
 ORIGINAL_DATA_XLSX = BASE_DIR / "original_data" / "XLSX data"
 
 
@@ -82,6 +82,13 @@ CHANGE_TRAIN_PAIR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_change_data_TrainingPair
 
 
 
+def read_excel_clean(path):
+    df = pd.read_excel(path)
+    # Convierte NaN, NaT, etc. a None real (compatible con NULL en SQL)
+    df = df.astype(object).where(pd.notnull(df), None)
+    return df
+
+
 
 # ==============================
 # CREATE TABLES
@@ -120,7 +127,8 @@ def insert_user_zero(db: Session) -> User:
 
 
 def load_users(db: Session):
-    df = pd.read_excel(USERS_EXCEL)
+    # df = pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(USERS_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     # descriptor_cols = [c for c in df.columns if c not in base_cols]
