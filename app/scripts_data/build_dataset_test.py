@@ -63,8 +63,10 @@ def training_pair():
         # return query
         #
         df = pd.DataFrame(query, columns=[ "id", "user_id", "voc_id", "protein_id", "ic50", "affinity", "version_set", "created_it", "last_edit"])
-        print("Dataset TrainingPair crudo:\n", df.shape)
-        print(df)
+
+
+        print("📦 Dataset TrainingPair crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -74,7 +76,8 @@ def training_pair():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_training_pair.xlsx", index=False)
-        print("Dataset TrainingPair Guardado.....")
+        print("✔ 🗂️ Dataset TrainingPair Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -125,8 +128,8 @@ def smina_training_pair():
         df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset SminaTrainingPair crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset SminaTrainingPair crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -136,7 +139,8 @@ def smina_training_pair():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_smina_training_pair.xlsx", index=False)
-        print("Dataset SminaTrainingPair Guardado.....")
+        print("✔ 🗂️ Dataset SminaTrainingPair Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -184,8 +188,8 @@ def smina_descriptor_pair():
         df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset SminaDescriptorsPair crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset SminaDescriptorsPair crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -195,7 +199,8 @@ def smina_descriptor_pair():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_smina_descriptor_pair.xlsx", index=False)
-        print("Dataset SminaDescriptorsPair Guardado.....")
+        print("✔ 🗂️ Dataset SminaDescriptorsPair Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -249,9 +254,9 @@ def cov_iobpdb():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset Covs_iOBPdb crudo:\n", df.shape)
-        print(df)
-        print("\n")
+        print("📦 Dataset Covs_iOBPdb crudo:\n", df.shape)
+        # print(df)
+        # print("\n")
 
         # data = preprocess_dataset(df)
 
@@ -262,7 +267,8 @@ def cov_iobpdb():
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
         df.to_excel(ORIGINAL_DATA / "dataset_cov_iobpdb.xlsx", index=False)
-        print("Dataset Covs_iOBPdb Guardado.....")
+        print("✔ 🗂️ Dataset Covs_iOBPdb Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -331,9 +337,9 @@ def cov_descriptors():
         df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset Covs_descriptors crudo:\n", df.shape)
-        print(df)
-        print("\n")
+        print("📦 Dataset Covs_descriptors crudo:\n", df.shape)
+        # print(df)
+        # print("\n")
 
         # data = preprocess_dataset(df)
 
@@ -344,7 +350,8 @@ def cov_descriptors():
 
         # df.to_excel("cov_descriptors_normalized11_proccesed.xlsx")
         df.to_excel(ORIGINAL_DATA / "dataset_cov_descriptors.xlsx", index=False)
-        print("Dataset Covs_descriptors Guardado.....")
+        print("✔ 🗂️ Dataset Covs_descriptors Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -416,8 +423,8 @@ def obp_descriptors():
         
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset OBPs_descriptors crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset OBPs_descriptors crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -427,7 +434,8 @@ def obp_descriptors():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_obps_descriptors.xlsx", index=False)
-        print("Dataset OBPs_descriptors Guardado.....")
+        print("✔ 🗂️ Dataset OBPs_descriptors Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -476,8 +484,8 @@ def mordred_descriptors():
         df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset VOCFeaturesMordred crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -487,7 +495,8 @@ def mordred_descriptors():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_mordred_descriptors.xlsx", index=False)
-        print("Dataset VOCFeaturesMordred Guardado.....")
+        print("✔ 🗂️ Dataset VOCFeaturesMordred Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -535,8 +544,8 @@ def users():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset users crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset users crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -546,7 +555,8 @@ def users():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_users.xlsx", index=False)
-        print("Dataset users Guardado.....")
+        print("✔ 🗂️ Dataset users Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -587,8 +597,8 @@ def sessions():
         #     # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset sessions crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset sessions crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -598,7 +608,8 @@ def sessions():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_sessions.xlsx", index=False)
-        print("Dataset sessions Guardado.....")
+        print("✔ 🗂️ Dataset sessions Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -653,8 +664,8 @@ def news():
 
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset news crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset news crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -664,7 +675,8 @@ def news():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_news.xlsx", index=False)
-        print("Dataset news Guardado.....")
+        print("✔ 🗂️ Dataset news Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -710,8 +722,8 @@ def change_data_Protein():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset change_data_Protein crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset change_data_Protein crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -721,7 +733,8 @@ def change_data_Protein():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_change_data_Protein.xlsx", index=False)
-        print("Dataset change_data_Protein Guardado.....")
+        print("✔ 🗂️ Dataset change_data_Protein Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -767,8 +780,8 @@ def change_data_VOC():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset change_data_VOC crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset change_data_VOC crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -778,7 +791,8 @@ def change_data_VOC():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_change_data_VOC.xlsx", index=False)
-        print("Dataset change_data_VOC Guardado.....")
+        print("✔ 🗂️ Dataset change_data_VOC Guardado.....")
+        print("\n")
 
     finally:
         db.close()
@@ -819,8 +833,8 @@ def change_data_TrainingPair():
             # return query
         #
         # df = pd.DataFrame([row._mapping for row in query])
-        print("Dataset change_data_TrainingPair crudo:\n", df.shape)
-        print(df)
+        print("📦 Dataset change_data_TrainingPair crudo:\n", df.shape)
+        # print(df)
 
         # data = preprocess_dataset(df)
 
@@ -830,7 +844,8 @@ def change_data_TrainingPair():
         # print("y_test:", data["y_test"].shape)
 
         df.to_excel(ORIGINAL_DATA / "dataset_change_data_TrainingPair.xlsx", index=False)
-        print("Dataset change_data_TrainingPair Guardado.....")
+        print("✔ 🗂️ Dataset change_data_TrainingPair Guardado.....")
+        print("\n")
 
     finally:
         db.close()
