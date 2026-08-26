@@ -27,6 +27,7 @@ import time
 import os
 from pathlib import Path
 
+pd.set_option('future.no_silent_downcasting', True)
 
 # Definir una vez
 BASE_DIR = Path(__file__).parent.parent.parent
@@ -269,7 +270,8 @@ def load_vocs(db: Session):
     base_cols = ["id", "user_id", "Compound name", "Smiles", "OBPs", "Molecular formula", "ligand_pdb", "ligand_mol2", "ligand_pdbqt", "created_it", "last_edit", "created_it_features", "last_edit_features", "feature_set"]
 
     descriptor_cols = [c for c in df.columns if c not in base_cols]
-    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    # df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).apply(pd.to_numeric, errors="coerce").fillna(0)
 
     count = 0
     for _, row in df.iterrows():
@@ -402,7 +404,8 @@ def load_proteins(db: Session):
 
 
     descriptor_cols = [c for c in df.columns if c not in base_cols]
-    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    # df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).apply(pd.to_numeric, errors="coerce").fillna(0)
 
     count = 0
     for _, row in df.iterrows():
@@ -480,7 +483,8 @@ def load_vocs_features_mordred(db: Session):
     # base_cols = ["id", "user_id", "voc_id", "feature_set", "features", "created_it", "last_edit"]
     base_cols = ["id", "user_id", "voc_id", "feature_set", "created_it", "last_edit"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
-    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    # df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).apply(pd.to_numeric, errors="coerce").fillna(0)
 
     count = 0
     for _, row in df.iterrows():
@@ -617,7 +621,8 @@ def load_smina_training_pairs(db: Session):
     # base_cols = ["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "features", "created_it", "last_edit"]
     base_cols = ["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "created_it", "last_edit"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
-    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    # df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).apply(pd.to_numeric, errors="coerce").fillna(0)
     
     count = 0
     for _, row in df.iterrows():
@@ -674,7 +679,8 @@ def load_smina_descriptors_pairs(db: Session):
     # base_cols = ["id", "voc_name", "protein_name", "feature_set", "features", "created_it", "last_edit"]
     base_cols = ["id", "voc_name", "protein_name", "feature_set", "created_it", "last_edit"]
     descriptor_cols = [c for c in df.columns if c not in base_cols]
-    df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    # df[descriptor_cols] = df[descriptor_cols].fillna(0).infer_objects(copy=False)
+    df[descriptor_cols] = df[descriptor_cols].fillna(0).apply(pd.to_numeric, errors="coerce").fillna(0)
     
     count = 0
     for _, row in df.iterrows():
