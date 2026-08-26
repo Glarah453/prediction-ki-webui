@@ -116,8 +116,11 @@ def smina_training_pair():
             df["features"].apply(pd.Series)
         ], axis=1)
 
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
+
+        feature_cols = [c for c in df.columns if c not in base_cols]
+        df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
         print("Dataset SminaTrainingPair crudo:\n", df.shape)
@@ -170,8 +173,11 @@ def smina_descriptor_pair():
             df["features"].apply(pd.Series)
         ], axis=1)
 
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
+
+        feature_cols = [c for c in df.columns if c not in base_cols]
+        df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
         print("Dataset SminaDescriptorsPair crudo:\n", df.shape)
@@ -311,8 +317,12 @@ def cov_descriptors():
             df["features"].apply(pd.Series)
         ], axis=1)
 
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
+
+        # Solo las columnas de features (descriptores) se convierten a numérico
+        feature_cols = [c for c in df.columns if c not in base_cols]
+        df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
         print("Dataset Covs_descriptors crudo:\n", df.shape)
@@ -391,8 +401,12 @@ def obp_descriptors():
             df["features"].apply(pd.Series)
         ], axis=1)
 
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
+
+        feature_cols = [c for c in df.columns if c not in base_cols]
+        df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
+        
         #
         # df = pd.DataFrame([row._mapping for row in query])
         print("Dataset OBPs_descriptors crudo:\n", df.shape)
@@ -446,8 +460,11 @@ def mordred_descriptors():
             df["features"].apply(pd.Series)
         ], axis=1)
 
-        df = df.apply(pd.to_numeric, errors='coerce')
+        # df = df.apply(pd.to_numeric, errors='coerce')
             # return query
+
+        feature_cols = [c for c in df.columns if c not in base_cols]
+        df[feature_cols] = df[feature_cols].apply(pd.to_numeric, errors='coerce')
         #
         # df = pd.DataFrame([row._mapping for row in query])
         print("Dataset VOCFeaturesMordred crudo:\n", df.shape)
