@@ -111,7 +111,7 @@ def smina_training_pair():
 
 
         df = pd.DataFrame(query, columns=["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "features", "created_it", "last_edit"])
-        base_cols = ["id", "user_id", "voc_id", "feature_set", "created_it", "last_edit"]
+        base_cols = ["id", "user_id", "training_pair_id", "voc_id", "protein_id", "feature_set", "created_it", "last_edit"]
 
         df = pd.concat([
             df.drop(columns="features"),
@@ -170,7 +170,7 @@ def smina_descriptor_pair():
 
 
         df = pd.DataFrame(query, columns=["id", "voc_name", "protein_name", "feature_set", "features", "created_it", "last_edit"])
-        base_cols = ["id", "user_id", "voc_id", "feature_set", "created_it", "last_edit"]
+        base_cols = ["id", "voc_name", "protein_name", "feature_set", "created_it", "last_edit"]
 
         df = pd.concat([
             df.drop(columns="features"),

@@ -82,9 +82,19 @@ CHANGE_TRAIN_PAIR_EXCEL = ORIGINAL_DATA_XLSX / "dataset_change_data_TrainingPair
 
 
 
-def read_excel_clean(path):
+def read_excel_clean(path, date_cols=None):
     df = pd.read_excel(path)
-    # Convierte NaN, NaT, etc. a None real (compatible con NULL en SQL)
+
+    if date_cols:
+        for col in date_cols:
+            if col in df.columns:
+                if pd.api.types.is_numeric_dtype(df[col]):
+                    # Fallback por si algún Excel viejo aún trae nanosegundos crudos
+                    df[col] = pd.to_datetime(df[col], unit="ns", errors="coerce")
+                else:
+                    df[col] = pd.to_datetime(df[col], errors="coerce")
+
+    # NaN/NaT -> None real (compatible con NULL en SQL)
     df = df.astype(object).where(pd.notnull(df), None)
     return df
 
@@ -128,7 +138,7 @@ def insert_user_zero(db: Session) -> User:
 
 def load_users(db: Session):
     # df = pd.read_excel(USERS_EXCEL)
-    df = read_excel_clean(USERS_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(USERS_EXCEL, date_cols=["code_expires_at", "created_it", "last_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     # descriptor_cols = [c for c in df.columns if c not in base_cols]
@@ -189,7 +199,7 @@ def load_users(db: Session):
 
 def load_sessions(db: Session):
     # df = pd.read_excel(SESSIONS_EXCEL)
-    df = read_excel_clean(SESSIONS_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(SESSIONS_EXCEL, date_cols=["login_session", "logout_session"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     # descriptor_cols = [c for c in df.columns if c not in base_cols]
@@ -250,7 +260,7 @@ def load_sessions(db: Session):
 # ==============================
 def load_vocs(db: Session):
     # df = pd.read_excel(VOC_EXCEL)
-    df = read_excel_clean(VOC_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(VOC_EXCEL, date_cols=["created_it", "last_edit", "created_it_features", "last_edit_features"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     # base_cols = ["id", "user_id","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
@@ -319,7 +329,7 @@ def load_vocs(db: Session):
 
 def load_vocs_iobpdb(db: Session):
     # df = pd.read_excel(VOC_IOBPDB_EXCEL)
-    df = read_excel_clean(VOC_IOBPDB_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(VOC_IOBPDB_EXCEL, date_cols=["dated_it"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Unnamed: 0","Compound name", "Smiles", "OBPs", "Molecular formula", "compound_id", "ligand_pdb", "ligand_mol2", "ligand_pdbqt"]
     # descriptor_cols = [c for c in df.columns if c not in base_cols]
@@ -381,7 +391,7 @@ def load_vocs_iobpdb(db: Session):
 # ==============================
 def load_proteins(db: Session):
     # df = pd.read_excel(PROTEIN_EXCEL)
-    df = read_excel_clean(PROTEIN_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(PROTEIN_EXCEL, date_cols=["created_it", "last_edit", "created_it_features", "last_edit_features"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Binding Protein Name", "AA Sequence W/O signal peptide", "protein_pdb", "protein_pdbqt"]
     # base_cols = ["Binding Protein Name", "Binding Protein Type", "Source(s)", "Binding Assay", "Binding Value: Units", "Species", "AA Sequence", "AA Sequence W/O signal peptide", "Cystine count", "Accession number / ID", "UniProtID", "protein_pdb", "protein_pdbqt"]
@@ -463,7 +473,7 @@ def load_proteins(db: Session):
 
 def load_vocs_features_mordred(db: Session):
     # df = pd.read_excel(VOC_MORDRED_EXCEL)
-    df = read_excel_clean(VOC_MORDRED_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(VOC_MORDRED_EXCEL, date_cols=["created_it", "last_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Compound name"]
     # base_cols = ["id", "user_id", "voc_id", "feature_set", "features", "created_it", "last_edit"]
@@ -508,7 +518,7 @@ def load_vocs_features_mordred(db: Session):
 
 def load_news(db: Session):
     # df = pd.read_excel(NEWS_EXCEL)
-    df = read_excel_clean(NEWS_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(NEWS_EXCEL, date_cols=["created_at", "updated_at", "published_at"])   # antes: pd.read_excel(USERS_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
@@ -555,7 +565,7 @@ def load_news(db: Session):
 # ==============================
 def load_training_pairs(db: Session):
     # df = pd.read_excel(TRAIN_PAIR_EXCEL)
-    df = read_excel_clean(TRAIN_PAIR_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(TRAIN_PAIR_EXCEL, date_cols=["created_it", "last_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
@@ -598,7 +608,7 @@ def load_training_pairs(db: Session):
 
 def load_smina_training_pairs(db: Session):
     # df = pd.read_excel(SMINA_PAIR_EXCEL)
-    df = read_excel_clean(SMINA_PAIR_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(SMINA_PAIR_EXCEL, date_cols=["created_it", "last_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Compound name", "protein_name", "affinity"]
     # base_cols = ["user_id","training_pair_id","voc_id", "protein_id"]
@@ -656,7 +666,7 @@ def load_smina_training_pairs(db: Session):
 def load_smina_descriptors_pairs(db: Session):
     start_time = time.time()
     # df = pd.read_excel(SMINA_DESCRIPTOR_EXCEL)
-    df = read_excel_clean(SMINA_DESCRIPTOR_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(SMINA_DESCRIPTOR_EXCEL, date_cols=["created_it", "last_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     # base_cols = ["Compound Name", "protein_name", "affinity"]
     # base_cols = ["id", "voc_name", "protein_name", "feature_set", "features", "created_it", "last_edit"]
@@ -713,7 +723,7 @@ def load_smina_descriptors_pairs(db: Session):
 
 def load_change_data_Protein(db: Session):
     # df = pd.read_excel(CHANGE_PROTEIN_EXCEL)
-    df = read_excel_clean(CHANGE_PROTEIN_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(CHANGE_PROTEIN_EXCEL, date_cols=["date_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
@@ -751,7 +761,7 @@ def load_change_data_Protein(db: Session):
 
 def load_change_data_VOC(db: Session):
     # df = pd.read_excel(CHANGE_VOC_EXCEL)
-    df = read_excel_clean(CHANGE_VOC_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(CHANGE_VOC_EXCEL, date_cols=["date_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
@@ -789,7 +799,7 @@ def load_change_data_VOC(db: Session):
 
 def load_change_data_TrainingPair(db: Session):
     # df = pd.read_excel(CHANGE_TRAIN_PAIR_EXCEL)
-    df = read_excel_clean(CHANGE_TRAIN_PAIR_EXCEL)   # antes: pd.read_excel(USERS_EXCEL)
+    df = read_excel_clean(CHANGE_TRAIN_PAIR_EXCEL, date_cols=["date_edit"])   # antes: pd.read_excel(USERS_EXCEL)
 
     count = 0
     for _, row in df.iterrows():
