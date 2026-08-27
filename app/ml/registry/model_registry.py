@@ -400,6 +400,7 @@ class ModelRegistry:
         for framework, versions in self.metadata["models"].items():
             if model_name in versions:
                 self.metadata["models"][framework][model_name]["blocked"] = blocked
+                self.metadata["models"][framework][model_name]["blocked"] = blocked
                 self._save_metadata()
                 return
 
