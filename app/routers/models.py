@@ -167,12 +167,12 @@ def edit_update_blcok_model(request: Request, model_name: str, set_blocked: str 
     try:
         registry = request.app.state.model_manager.registry
 
-
-
         # update_role_user(user_id, user_update_role)
+        registry.set_blocked(model_name, set_blocked)
         return RedirectResponse(url="/models?tab=tabla_models", status_code=200)
     except Exception as e:
+        model_info = registry.get_all_info_model(model_name)
         return templates.TemplateResponse("models/edit_models.html", {
             "request": request, "error": str(e),
-            "user_update_role": user_update_role, "user_id": user_id,
+            "data_model": model_info, "model_name": model_name,
     })
