@@ -371,6 +371,8 @@ class ModelRegistry:
             "framework": framework,
             "task": task,
             "blocked": True,
+            "blocked": True,
+            "blocked": True,
             "path": str(model_dir)
         }
 
