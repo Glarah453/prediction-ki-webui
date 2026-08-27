@@ -371,8 +371,8 @@ class ModelRegistry:
             "framework": framework,
             "task": task,
             "blocked": True,
-            "blocked": True,
-            "blocked": True,
+            "blocked": datetime.utcnow().isoformat(),
+            "blocked": datetime.utcnow().isoformat(),
             "path": str(model_dir)
         }
 
