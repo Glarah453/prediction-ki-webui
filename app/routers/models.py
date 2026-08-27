@@ -143,60 +143,6 @@ def compare_models_result(request: Request, task_id: str):
     )
 
 
-@router.get("/change_blocked/{task_id}", response_class=HTMLResponse)
-def change_blocked_models(request: Request, task_id: str):
-    # registry = ModelRegistry()
-    if not _admin_or_403(request):
-        return RedirectResponse(url="/403", status_code=303)
-    try:
-        registry = request.app.state.model_manager.registry
-
-        models = registry.list_all_models()
-
-        task = get_task(task_id)
-
-        if not task or task["status"] != "done":
-            return templates.TemplateResponse(
-                "models.html",
-                {
-                    "request": request,
-                    "models": models,
-                    "error": "Resultado no disponible",
-                    "active_tab": "comparation_models"
-                }
-            )
-
-        data = task["result"]
-
-        return templates.TemplateResponse(
-            "models.html",
-            {
-                "request": request,
-                "models": models,
-                "results": data["results"],
-                "configs": data["configs"],
-                "model_1": data["model_1"],
-                "model_2": data["model_2"],
-                "active_tab": "tabla_models"
-            }
-        )
-
-    except Exception as e:
-        return templates.TemplateResponse(
-            "predict.html",
-            {
-                "request": request,
-                "vocs": vocs,
-                "proteins": proteins,
-                "count_vocs": count_vocs,
-                "count_obps": count_obps,
-                "models": models,
-                "models_xgb": models_xgb,
-                "error": str(e),
-                "active_tab": "ranking_obp_x_vocs"
-            }
-        )
-
 
 @router.get("/change_blocked/{model_name}/edit", response_class=HTMLResponse)
 def edit_model_page(request: Request, model_name: str):
