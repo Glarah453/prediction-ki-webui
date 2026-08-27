@@ -400,7 +400,7 @@ class ModelRegistry:
         for framework, versions in self.metadata["models"].items():
             if model_name in versions:
                 self.metadata["models"][framework][model_name]["blocked"] = blocked
-                self.metadata["models"][framework][model_name]["blocked"] = datetime.utcnow().isoformat()
+                self.metadata["models"][framework][model_name]["lasted_at"] = datetime.utcnow().isoformat()
                 self._save_metadata()
                 return
 
