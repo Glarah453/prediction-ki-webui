@@ -12,9 +12,9 @@
       "xgb_v1": {
         "framework": "xgb",
         "task": "regression",
-        "blocked": false,
+        "blocked": true,
         "saved_at": "2026-04-14T14:09:40.701278",
-        "lasted_at": "2026-08-31T20:22:47.086174",
+        "lasted_at": "2026-08-31T20:25:09.398265",
         "path": "app/ml/artifacts/models/xgb/xgb_v1"
       }
     },
