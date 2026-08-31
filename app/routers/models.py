@@ -164,6 +164,7 @@ def edit_model_page(request: Request, model_name: str):
 def edit_update_blcok_model(request: Request, model_name: str, set_blocked: bool = Form(...)):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
+    print(set_blocked)
     registry = request.app.state.model_manager.registry
     
     try:
