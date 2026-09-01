@@ -6,7 +6,7 @@
         "task": "regression",
         "blocked": false,
         "saved_at": "2026-01-13T22:54:46.979781",
-        "lasted_at": "2026-01-13T22:54:46.979781",
+        "lasted_at": "2026-09-01T17:17:58.055692",
         "path": "app/ml/artifacts/models/xgb/xgb_v0"
       },
       "xgb_v1": {
