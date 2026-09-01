@@ -168,6 +168,7 @@ def insert_interaction(
     background_tasks: BackgroundTasks,
     compound_name: str = Form(...),
     protein_name: str = Form(...),
+    specie_name: str = Form(...),
     smile: str = Form(...),
     sequence: str = Form(...),
     # npn: str = Form(None), 
