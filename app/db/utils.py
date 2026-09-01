@@ -22,6 +22,7 @@ import pandas as pd
 REQUIRED_COLUMNS = {
     "compound_name",
     "protein_name",
+    "specie_name",
     "smile",
     "sequence",
     # "AA Sequence W/O signal peptide",
@@ -31,7 +32,7 @@ REQUIRED_COLUMNS = {
 
 
 def load_excel(file_path: str, task_id: str) -> pd.DataFrame:
-    append_task_message(task_id, "\t⚒️📥 Iniciando validación estructural del Excel...")
+    append_task_message(task_id, "\t⚒️📥 Initiating structural validation of the Excel file...")
     
     df = pd.read_excel(file_path)
     df.columns = df.columns.str.strip()
@@ -52,7 +53,7 @@ def load_excel(file_path: str, task_id: str) -> pd.DataFrame:
 
 
 def normalize_columns(df, task_id: str):
-    append_task_message(task_id, "⚒️📥📥 Normalizando los nombres de las columnas del Excel.... ⚒️")
+    append_task_message(task_id, "⚒️📥📥 Normalizing Excel column names.... ⚒️")
     
     # print(df)
 
@@ -62,10 +63,24 @@ def normalize_columns(df, task_id: str):
         "Compound name": "compound_name",
         "compound name": "compound_name",
         "Compound": "compound_name",
+        "Protein Name": "protein_name",
         "Protein name": "protein_name",
         "protein name": "protein_name",
         "Protein": "protein_name",
         "protein": "protein_name",
+        "Specie Name": "specie_name",
+        "Specie name": "specie_name",
+        "specie name": "specie_name",
+        "Species Name": "specie_name",
+        "Species name": "specie_name",
+        "species name": "specie_name",
+        "Specie": "specie_name",
+        "specie": "specie_name",
+        "Species": "specie_name",
+        "species": "specie_name",
+        "Especie": "specie_name",
+        "especie": "specie_name",
+        "especies": "specie_name",
         "smiles": "smile",      # 🔑 CLAVE
         "Smile": "smile",      # 🔑 CLAVE
         "Smiles": "smile",
@@ -132,24 +147,24 @@ def normalize_columns(df, task_id: str):
     if missing:
         # Creamos un mensaje detallado
         missing_str = ", ".join(missing)
-        error_msg = f"❌ Error de formato: No se encontró la columna requerida: [{missing_str}]"
+        error_msg = f"❌ Formatting error: The required column was not found: [{missing_str}]"
         
         # Enviamos un mensaje al log visual
         append_task_message(task_id, error_msg)
-        append_task_message(task_id, "💡 Sugerencia: Revisa que el nombre en tu Excel sea similar a los de la tabla de ejemplo arriba del Formulario")
+        append_task_message(task_id, "💡 Suggestion: Check that the name in your Excel file is similar to those in the example table above the form.")
 
         # Actualizamos el estado de la tarea para mostrar la alerta roja
         update_task(
             task_id, 
-            alert=f"⛔ Falta la columna: {missing_str}. Por favor, corrige el archivo y reintenta.",
+            alert=f"⛔ The column {missing_str} is missing. Please correct the file and try again.",
             status="error", # Esto detiene el proceso
             progress=100
         )
         
         # Lanzamos excepción para detener la ingesta en el background_task
-        raise ValueError(f"Columnas faltantes: {missing}")
+        raise ValueError(f"Missing columns: {missing}")
 
-    append_task_message(task_id, "✅ Todas las columnas requeridas fueron identificadas correctamente.")
+    append_task_message(task_id, "✅ All required columns were correctly identified.")
     return df
 
     # missing = REQUIRED_COLUMNS - set(df.columns)
@@ -168,7 +183,7 @@ def validate_and_clean_dataset(df, task_id: str):
     errors_found = []
     
     # 1. Inteligencia de Columnas Duplicadas
-    base_cols = ['compound_name', 'protein_name', 'smile', 'sequence', 'affinity']
+    base_cols = ['compound_name', 'protein_name', 'specie_name', 'smile', 'sequence', 'affinity']
     for base in base_cols:
         similar_cols = [c for c in df.columns if c == base or c.startswith(f"{base}.")]
         if len(similar_cols) > 1:
@@ -179,6 +194,7 @@ def validate_and_clean_dataset(df, task_id: str):
     # 2. Validación de Filas (Escaneo Total)
     seen_vocs = set()
     seen_proteins = set()
+    seen_species = set()
 
     for i, row in df.iterrows():
         linea = i + 2  # Excel base 1 + cabecera
@@ -186,46 +202,54 @@ def validate_and_clean_dataset(df, task_id: str):
         # Extraer valores básicos
         c_name = str(row.get('compound_name', '')).strip()
         p_name = str(row.get('protein_name', '')).strip()
+        s_name = str(row.get('specie_name', '')).strip()
         aff = row.get('affinity')
         smile = str(row.get('smile', '')).strip()
         seq = str(row.get('sequence', '')).strip()
 
         # Check A: Datos Críticos faltantes
         faltantes = []
-        if not c_name or c_name.lower() == 'nan': faltantes.append("Nombre Compuesto")
-        if not p_name or p_name.lower() == 'nan': faltantes.append("Nombre Proteína")
+        if not c_name or c_name.lower() == 'nan': faltantes.append("Compoud Name")
+        if not p_name or p_name.lower() == 'nan': faltantes.append("Protein Name")
+        if not s_name or s_name.lower() == 'nan': faltantes.append("Specie Name")
         if pd.isna(aff): faltantes.append("Affinity")
         
         if faltantes:
-            errors_found.append(f"📍 Fila {linea}: Faltan datos obligatorios ({', '.join(faltantes)})")
+            errors_found.append(f"📍 Row {linea}: Required data is missing ({', '.join(faltantes)})")
 
         # Check B: Química necesaria (SMILES/SEQUENCE)
         # Si el compuesto es nuevo para este archivo, DEBE traer SMILES
         if c_name and c_name not in seen_vocs:
             if not smile or smile.lower() == 'nan':
-                errors_found.append(f"🧪 Fila {linea}: El compuesto '{c_name}' es nuevo y no tiene SMILES.")
+                errors_found.append(f"🧪 Row {linea}: The compound '{c_name}' is new and has no SMILES.")
             else:
                 seen_vocs.add(c_name)
 
         # Si la proteína es nueva para este archivo, DEBE traer SEQUENCE
         if p_name and p_name not in seen_proteins:
             if not seq or seq.lower() == 'nan':
-                errors_found.append(f"🧬 Fila {linea}: La proteína '{p_name}' es nueva y no tiene SEQUENCE.")
+                errors_found.append(f"🧬 Row {linea}: The protein '{p_name}' is new and has no SEQUENCE.")
             else:
                 seen_proteins.add(p_name)
 
+        # if s_name and s_name not in seen_species:
+        #     if not seq or seq.lower() == 'nan':
+        #         errors_found.append(f"🧬 Row {linea}: The protein '{p_name}' is new and has no SEQUENCE.")
+        #     else:
+        #         seen_species.add(p_name)
+
     # 3. Reporte Final y Bloqueo
     if errors_found:
-        append_task_message(task_id, "⚠️ Se encontraron errores de integridad en el archivo:")
+        append_task_message(task_id, "⚠️ Integrity errors were found in the file:")
         for err in errors_found[:10]: # Mostramos los primeros 10 para no saturar el log
             append_task_message(task_id, f"   {err}")
         
         if len(errors_found) > 10:
-            append_task_message(task_id, f"   ... y {len(errors_found)-10} errores más.")
+            append_task_message(task_id, f"   ... and {len(errors_found)-10} more errors.")
 
-        error_final = "⛔ Ingesta cancelada: El Excel contiene datos incompletos o inconsistentes."
+        error_final = "⛔ Intake cancelled: The Excel file contains incomplete or inconsistent data."
         update_task(task_id, status="error", alert=error_final)
         raise ValueError(error_final)
 
-    append_task_message(task_id, "✅ Integridad de filas verificada con éxito.")
+    append_task_message(task_id, "✅ Row integrity successfully verified.")
     return df
