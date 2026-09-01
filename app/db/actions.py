@@ -190,6 +190,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
 
                 compound_name = str(row.compound_name).strip() if pd.notna(row.compound_name) else ""
                 protein_name = str(row.protein_name).strip() if pd.notna(row.protein_name) else ""
+                specie_name = str(row.specie_name).strip() if pd.notna(row.specie_name) else ""
                 smile = str(row.smile).strip() if pd.notna(row.smile) else ""
                 sequence = str(row.sequence).strip() if pd.notna(row.sequence) else ""
 
@@ -350,6 +351,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
                     protein = Protein(
                         user_id=user_id,
                         name=protein_name,
+                        species=specie_name,
                         sequence=sequence,
                         source_pdb=pdb_file,
                         source_pdbqt=pdbqt_file
@@ -620,6 +622,7 @@ def ingest_dataset(df, user_id, task_id: str, filepath):
 def ingest_interaction(
     compound_name: str,
     protein_name: str,
+    specie_name: str,
     smile: str,
     sequence: str,
     # npn: float,
