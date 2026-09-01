@@ -799,6 +799,7 @@ def ingest_interaction(
                     protein = Protein(
                         user_id=user_id,
                         name=protein_name,
+                        species=specie_name,
                         sequence=sequence,
                         # kd_npn=kd,
                         source_pdb=pdb_file_protein,
