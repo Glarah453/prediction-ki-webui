@@ -344,7 +344,8 @@ class KiPredictor:
         X = self.build_smina_feature_vector(voc_id, protein_id)
 
         if X is None or X.empty:
-            raise ValueError("Feature vector SMINA empty, No compound-protein combination exists for LightGBM Model, Try Xgboost.")
+            # raise ValueError("Feature vector SMINA empty, No compound-protein combination exists for LightGBM Model, Try Xgboost.")
+            raise ValueError("This OBP–VOC combination has no available SMINA descriptors: 3D docking did not yield a measurable result for this interaction during model training. Try XGBoost.")
 
         # print("SMINA features:", X.shape)
         # print("Expected features:", len(self.expected_features))
