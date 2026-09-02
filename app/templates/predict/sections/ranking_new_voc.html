@@ -1,0 +1,195 @@
+<!-- TAB 5: NUEVO VOC -->
+<!-- <div id="new_protein" class="tab-content"> -->
+<div id="ranking_new_voc" class="tab-content border-none outline-none shadow-none {% if active_tab == 'ranking_new_voc' %}active{% endif %}">
+  <!-- <h3>Ranking VOC Nuevo por todas las Proteínas</h3> -->
+  <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
+    New VOC Ranking by All Proteins
+  </h2>
+  <form method="post" action="/predict/ranking_new_voc" onsubmit="startLoadingNewVoc()">
+    <div class="rounded-md bg-gray-50 p-4 pb-2 md:p-6 md:pb-2">
+      <div class="mb-4">
+        <label for="voc_name" class="mb-2 block text-sm font-medium">
+          VOC Name
+        </label>
+        <div class="relative">
+          <input 
+            type="text" 
+            id="voc_name" 
+            name="voc_name"
+            placeholder="Ej: (+)-(7R, 8S)-epoxy-2-methyloctadecane" 
+            class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            required
+          >
+          <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+          </svg>
+          <!-- <br> -->
+        </div>
+      </div>
+      <div class="mb-4">
+        <label for="smile" class="mb-2 block text-sm font-medium">
+          SMILES chain
+        </label>
+        <div class="relative group w-full">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+          </svg>
+          <div 
+            id="smile-div"
+            contenteditable="true"
+            role="textbox"
+            class="peer block w-full min-h-[45px] rounded-md border border-gray-200 py-3 pl-10 pr-6 break-all leading-relaxed font-mono text-sm outline-none focus:ring-2 focus:ring-gray-500 bg-white text-gray-900"
+            data-placeholder="Ej: CCC/C=C/C=O...."
+          ></div>
+
+          <input 
+            type="text" 
+            name="smile" 
+            id="smile-hidden" 
+            required 
+            class="absolute opacity-0 pointer-events-none" 
+            style="bottom: 0; left: 50%; width: 1px; height: 1px;"
+          >
+          <!-- <br> -->
+        </div>
+      </div>
+      <div class="mb-4">
+        <label for="top_k_rnpv" class="mb-2 block text-sm font-medium">
+          N° of Top Best Results
+        </label>
+        <!-- <br> -->
+        <div class="relative">
+          <input 
+            type="number" 
+            id="top_k_rnpv" 
+            name="top_k"
+            value="20"
+            min="10"
+            max="{{count_obps}}"
+            placeholder="Ej: 20" 
+            class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+          >
+          <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.242 5.992h12m-12 6.003H20.24m-12 5.999h12M4.117 7.495v-3.75H2.99m1.125 3.75H2.99m1.125 0H5.24m-1.92 2.577a1.125 1.125 0 1 1 1.591 1.59l-1.83 1.83h2.16M2.99 15.745h1.125a1.125 1.125 0 0 1 0 2.25H3.74m0-.002h.375a1.125 1.125 0 0 1 0 2.25H2.99" />
+          </svg>
+          <!-- <br> -->
+        </div>
+      </div>
+      <div class="mb-4">
+        <label for="model_name" class="mb-2 block text-sm font-medium">
+          Model
+        </label>
+        <!-- <br> -->
+        <div class="relative">
+          <select 
+            name="model_name"
+            id="model_name" 
+            class="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+            required
+          >
+            <option value="" selected disabled>
+              Select a Model
+            </option>
+            {% for model in models_xgb %}
+              <option value="{{ model.name }}">
+                {{ model.name | upper }} ({{ model.metric | upper }} = {{ model.score }}, N° Data = {{ model.n_data }}, N° Features = {{ model.n_features }})
+              </option>
+            {% endfor %}
+          </select>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12H12m-8.25 5.25h16.5" />
+          </svg>
+          <!-- <br><br> -->
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-4">
+        {% if ranking_new_voc %}
+        <a href="/predict/export?ranking_id={{ ranking_new_voc_id }}"
+            data-no-loading
+            class="flex h-10 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          Export to Excel
+        </a>
+        {% endif %}
+        <button type="submit" class="flex h-10 items-center rounded-lg bg-[#6B4B38] px-4 text-sm font-medium text-white transition-colors hover:bg-[#896048] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B4B38] active:bg-[#4a3427] aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          Generate Ranking for new VOC
+        </button>
+      </div>
+      <div class="relative w-full">
+        <div id="loading-box-nv" class="block w-full" style="display:none;">
+          <p id="loading-text-nv" class="text-sm mb-2">Starting process...</p>
+          <div class="progress">
+            <div id="progress-bar-nv"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  
+  {% if error %}
+    <!-- <hr> -->
+    <!-- <p class="bg-red-500 text-white p-6 rounded-xl">Error: {{ error }}</p> -->
+    <div id="state-error" aria-live="polite" aria-atomic="true">
+      <p class="mt-2 text-sm text-red-500">
+        {{ error }}
+      </p>
+    </div>
+  {% endif %}
+
+  {% if ranking_new_voc %}
+
+  <div class="inline-block min-w-full align-middle">
+    <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+      <div class="rounded-lg bg-gray-50 p-2 md:pt-0">
+        <h3 class="text-lg font-semibold mb-3 md:pt-0">Results {{ new_voc_name }} with Model {{model_rank_new_voc}}</h3>
+        <div class="md:hidden mb-2 w-full rounded-md bg-white p-4">
+          {% for row in ranking_new_voc %}
+            <div class="flex items-center justify-between pt-2">
+              <div class="flex items-center">
+                <p class="font-bold pr-2">Proteína:</p>
+                <!-- <p> </p> -->
+                <a href="/data/protein/{{row.protein_id}}" class="text-[#C4AD97] font-medium">{{ row.Protein }}</a>
+              </div>
+            </div>
+            <div class="flex w-full items-center justify-between border-b pb-4">
+              <div class="flex items-center justify-between gap-4">
+                <!-- <p class="font-medium">Smile: {{ row.smile }}</p> -->
+                <p class="text-sm text-gray-700">Affinity Prediction Ki (log10):  {{ "%.3f"|format(row.Affinity_log) }}</p>
+                {##<p class="text-sm text-gray-700">Affinity Ki (nM):  {{ "%.3f"|format(row.Ki_nM) }}</p>#}
+                <p class="text-sm text-gray-700">Affinity Prediction Ki (uM):  {{ "%.3f"|format(row.Ki_uM) }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <!-- <div class="w-full overflow-x-auto border border-gray-100 rounded-lg shadow-sm scrollbar-hide"> -->
+        <div class="w-full overflow-x-auto border border-gray-200 rounded-lg shadow-sm bg-white mb-8 mx-2 scrollbar-hide">
+          <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
+            <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
+              <tr>
+                <th scope="col" class="px-4 py-5 font-medium sm:pl-6">Proteína</th>
+                <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (log10)</th>
+                <!-- <th scope="col" class="px-3 py-5 font-medium">Affinity Ki (nM)</th> -->
+                <th scope="col" class="px-3 py-5 font-medium">Affinity Prediction Ki (uM)</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+              {% for row in ranking_new_voc %}
+              <tr>
+                <td class="whitespace-nowrap px-3 py-3">
+                  <a href="/data/protein/{{row.protein_id}}" class="hover:underline text-[#C4AD97]">{{ row.Protein }}</a>
+                </td>
+                <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Affinity_log) }}</td>
+                {##<td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_nM) }}</td>#}
+                <td class="whitespace-nowrap px-3 py-3">{{ "%.3f"|format(row.Ki_uM) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
