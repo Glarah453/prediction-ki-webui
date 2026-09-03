@@ -248,24 +248,25 @@
           Comparación de Predicciones
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
 
-          <!-- Gráfico modelo 1 -->
+          <!-- Modelo 1 -->
           <div class="relative w-full border rounded-xl overflow-hidden bg-white">
-            <div class="w-full h-[400px] md:h-[500px] p-2">
+            <div class="relative w-full h-[360px] sm:h-[400px] md:h-[500px] p-2">
               <canvas id="predictionChart1"></canvas>
             </div>
           </div>
 
-          <!-- Gráfico modelo 2 -->
+          <!-- Modelo 2 -->
           <div class="relative w-full border rounded-xl overflow-hidden bg-white">
-            <div class="w-full h-[400px] md:h-[500px] p-2">
+            <div class="relative w-full h-[360px] sm:h-[400px] md:h-[500px] p-2">
               <canvas id="predictionChart2"></canvas>
             </div>
           </div>
+
         </div>
-          <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-          <script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
           const data = {
             labels: ['RMSE', 'MAE', 'R²'],
             datasets: [
@@ -607,7 +608,7 @@
               {{ results[model_2].r2 }},
               'rgba(200, 200, 50, 0.35)'
           );
-          </script>
+        </script>
       </div>
     </div>
     {% endif %}
