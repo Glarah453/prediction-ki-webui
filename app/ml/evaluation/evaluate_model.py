@@ -3,7 +3,7 @@
 
 from app.ml.preprocessing.preprocess import preprocess_dataset
 # from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score, root_mean_squared_error
 import pandas as pd
 
 def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_name: str):
