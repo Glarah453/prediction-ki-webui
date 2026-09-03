@@ -243,6 +243,27 @@
             <canvas id="metricsChart"></canvas>
           </div>
         </div>
+
+        <h3 class="text-lg font-semibold mb-3 mt-8 md:pt-0">
+          Comparación de Predicciones
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Gráfico modelo 1 -->
+          <div class="relative w-full border rounded-xl overflow-hidden bg-white">
+            <div class="w-full h-[400px] md:h-[500px] p-2">
+              <canvas id="predictionChart1"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico modelo 2 -->
+          <div class="relative w-full border rounded-xl overflow-hidden bg-white">
+            <div class="w-full h-[400px] md:h-[500px] p-2">
+              <canvas id="predictionChart2"></canvas>
+            </div>
+          </div>
+        </div>
           <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
           <script>
           const data = {
@@ -281,6 +302,311 @@
               }
             }
           });
+
+
+          // ============================================================
+          // DATOS DE LOS MODELOS
+          // ============================================================
+
+          const model1Name = {{ model_1 | tojson }};
+          const model2Name = {{ model_2 | tojson }};
+
+          const yTrue1 = {{ results[model_1].y_true | tojson }};
+          const yPred1 = {{ results[model_1].y_pred | tojson }};
+
+          const yTrue2 = {{ results[model_2].y_true | tojson }};
+          const yPred2 = {{ results[model_2].y_pred | tojson }};
+
+
+          // ============================================================
+          // FUNCIÓN PARA CREAR EL GRÁFICO
+          // ============================================================
+
+          function createPredictionChart(
+              canvasId,
+              modelName,
+              yTrue,
+              yPred,
+              r2,
+              pointColor
+          ) {
+
+              // --------------------------------------------------------
+              // Calcular residuos
+              // --------------------------------------------------------
+
+              const residuals = yTrue.map(
+                  (value, index) => value - yPred[index]
+              );
+
+              // --------------------------------------------------------
+              // Desviación estándar de los residuos
+              // --------------------------------------------------------
+
+              const meanResidual =
+                  residuals.reduce((sum, value) => sum + value, 0)
+                  / residuals.length;
+
+              const squaredDifferences = residuals.map(
+                  value => Math.pow(value - meanResidual, 2)
+              );
+
+              const stdResiduals = Math.sqrt(
+                  squaredDifferences.reduce(
+                      (sum, value) => sum + value,
+                      0
+                  ) / (residuals.length - 1)
+              );
+
+              // --------------------------------------------------------
+              // Z-score para intervalo de confianza del 90%
+              //
+              // Para un IC bilateral del 90%:
+              // z = 1.645 aproximadamente
+              // --------------------------------------------------------
+
+              const z = 1.645;
+
+              const ciOffset = z * stdResiduals;
+
+
+              // --------------------------------------------------------
+              // Determinar límites del gráfico
+              // --------------------------------------------------------
+
+              const allValues = [...yTrue, ...yPred];
+
+              const minValue = Math.min(...allValues);
+              const maxValue = Math.max(...allValues);
+
+              // Un pequeño margen visual
+              const range = maxValue - minValue;
+
+              const plotMin = minValue - range * 0.05;
+              const plotMax = maxValue + range * 0.05;
+
+
+              // --------------------------------------------------------
+              // Puntos reales vs predichos
+              // --------------------------------------------------------
+
+              const predictionPoints = yTrue.map(
+                  (value, index) => ({
+                      x: value,
+                      y: yPred[index]
+                  })
+              );
+
+
+              // --------------------------------------------------------
+              // Línea de predicción perfecta: y = x
+              // --------------------------------------------------------
+
+              const perfectPrediction = [
+                  {
+                      x: plotMin,
+                      y: plotMin
+                  },
+                  {
+                      x: plotMax,
+                      y: plotMax
+                  }
+              ];
+
+
+              // --------------------------------------------------------
+              // Intervalo superior
+              // y = x + CI
+              // --------------------------------------------------------
+
+              const upperConfidence = [
+                  {
+                      x: plotMin,
+                      y: plotMin + ciOffset
+                  },
+                  {
+                      x: plotMax,
+                      y: plotMax + ciOffset
+                  }
+              ];
+
+
+              // --------------------------------------------------------
+              // Intervalo inferior
+              // y = x - CI
+              // --------------------------------------------------------
+
+              const lowerConfidence = [
+                  {
+                      x: plotMin,
+                      y: plotMin - ciOffset
+                  },
+                  {
+                      x: plotMax,
+                      y: plotMax - ciOffset
+                  }
+              ];
+
+
+              // --------------------------------------------------------
+              // Crear gráfico
+              // --------------------------------------------------------
+
+              new Chart(
+                  document.getElementById(canvasId),
+                  {
+                      type: 'scatter',
+
+                      data: {
+                          datasets: [
+
+                              // PREDICCIONES
+                              {
+                                  label: modelName,
+                                  data: predictionPoints,
+
+                                  backgroundColor: pointColor,
+                                  borderColor: pointColor,
+
+                                  pointRadius: 4,
+                                  pointHoverRadius: 6,
+
+                                  showLine: false
+                              },
+
+                              // PREDICCIÓN PERFECTA
+                              {
+                                  label: 'Perfect Prediction',
+                                  data: perfectPrediction,
+
+                                  type: 'line',
+
+                                  borderColor: 'red',
+                                  borderWidth: 1.2,
+
+                                  pointRadius: 0,
+                                  fill: false
+                              },
+
+                              // INTERVALO SUPERIOR
+                              {
+                                  label: '90% Confidence Interval',
+                                  data: upperConfidence,
+
+                                  type: 'line',
+
+                                  borderColor: 'black',
+                                  borderWidth: 1,
+
+                                  pointRadius: 0,
+                                  fill: false
+                              },
+
+                              // INTERVALO INFERIOR
+                              {
+                                  label: '',
+                                  data: lowerConfidence,
+
+                                  type: 'line',
+
+                                  borderColor: 'black',
+                                  borderWidth: 1,
+
+                                  pointRadius: 0,
+                                  fill: false
+                              }
+                          ]
+                      },
+
+                      options: {
+
+                          responsive: true,
+                          maintainAspectRatio: false,
+
+                          plugins: {
+
+                              legend: {
+                                  display: true,
+
+                                  labels: {
+                                      filter: function(item) {
+                                          return item.text !== '';
+                                      }
+                                  }
+                              },
+
+                              title: {
+                                  display: true,
+
+                                  text:
+                                      'Prediction Comparison - ' +
+                                      modelName +
+                                      ' (R²=' +
+                                      Number(r2).toFixed(4) +
+                                      ')',
+
+                                  font: {
+                                      size: 16
+                                  }
+                              }
+                          },
+
+                          scales: {
+
+                              x: {
+                                  type: 'linear',
+
+                                  min: plotMin,
+                                  max: plotMax,
+
+                                  title: {
+                                      display: true,
+                                      text: 'Real Values'
+                                  }
+                              },
+
+                              y: {
+                                  min: plotMin,
+                                  max: plotMax,
+
+                                  title: {
+                                      display: true,
+                                      text: 'Model Prediction'
+                                  }
+                              }
+                          }
+                      }
+                  }
+              );
+          }
+
+
+          // ============================================================
+          // CREAR GRÁFICO XGBOOST
+          // ============================================================
+
+          createPredictionChart(
+              'predictionChart1',
+              model1Name,
+              yTrue1,
+              yPred1,
+              {{ results[model_1].r2 }},
+              'rgba(54, 162, 235, 0.35)'
+          );
+
+
+          // ============================================================
+          // CREAR GRÁFICO LIGHTGBM
+          // ============================================================
+
+          createPredictionChart(
+              'predictionChart2',
+              model2Name,
+              yTrue2,
+              yPred2,
+              {{ results[model_2].r2 }},
+              'rgba(200, 200, 50, 0.35)'
+          );
           </script>
       </div>
     </div>

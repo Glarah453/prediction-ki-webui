@@ -5,6 +5,7 @@ from app.ml.preprocessing.preprocess import preprocess_dataset
 # from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score, root_mean_squared_error
 import pandas as pd
+import numpy as np
 
 def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_name: str):
     """
@@ -57,6 +58,8 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
         "rmse": root_mean_squared_error(y_test_trans, y_pred),
         "mae": mean_absolute_error(y_test_trans, y_pred),
         "r2": r2_score(y_test_trans, y_pred),
-        "y_true": y_test_trans,
-        "y_pred": y_pred
+        "y_true": np.asarray(y_test_trans, dtype=float).tolist(),
+        "y_pred": np.asarray(y_pred, dtype=float).tolist()
+        # "y_true": y_test_trans,
+        # "y_pred": y_pred
     }

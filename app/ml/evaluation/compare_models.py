@@ -60,15 +60,15 @@ def compare_models(model_1: str, model_2: str, task_id: str):
 
             metrics = evaluate_model(model, scaler, feature_config, df, model_name)
 
-            metrics["y_true"] = np.asarray(
-                metrics["y_true"],
-                dtype=float
-            ).tolist()
-
-            metrics["y_pred"] = np.asarray(
-                metrics["y_pred"],
-                dtype=float
-            ).tolist()
+            # metrics["y_true"] = np.asarray(
+            #     metrics["y_true"],
+            #     dtype=float
+            # ).tolist()
+            #
+            # metrics["y_pred"] = np.asarray(
+            #     metrics["y_pred"],
+            #     dtype=float
+            # ).tolist()
 
             # print("metrics:", metrics["r2"])
             results[model_name] = metrics
