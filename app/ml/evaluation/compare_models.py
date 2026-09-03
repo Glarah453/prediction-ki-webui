@@ -63,6 +63,16 @@ def compare_models(model_1: str, model_2: str, task_id: str):
             results[model_name] = metrics
             configs[model_name] = feature_config
 
+            results[model_name]["y_true"] = np.asarray(
+                results[model_name]["y_true"],
+                dtype=float
+            ).tolist()
+
+            results[model_name]["y_pred"] = np.asarray(
+                results[model_name]["y_pred"],
+                dtype=float
+            ).tolist()
+
         update_task(
             task_id,
             status="done",
