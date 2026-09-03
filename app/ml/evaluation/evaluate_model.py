@@ -54,7 +54,7 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
     # 5️⃣ Métricas
     return {
         # "rmse": mean_squared_error(y_test_trans, y_pred, squared=False),
-        "rmse": mean_squared_error(y_test_trans, y_pred),
+        "rmse": root_mean_squared_error(y_test_trans, y_pred),
         "mae": mean_absolute_error(y_test_trans, y_pred),
         "r2": r2_score(y_test_trans, y_pred),
         "y_true": y_test_trans,
