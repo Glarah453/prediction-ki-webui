@@ -152,7 +152,7 @@ def edit_model_page(request: Request, model_name: str):
     registry = request.app.state.model_manager.registry
 
     model_info = registry.get_all_info_model(model_name)
-    print(model_info)
+    # print(model_info)
 
     # result = get_user_info_by_id(user_id)
     return templates.TemplateResponse("models/edit_models.html", {
