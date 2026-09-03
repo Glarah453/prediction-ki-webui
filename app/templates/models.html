@@ -239,7 +239,7 @@
         <!-- <div class="w-full border rounded-xl bg-white p-2"> -->
         <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-6">
           <!-- <div class="w-full h-[350px] md:h-[500px]"> -->
-            <div id="viewport" class="w-full h-[350px] md:h-[500px] item-center bg-transparent">
+            <div id="viewport" class="w-full h-[150px] md:h-[500px] item-center bg-transparent">
             <canvas id="metricsChart"></canvas>
           </div>
         </div>
@@ -248,22 +248,21 @@
           Comparación de Predicciones
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-          <!-- Modelo 1 -->
+          <!-- Gráfico modelo 1 -->
           <div class="relative w-full border rounded-xl overflow-hidden bg-white">
-            <div class="relative w-full h-[360px] sm:h-[400px] md:h-[500px] p-2">
+            <div class="w-full h-[400px] md:h-[500px] p-2">
               <canvas id="predictionChart1"></canvas>
             </div>
           </div>
 
-          <!-- Modelo 2 -->
+          <!-- Gráfico modelo 2 -->
           <div class="relative w-full border rounded-xl overflow-hidden bg-white">
-            <div class="relative w-full h-[360px] sm:h-[400px] md:h-[500px] p-2">
+            <div class="w-full h-[400px] md:h-[500px] p-2">
               <canvas id="predictionChart2"></canvas>
             </div>
           </div>
-
         </div>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
