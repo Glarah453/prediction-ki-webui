@@ -23,7 +23,7 @@
         "blocked": true,
         "saved_at": "2026-09-03T20:22:26.530953",
         "lasted_at": "2026-09-03T20:22:26.530953",
-        "path": "app\\ml\\artifacts\\models\\xgb\\xgb_v2"
+        "path": "app/ml/artifacts/models/xgb/xgb_v2"
       }
     },
     "lgbm": {
@@ -44,5 +44,11 @@
         "path": "app/ml/artifacts/models/lgbm/lgbm_v1"
       }
     }
-  }
+  },
+  "excluded_models": [
+    "xgb_v0",
+    "xgb_v1",
+    "lgbm_v0",
+    "lgbm_v1"
+  ]
 }

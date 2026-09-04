@@ -373,7 +373,7 @@ class ModelRegistry:
             "blocked": True,
             "saved_at": datetime.utcnow().isoformat(),
             "lasted_at": datetime.utcnow().isoformat(),
-            "path": str(model_dir)
+            "path": str(model_dir).replace("\\", "/")
         }
 
         # 5️⃣ Guardar metadata
@@ -409,3 +409,22 @@ class ModelRegistry:
         raise ValueError(f"Model '{model_name}' not found in registry")
 
 
+    def obtener_excluidos(self) -> list:
+        """Retorna la lista actual de modelos excluidos."""
+        return self.metadata.get("excluded", [])
+
+    def agregar_excluido(self, nombre: str):
+        """Añade un modelo a los excluidos si no existe ya y guarda."""
+        excluidos = self.metadata.setdefault("excluded", [])
+        
+        if nombre not in excluidos:
+            excluidos.append(nombre)
+            self._save_metadata()
+
+    def eliminar_excluido(self, nombre: str):
+        """Remueve un modelo de los excluidos si está presente y guarda."""
+        excluidos = self.metadata.get("excluded", [])
+        
+        if nombre in excluidos:
+            excluidos.remove(nombre)
+            self._save_metadata()
