@@ -701,7 +701,32 @@ document.querySelectorAll("a").forEach(link => {
   });
 });
 
+let modelNameToDelete = null;
 
+function openCancelModalModel(nameModel) {
+    modelNameToDelete = nameModel;
+    document.getElementById("cancel-modal-models").style.display = "flex";
+}
+
+function closeCancelModalUser() {
+    document.getElementById("cancel-modal-models").style.display = "none";
+    modelNameToDelete = null;
+}
+
+async function confirmCancelModel() {
+    if (!modelNameToDelete) return;
+    loadingModalModels.style.display = "flex";
+    const nameModel = modelNameToDelete;
+    await fetch(`/models/change/${nameModel}/delete`, { method: "POST" }).then(response => {
+      if (response.redirected) {
+          window.location.href = response.url;
+      } else {
+          location.reload();
+      }
+    });
+    closeCancelModalUser();
+}
+//
 
 </script>
 <!-- <script> -->
