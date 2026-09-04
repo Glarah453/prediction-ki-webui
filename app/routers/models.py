@@ -32,6 +32,15 @@ def _admin_or_403(request: Request):
     if not user or user.get("role") != "admin":
         return None
     return user
+
+def _is_protected_model(model_name: str, request: Request) -> bool:
+    """Retorna True si el model_name corresponde a uno de los modelos de la lista excluida (no editable)."""
+    registry = request.app.state.model_manager.registry
+    result = get_user_info_by_id(model_name)
+    if not result:
+        return False
+    return True
+
  
 
 
@@ -164,7 +173,7 @@ def edit_model_page(request: Request, model_name: str):
 def edit_update_blcok_model(request: Request, model_name: str, set_blocked: bool = Form(...)):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
-    print(set_blocked)
+    # print(set_blocked)
     registry = request.app.state.model_manager.registry
     
     try:
@@ -177,3 +186,26 @@ def edit_update_blcok_model(request: Request, model_name: str, set_blocked: bool
             "request": request, "error": str(e),
             "data_model": model_info, "model_name": model_name,
     })
+
+@router.post("/change/{model_name}/delete")
+def delete_user(request: Request, model_name: str):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    # if _is_protected_model(model_name):
+    #     return RedirectResponse(url="/403", status_code=303)
+
+    registry = request.app.state.model_manager.registry
+
+    try:
+        # user_cascade_delete(user_id)
+
+
+        # response = RedirectResponse(url="/models?tab=tabla_models", status_code=303)
+        # response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        # return response
+        return RedirectResponse(url="/models?tab=tabla_models", status_code=303)
+    except Exception as e:
+        return templates.TemplateResponse("models.html", {
+            "request": request, "error": str(e), "active_tab": "tabla_models",
+        })
+
