@@ -112,7 +112,7 @@ def edit_update_rol_user(request: Request, user_id: str, user_update_role: str =
         return RedirectResponse(url="/403", status_code=303)
     try:
         update_role_user(user_id, user_update_role)
-        return RedirectResponse(url="/dashboard?tab=tabla_users", status_code=303)
+        return RedirectResponse(url="/dashboard?tab=tabla_user", status_code=303)
     except Exception as e:
         return templates.TemplateResponse("dashboard/edit_user.html", {
             "request": request, "error": str(e),
@@ -129,12 +129,12 @@ def delete_user(request: Request, user_id: str):
 
     try:
         user_cascade_delete(user_id)
-        response = RedirectResponse(url="/dashboard?tab=tabla_users", status_code=303)
+        response = RedirectResponse(url="/dashboard?tab=tabla_user", status_code=303)
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         return response
     except Exception as e:
         return templates.TemplateResponse("dashboard.html", {
-            "request": request, "error": str(e), "active_tab": "tabla_users",
+            "request": request, "error": str(e), "active_tab": "tabla_user",
         })
  
 
@@ -213,7 +213,7 @@ def news_create_post(
             is_published = is_published == "true",
             is_featured  = is_featured  == "true",
         )
-        return RedirectResponse(url="/dashboard?tab=news", status_code=303)
+        return RedirectResponse(url="/dashboard?tab=tabla_news", status_code=303)
     except Exception as e:
         return templates.TemplateResponse("dashboard/news_form.html", {
             "request": request, "error": str(e),
@@ -232,7 +232,7 @@ def news_edit_get(request: Request, news_id: int):
         return RedirectResponse(url="/403", status_code=303)
     article = admin_news_get(news_id)
     if not article:
-        return RedirectResponse(url="/dashboard?tab=news", status_code=303)
+        return RedirectResponse(url="/dashboard?tab=tabla_news", status_code=303)
     return templates.TemplateResponse("dashboard/news_form.html", {
         "request": request, "article": article, "categories": list(NewsCategory),
     })
@@ -271,7 +271,7 @@ def news_edit_post(
             is_published = is_published == "true",
             is_featured  = is_featured  == "true",
         )
-        return RedirectResponse(url="/dashboard?tab=news", status_code=303)
+        return RedirectResponse(url="/dashboard?tab=tabla_news", status_code=303)
     except Exception as e:
         article = admin_news_get(news_id)
         return templates.TemplateResponse("dashboard/news_form.html", {
@@ -296,7 +296,7 @@ def news_delete(request: Request, news_id: int):
         admin_news_delete(news_id)                   # luego la BD
     except Exception:
         pass
-    return RedirectResponse(url="/dashboard?tab=news", status_code=303) 
+    return RedirectResponse(url="/dashboard?tab=tabla_news", status_code=303) 
 
 
 
