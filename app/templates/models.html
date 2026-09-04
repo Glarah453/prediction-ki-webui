@@ -708,12 +708,12 @@ function openCancelModalModel(nameModel) {
     document.getElementById("cancel-modal-models").style.display = "flex";
 }
 
-function closeCancelModalUser() {
+function closeCancelModalModel() {
     document.getElementById("cancel-modal-models").style.display = "none";
     modelNameToDelete = null;
 }
 
-async function confirmCancelModel() {
+async function confirmCancelModalModel() {
     if (!modelNameToDelete) return;
     loadingModalModels.style.display = "flex";
     const nameModel = modelNameToDelete;
@@ -724,7 +724,7 @@ async function confirmCancelModel() {
           location.reload();
       }
     });
-    closeCancelModalUser();
+    closeCancelModalModel();
 }
 //
 
