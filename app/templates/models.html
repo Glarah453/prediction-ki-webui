@@ -206,21 +206,21 @@
               
               <div class="bg-gray-50 -mx-6 -mt-6 p-4 rounded-t-xl border-b border-gray-100 mb-4">
                 <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider">
-                  Configuration: {{ m }}
+                  Configuration {{ m }} : 
                 </h4>
               </div>
               
               <div class="space-y-3">
-                <p class="text-sm text-gray-600"><b>Modelo:</b> <span class="text-gray-900">{{ configs[m].model }}</span></p>
+                <p class="text-sm text-gray-600"><b>Model:</b> <span class="text-gray-900">{{ configs[m].model }}</span></p>
                 <p class="text-sm text-gray-600"><b>Data size:</b> <span class="text-gray-900 font-mono">{{ configs[m].n_data }}</span></p>
                 <p class="text-sm text-gray-600"><b>Feature size:</b> <span class="text-gray-900 font-mono">{{ configs[m].n_features }}</span></p>
                 <p class="text-sm text-gray-600"><b>Target Transform:</b> <span class="text-gray-900">{{ configs[m].target_transform }}</span></p>
-                <p class="text-sm text-gray-600"><b>N° de Trials:</b> <span class="text-gray-900">{{ configs[m].n_trials }}</span></p>
+                <p class="text-sm text-gray-600"><b>N° of Trials:</b> <span class="text-gray-900">{{ configs[m].n_trials }}</span></p>
                 <p class="text-sm text-gray-600"><b>Scaler:</b> <span class="text-gray-900">{{ configs[m].scaler }}</span></p>
                 <p class="text-sm text-gray-600"><b>Random State:</b> <span class="text-gray-900">{{ configs[m].random_state }}</span></p>
                 <p class="text-sm text-gray-600"><b>Metrica:</b> <span class="text-blue-600 font-bold uppercase">{{ configs[m].metric }}</span></p>
                 <p class="text-sm text-gray-600"><b>Cross Validate:</b> <span class="text-blue-600 font-bold uppercase">{{ configs[m].cv }}</span></p>
-                <p class="text-sm text-gray-600"><b>N° de Folds:</b> <span class="text-blue-600 font-bold uppercase">{{ configs[m].cv_folds }}</span></p>
+                <p class="text-sm text-gray-600"><b>N° of Folds:</b> <span class="text-blue-600 font-bold uppercase">{{ configs[m].cv_folds }}</span></p>
                 <p class="text-sm text-gray-600"><b>Train/Test size:</b> <span class="text-gray-900">{{ configs[m].train_size }} / {{ configs[m].test_size }}</span></p>
               </div>
 
@@ -235,7 +235,9 @@
 
         <hr class="my-8">
 
-        <h3 class="text-lg font-semibold mb-3 mt-3 md:pt-0">Gráfico de Comparación de Métricas</h3>
+        <h3 class="text-lg font-semibold mb-3 mt-3 md:pt-0">
+          Metrics Comparison Chart
+        </h3>
         <!-- <div class="w-full border rounded-xl bg-white p-2"> -->
         <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-6">
           <!-- <div class="w-full h-[350px] md:h-[500px]"> -->
@@ -245,7 +247,7 @@
         </div>
 
         <h3 class="text-lg font-semibold mb-3 mt-8 md:pt-0">
-          Comparación de Predicciones
+          Prediction Comparison Chart
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -328,7 +330,8 @@
               yTrue,
               yPred,
               r2,
-              pointColor
+              pointColorBg,
+              pointColorBr
           ) {
 
               // --------------------------------------------------------
@@ -465,8 +468,8 @@
                                   label: modelName,
                                   data: predictionPoints,
 
-                                  backgroundColor: pointColor,
-                                  borderColor: pointColor,
+                                  backgroundColor: pointColorBg,
+                                  borderColor: pointColorBr,
 
                                   pointRadius: 4,
                                   pointHoverRadius: 6,
@@ -591,7 +594,8 @@
               yTrue1,
               yPred1,
               {{ results[model_1].r2 }},
-              'rgba(54, 162, 235, 0.35)'
+              'rgba(54, 162, 235, 0.35)',
+              'rgba(54, 162, 235, 1)'
           );
 
 
@@ -605,7 +609,8 @@
               yTrue2,
               yPred2,
               {{ results[model_2].r2 }},
-              'rgba(200, 200, 50, 0.35)'
+              'rgba(241, 87, 125, 0.35)',
+              'rgba(241, 87, 125, 1)'
           );
         </script>
       </div>
@@ -671,9 +676,9 @@ document.getElementById('search_input_models').addEventListener('input', functio
 });
 
 
-const loadingModal = document.getElementById("loading-modal-models");
+const loadingModalModels = document.getElementById("loading-modal-models");
 window.addEventListener("pageshow", function(e) {
-  loadingModal.style.display = "none";
+  loadingModalModels.style.display = "none";
 });
 
 
@@ -690,7 +695,7 @@ document.querySelectorAll("a").forEach(link => {
       !this.target  &&
       !this.hasAttribute("data-no-loading") 
     ) {
-      loadingModal.style.display = "flex";
+      loadingModalModels.style.display = "flex";
     }
 
   });
