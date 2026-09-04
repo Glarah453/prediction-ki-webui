@@ -36,8 +36,8 @@ def _admin_or_403(request: Request):
 def _is_protected_model(model_name: str, request: Request) -> bool:
     """Retorna True si el model_name corresponde a uno de los modelos de la lista excluida (no editable)."""
     registry = request.app.state.model_manager.registry
-    result = get_user_info_by_id(model_name)
-    if not result:
+    lista_excluidos = registry.obtener_excluidos()
+    if model_name not in lista_excluidos:
         return False
     return True
 
@@ -49,8 +49,11 @@ def models_page(request: Request, tab: str = "comparation_models"):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     
-    registry = ModelRegistry()
+    # registry = ModelRegistry()
+    registry = request.app.state.model_manager.registry
     models = registry.list_all_models()
+    lista_excluidos = registry.obtener_excluidos()
+
     # print(models)
 
     return templates.TemplateResponse(
@@ -58,6 +61,7 @@ def models_page(request: Request, tab: str = "comparation_models"):
         {
             "request": request,
             "models": models,
+            "lista_excluidos": lista_excluidos,
             "active_tab": tab
         }
     )
@@ -76,6 +80,7 @@ def compare_models_view(
     # registry = ModelRegistry()
     registry = request.app.state.model_manager.registry
     models = registry.list_all_models()
+    lista_excluidos = registry.obtener_excluidos()
 
     # ✅ SIEMPRE primero
     task_id = create_task()
@@ -104,6 +109,7 @@ def compare_models_view(
         {
             "request": request,
             "models": models,
+            "lista_excluidos": lista_excluidos,
             "model_1": model_1,
             "model_2": model_2,
             "task_id": task_id,
@@ -122,6 +128,7 @@ def compare_models_result(request: Request, task_id: str):
     registry = request.app.state.model_manager.registry
 
     models = registry.list_all_models()
+    lista_excluidos = registry.obtener_excluidos()
 
     task = get_task(task_id)
 
@@ -131,6 +138,7 @@ def compare_models_result(request: Request, task_id: str):
             {
                 "request": request,
                 "models": models,
+                "lista_excluidos": lista_excluidos,
                 "error": "Resultado no disponible",
                 "active_tab": "comparation_models"
             }
@@ -143,6 +151,7 @@ def compare_models_result(request: Request, task_id: str):
         {
             "request": request,
             "models": models,
+            "lista_excluidos": lista_excluidos,
             "results": data["results"],
             "configs": data["configs"],
             "model_1": data["model_1"],
@@ -179,6 +188,7 @@ def edit_update_blcok_model(request: Request, model_name: str, set_blocked: bool
     try:
         # update_role_user(user_id, user_update_role)
         registry.set_blocked(model_name, set_blocked)
+        request.app.state.model_manager.reload()
         return RedirectResponse(url="/models?tab=tabla_models", status_code=303)
     except Exception as e:
         model_info = registry.get_all_info_model(model_name)
@@ -188,17 +198,21 @@ def edit_update_blcok_model(request: Request, model_name: str, set_blocked: bool
     })
 
 @router.post("/change/{model_name}/delete")
-def delete_user(request: Request, model_name: str):
+def delete_model(request: Request, model_name: str):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
-    # if _is_protected_model(model_name):
-    #     return RedirectResponse(url="/403", status_code=303)
+    if _is_protected_model(model_name, request):
+        return RedirectResponse(url="/403", status_code=303)
 
-    registry = request.app.state.model_manager.registry
+    # registry = request.app.state.model_manager.registry
 
     try:
         # user_cascade_delete(user_id)
+        # registry.eliminar_excluido(model_name)
+        # app.state.model_manager.registry.delete_model(model_name)
 
+        request.app.state.model_manager.registry.delete_model(model_name, delete_files=True)
+        request.app.state.model_manager.reload()
 
         # response = RedirectResponse(url="/models?tab=tabla_models", status_code=303)
         # response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"

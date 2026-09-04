@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from datetime import datetime
 import joblib
+import shutil
 import re
 import os
 
@@ -411,11 +412,11 @@ class ModelRegistry:
 
     def obtener_excluidos(self) -> list:
         """Retorna la lista actual de modelos excluidos."""
-        return self.metadata.get("excluded", [])
+        return self.metadata.get("excluded_models", [])
 
     def agregar_excluido(self, nombre: str):
         """Añade un modelo a los excluidos si no existe ya y guarda."""
-        excluidos = self.metadata.setdefault("excluded", [])
+        excluidos = self.metadata.setdefault("excluded_models", [])
         
         if nombre not in excluidos:
             excluidos.append(nombre)
@@ -423,8 +424,23 @@ class ModelRegistry:
 
     def eliminar_excluido(self, nombre: str):
         """Remueve un modelo de los excluidos si está presente y guarda."""
-        excluidos = self.metadata.get("excluded", [])
+        excluidos = self.metadata.get("excluded_models", [])
         
         if nombre in excluidos:
             excluidos.remove(nombre)
             self._save_metadata()
+
+
+    def delete_model(self, model_name: str, delete_files: bool = False) -> None:
+        for framework, versions in self.metadata["models"].items():
+            if model_name in versions:
+                model_info = versions[model_name]
+                del self.metadata["models"][framework][model_name]
+                self._save_metadata()
+                if delete_files:
+                    model_dir = Path(model_info["path"])
+                    if model_dir.exists():
+                        shutil.rmtree(model_dir)
+                return
+
+        raise ValueError(f"Model '{model_name}' not found in registry")
