@@ -183,7 +183,7 @@ def edit_model_page(request: Request, model_name: str):
 def edit_update_blcok_model(
     request: Request, 
     model_name: str, 
-    nameModel: str = Form(...),
+    new_name: str = Form(...),
     set_blocked: bool = Form(...)
 ):
     if not _admin_or_403(request):
@@ -194,6 +194,7 @@ def edit_update_blcok_model(
     try:
         # update_role_user(user_id, user_update_role)
         request.app.state.model_manager.registry.set_blocked(model_name, set_blocked)
+        request.app.state.model_manager.registry.rename_model(model_name, new_name)
         request.app.state.model_manager.reload()
         return RedirectResponse(url="/models?tab=tabla_models", status_code=303)
     except Exception as e:
