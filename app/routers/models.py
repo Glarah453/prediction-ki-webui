@@ -169,12 +169,13 @@ def edit_model_page(request: Request, model_name: str):
     
     registry = request.app.state.model_manager.registry
 
+    models = registry.list_all_models()
     model_info = registry.get_all_info_model(model_name)
     # print(model_info)
 
     # result = get_user_info_by_id(user_id)
     return templates.TemplateResponse("models/edit_models.html", {
-        "request": request, "data_model": model_info, "model_name": model_name,
+        "request": request, "models": models, "data_model": model_info, "model_name": model_name,
     })
  
  
@@ -191,9 +192,10 @@ def edit_update_blcok_model(request: Request, model_name: str, set_blocked: bool
         request.app.state.model_manager.reload()
         return RedirectResponse(url="/models?tab=tabla_models", status_code=303)
     except Exception as e:
+        models = registry.list_all_models()
         model_info = registry.get_all_info_model(model_name)
         return templates.TemplateResponse("models/edit_models.html", {
-            "request": request, "error": str(e),
+            "request": request, "error": str(e), "models": models,
             "data_model": model_info, "model_name": model_name,
     })
 

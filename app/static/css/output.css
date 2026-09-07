@@ -996,6 +996,10 @@ video {
   height: 12px;
 }
 
+.h-\[150px\] {
+  height: 150px;
+}
+
 .h-\[1800px\] {
   height: 1800px;
 }
