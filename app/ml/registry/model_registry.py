@@ -444,3 +444,38 @@ class ModelRegistry:
                 return
 
         raise ValueError(f"Model '{model_name}' not found in registry")
+
+
+    def rename_model(self, old_name: str, new_name: str) -> None:
+        """
+        Cambia el nombre de un modelo en el metadata y renombra su carpeta física.
+        old_name: ej. "xgb_v1"
+        new_name: ej. "xgb_v2_custom"
+        """
+        for framework, versions in self.metadata["models"].items():
+            if old_name in versions:
+                model_info = versions[old_name]
+
+                # 1️⃣ Renombrar carpeta física
+                old_dir = Path(model_info["path"])
+                new_dir = old_dir.parent / new_name
+
+                if new_dir.exists():
+                    raise ValueError(f"Ya existe una carpeta con el nombre '{new_name}'")
+
+                if old_dir.exists():
+                    old_dir.rename(new_dir)
+
+                # 2️⃣ Actualizar path y lasted_at en el info
+                model_info["path"] = str(new_dir).replace("\\", "/")
+                model_info["lasted_at"] = datetime.utcnow().isoformat()
+
+                # 3️⃣ Insertar con nueva key y eliminar la antigua
+                self.metadata["models"][framework][new_name] = model_info
+                del self.metadata["models"][framework][old_name]
+
+                # 4️⃣ Guardar
+                self._save_metadata()
+                return
+
+        raise ValueError(f"Model '{old_name}' not found in registry")
