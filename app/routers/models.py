@@ -193,6 +193,7 @@ def edit_update_blcok_model(
     
     try:
         # update_role_user(user_id, user_update_role)
+        new_name = new_name.strip().lower()
         request.app.state.model_manager.registry.set_blocked(model_name, set_blocked)
         request.app.state.model_manager.registry.rename_model(model_name, new_name)
         request.app.state.model_manager.reload()
