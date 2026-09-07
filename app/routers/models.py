@@ -180,7 +180,12 @@ def edit_model_page(request: Request, model_name: str):
  
  
 @router.post("/change_blocked/{model_name}/edit")
-def edit_update_blcok_model(request: Request, model_name: str, set_blocked: bool = Form(...)):
+def edit_update_blcok_model(
+    request: Request, 
+    model_name: str, 
+    nameModel: str = Form(...),
+    set_blocked: bool = Form(...)
+):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     # print(set_blocked)

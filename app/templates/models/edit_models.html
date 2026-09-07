@@ -234,7 +234,7 @@
 // }
 
 // Lista de modelos existentes pasada desde el router
-const existingModels = {{ all_models | map(attribute='name') | list | tojson }};
+const existingModels = {{ models | map(attribute='name') | list | tojson }};
 const originalName = "{{ model_name }}";
 
 const nameInput = document.getElementById('nameModel');
@@ -244,7 +244,8 @@ const form = document.querySelector('form');
 let nameError = document.createElement('p');
 nameError.className = 'mt-1 text-sm text-red-500 hidden';
 nameError.id = 'name-error';
-nameInput.parentElement.appendChild(nameError);
+// nameInput.parentElement.appendChild(nameError);
+nameInput.parentElement.parentElement.appendChild(nameError);
 
 nameInput.addEventListener('input', function() {
   const current = this.value.trim();
