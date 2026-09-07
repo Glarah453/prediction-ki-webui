@@ -189,16 +189,16 @@ def edit_update_blcok_model(
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     # print(set_blocked)
-    registry = request.app.state.model_manager.registry
+    # registry = request.app.state.model_manager.registry
     
     try:
         # update_role_user(user_id, user_update_role)
-        registry.set_blocked(model_name, set_blocked)
+        request.app.state.model_manager.registry.set_blocked(model_name, set_blocked)
         request.app.state.model_manager.reload()
         return RedirectResponse(url="/models?tab=tabla_models", status_code=303)
     except Exception as e:
-        models = registry.list_all_models()
-        model_info = registry.get_all_info_model(model_name)
+        models = request.app.state.model_manager.registry.list_all_models()
+        model_info = request.app.state.model_manager.registry.get_all_info_model(model_name)
         return templates.TemplateResponse("models/edit_models.html", {
             "request": request, "error": str(e), "models": models,
             "data_model": model_info, "model_name": model_name,
