@@ -31,14 +31,27 @@
         <!--     </p> -->
         <!--   </div> -->
         <!-- </div> -->
-        <!-- <div> -->
-        <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Instituto</h3> -->
-        <!--   <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4"> -->
-        <!--     <p id="institute" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8"> -->
-        <!--       {{ data_model.institute }} -->
-        <!--     </p> -->
-        <!--   </div> -->
-        <!-- </div> -->
+        <div>
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Nombre del Modelo</h3>
+          <div class="relative group bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <p id="institute" class="text-xs font-mono break-all leading-relaxed text-gray-600 pr-8">
+              {{ model_name }}
+            </p>
+            <div class="relative mb-1">
+              <input 
+                type="text" 
+                id="proteinFilter" 
+                placeholder="Escribe el nombre del Modelo..." 
+                class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+              >
+              <!-- <img src="/static/icons/magnifying-glass.svg" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12H12m-8.25 5.25h16.5" />
+              </svg>
+              <!-- <br> -->
+            </div>
+          </div>
+        </div>
         <div class="w-full max-w-none">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <!-- <div class="grid gap-4 w-full" style="grid-template-columns: 1fr;" id="models-grid"> -->
