@@ -17,13 +17,13 @@
         "lasted_at": "2026-08-31T20:25:09.398265",
         "path": "app/ml/artifacts/models/xgb/xgb_v1"
       },
-      "xgb_v2": {
+      "xgb_v3": {
         "framework": "xgb",
         "task": "regression",
         "blocked": true,
         "saved_at": "2026-09-03T20:22:26.530953",
-        "lasted_at": "2026-09-07T19:28:47.007938",
-        "path": "app/ml/artifacts/models/xgb/xgb_v2"
+        "lasted_at": "2026-09-07T19:47:55.461560",
+        "path": "app/ml/artifacts/models/xgb/xgb_v3"
       }
     },
     "lgbm": {

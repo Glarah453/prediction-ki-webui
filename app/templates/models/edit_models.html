@@ -40,8 +40,8 @@
             <div class="relative mb-1">
               <input 
                 type="text" 
-                name="nameModel"
-                id="nameModel" 
+                name="new_name"
+                id="new_name" 
                 value="{{ model_name }}"
                 placeholder="Escribe el nombre del Modelo..." 
                 class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
@@ -237,7 +237,7 @@
 const existingModels = {{ models | map(attribute='name') | list | tojson }};
 const originalName = "{{ model_name }}";
 
-const nameInput = document.getElementById('nameModel');
+const nameInput = document.getElementById('new_name');
 const submitBtn = document.querySelector('button[type="submit"]');
 const form = document.querySelector('form');
 
