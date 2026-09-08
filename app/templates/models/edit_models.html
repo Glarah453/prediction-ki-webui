@@ -124,22 +124,24 @@
           <!-- </div> -->
           <div class="flex-1 min-w-[120px]">
             <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Excluido</h3>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                id="excluded-toggle"
-                data-model-id="{{ data_model.id }}"
-                class="sr-only peer"
-                {% if data_model.name in lista_excluidos %}checked{% endif %}
-              >
-              <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-500
-                          after:content-[''] after:absolute after:top-0.5 after:left-0.5
-                          after:bg-white after:rounded-full after:h-5 after:w-5
-                          after:transition-all peer-checked:after:translate-x-5"></div>
-              <span id="excluded-label" class="ml-3 text-sm font-medium text-gray-700">
-                {% if data_model.name in lista_excluidos %}Sí{% else %}No{% endif %}
-              </span>
-            </label>
+            <div class="rounded-md border border-gray-200 bg-white px-[14px] py-3">
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="excluded-toggle"
+                  data-model-id="{{ data_model.id }}"
+                  class="sr-only peer"
+                  {% if model_name in lista_excluidos %}checked{% endif %}
+                >
+                <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-500
+                            after:content-[''] after:absolute after:top-0.5 after:left-0.5
+                            after:bg-white after:rounded-full after:h-5 after:w-5
+                            after:transition-all peer-checked:after:translate-x-5"></div>
+                <span id="excluded-label" class="ml-3 text-sm font-medium text-gray-700">
+                  {% if model_name in lista_excluidos %}Sí{% else %}No{% endif %}
+                </span>
+              </label>
+            </div>
           </div>
           <!-- <div class="flex-1 min-w-[120px]"> -->
           <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Created It</h3> -->
