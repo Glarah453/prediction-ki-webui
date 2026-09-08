@@ -189,15 +189,30 @@ def edit_update_blcok_model(
     request: Request, 
     model_name: str, 
     new_name: str = Form(...),
-    set_blocked: bool = Form(...)
+    set_blocked: bool = Form(...),
+    excluded: str = Form(...),  # "true" / "false"
 ):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     # print(set_blocked)
     # registry = request.app.state.model_manager.registry
+    registry = request.app.state.model_manager.registry
+
+    lista_excluidos = registry.obtener_excluidos()
+
+    excluded_bool = excluded.lower() == "true"
+    # model_manager = request.app.state.model_manager
+    
+    is_currently_excluded = model_name in lista_excluidos
+
     
     try:
         # update_role_user(user_id, user_update_role)
+        if excluded_bool and not is_currently_excluded:
+            request.app.state.model_manager.registry.agregar_excluido(model_name)   # reemplaza por tu función real de registryModel
+        elif not excluded_bool and is_currently_excluded:
+            request.app.state.model_manager.registry.eliminar_excluido(model_name)
+
         new_name = new_name.strip().lower()
         request.app.state.model_manager.registry.set_blocked(model_name, set_blocked)
         request.app.state.model_manager.registry.rename_model(model_name, new_name)
@@ -207,8 +222,11 @@ def edit_update_blcok_model(
         models = request.app.state.model_manager.registry.list_all_models()
         model_info = request.app.state.model_manager.registry.get_all_info_model(model_name)
         return templates.TemplateResponse("models/edit_models.html", {
-            "request": request, "error": str(e), "models": models,
-            "data_model": model_info, "model_name": model_name,
+            "request": request,
+            "error": str(e),
+            "models": models,
+            "data_model": model_info, 
+            "model_name": model_name,
     })
 
 @router.post("/change/{model_name}/delete")
