@@ -97,30 +97,49 @@
           <!--       {{ data_model.country }} -->
           <!--   </p> -->
           <!-- </div> -->
+          <!-- <div class="flex-1 min-w-[120px]"> -->
+          <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Verificado</h3> -->
+          <!--   <p id="is_verified" class="break-all font-mono text-xs bg-slate-50 p-3 rounded-md border border-slate-200"> -->
+          <!--     <span -->
+          <!--       class="inline-flex items-center rounded-full px-2 py-1 text-xs -->
+          <!--       {% if data_model.blocked == False %} -->
+          <!--           bg-gray-100 text-gray-500 -->
+          <!--       {% else %} -->
+          <!--           bg-green-500 text-white -->
+          <!--       {% endif %}" -->
+          <!--     > -->
+          <!--       {% if data_model.blocked == False %} -->
+          <!--         No -->
+          <!--         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500"> -->
+          <!--           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /> -->
+          <!--         </svg> -->
+          <!--       {% else %} -->
+          <!--         Yes -->
+          <!--         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white"> -->
+          <!--           <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /> -->
+          <!--         </svg> -->
+          <!--       {% endif %} -->
+          <!--     </span> -->
+          <!--   </p> -->
+          <!-- </div> -->
           <div class="flex-1 min-w-[120px]">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Verificado</h3>
-            <p id="is_verified" class="break-all font-mono text-xs bg-slate-50 p-3 rounded-md border border-slate-200">
-              <span
-                class="inline-flex items-center rounded-full px-2 py-1 text-xs
-                {% if data_model.blocked == False %}
-                    bg-gray-100 text-gray-500
-                {% else %}
-                    bg-green-500 text-white
-                {% endif %}"
+            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Excluido</h3>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                id="excluded-toggle"
+                data-model-id="{{ data_model.id }}"
+                class="sr-only peer"
+                {% if data_model.name in lista_excluidos %}checked{% endif %}
               >
-                {% if data_model.blocked == False %}
-                  No
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-gray-500">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                  </svg>
-                {% else %}
-                  Yes
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="ml-1 w-4 text-white">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                  </svg>
-                {% endif %}
+              <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-500
+                          after:content-[''] after:absolute after:top-0.5 after:left-0.5
+                          after:bg-white after:rounded-full after:h-5 after:w-5
+                          after:transition-all peer-checked:after:translate-x-5"></div>
+              <span id="excluded-label" class="ml-3 text-sm font-medium text-gray-700">
+                {% if data_model.name in lista_excluidos %}Sí{% else %}No{% endif %}
               </span>
-            </p>
+            </label>
           </div>
           <!-- <div class="flex-1 min-w-[120px]"> -->
           <!--   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Created It</h3> -->
