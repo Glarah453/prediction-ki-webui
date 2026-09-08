@@ -126,10 +126,11 @@
             <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Excluido</h3>
             <div class="rounded-md border border-gray-200 bg-white px-[14px] py-3">
               <label class="relative inline-flex items-center cursor-pointer">
+                <input type="hidden" id="excluded-input" name="excluded"
+                       value="{% if model_name in lista_excluidos %}true{% else %}false{% endif %}">
                 <input
                   type="checkbox"
                   id="excluded-toggle"
-                  data-model-id="{{ data_model.id }}"
                   class="sr-only peer"
                   {% if model_name in lista_excluidos %}checked{% endif %}
                 >
