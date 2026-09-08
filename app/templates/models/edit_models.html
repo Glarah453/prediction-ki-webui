@@ -321,5 +321,15 @@ form.addEventListener('submit', function(e) {
   }
 });
 
+const excludedToggle = document.getElementById('excluded-toggle');
+const excludedInput = document.getElementById('excluded-input');
+const excludedLabel = document.getElementById('excluded-label');
+
+excludedToggle.addEventListener('change', function() {
+  excludedInput.value = this.checked ? 'true' : 'false';
+  excludedLabel.textContent = this.checked ? 'Sí' : 'No';
+});
+
+
 </script>
 {% endblock %}
