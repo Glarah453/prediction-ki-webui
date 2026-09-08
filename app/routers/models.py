@@ -216,6 +216,8 @@ def edit_update_blcok_model(
         new_name = new_name.strip().lower()
         request.app.state.model_manager.registry.set_blocked(model_name, set_blocked)
         request.app.state.model_manager.registry.rename_model(model_name, new_name)
+        if new_name != model_name_norm:
+            request.app.state.model_manager.registry.rename_model(model_name, new_name)
         request.app.state.model_manager.reload()
         return RedirectResponse(url="/models?tab=tabla_models", status_code=303)
     except Exception as e:
