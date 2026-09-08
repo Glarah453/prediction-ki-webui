@@ -204,7 +204,8 @@ def edit_update_blcok_model(
     # model_manager = request.app.state.model_manager
     
     is_currently_excluded = model_name in lista_excluidos
-
+    new_name = new_name.strip().lower()
+    model_name_norm = model_name.strip().lower()
     
     try:
         # update_role_user(user_id, user_update_role)
@@ -213,9 +214,8 @@ def edit_update_blcok_model(
         elif not excluded_bool and is_currently_excluded:
             request.app.state.model_manager.registry.eliminar_excluido(model_name)
 
-        new_name = new_name.strip().lower()
         request.app.state.model_manager.registry.set_blocked(model_name, set_blocked)
-        request.app.state.model_manager.registry.rename_model(model_name, new_name)
+        # request.app.state.model_manager.registry.rename_model(model_name, new_name)
         if new_name != model_name_norm:
             request.app.state.model_manager.registry.rename_model(model_name, new_name)
         request.app.state.model_manager.reload()

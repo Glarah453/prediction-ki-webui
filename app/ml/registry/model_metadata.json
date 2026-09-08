@@ -14,7 +14,7 @@
         "task": "regression",
         "blocked": true,
         "saved_at": "2026-04-14T14:09:40.701278",
-        "lasted_at": "2026-08-31T20:25:09.398265",
+        "lasted_at": "2026-09-08T20:51:04.169647",
         "path": "app/ml/artifacts/models/xgb/xgb_v1"
       },
       "xgb_v2": {
@@ -22,7 +22,7 @@
         "task": "regression",
         "blocked": true,
         "saved_at": "2026-09-03T20:22:26.530953",
-        "lasted_at": "2026-09-08T20:39:16.828914",
+        "lasted_at": "2026-09-08T20:50:47.446441",
         "path": "app/ml/artifacts/models/xgb/xgb_v2"
       }
     },
@@ -47,8 +47,8 @@
   },
   "excluded_models": [
     "xgb_v0",
-    "xgb_v1",
     "lgbm_v0",
-    "lgbm_v1"
+    "lgbm_v1",
+    "xgb_v1"
   ]
 }
