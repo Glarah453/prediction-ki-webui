@@ -171,11 +171,16 @@ def edit_model_page(request: Request, model_name: str):
 
     models = registry.list_all_models()
     model_info = registry.get_all_info_model(model_name)
+    lista_excluidos = registry.obtener_excluidos()
     # print(model_info)
 
     # result = get_user_info_by_id(user_id)
     return templates.TemplateResponse("models/edit_models.html", {
-        "request": request, "models": models, "data_model": model_info, "model_name": model_name,
+        "request": request,
+        "models": models,
+        "lista_excluidos": lista_excluidos,
+        "data_model": model_info,
+        "model_name": model_name,
     })
  
  
