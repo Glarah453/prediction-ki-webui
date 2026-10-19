@@ -243,6 +243,32 @@ async function confirmCancelInteraction() {
 
 
 
+let proteinIdToDelete = null;
+
+function openCancelModalProtein(idProtein) {
+    proteinIdToDelete = idProtein;
+    document.getElementById("cancel-modal-protein").style.display = "flex";
+}
+
+function closeCancelModalProtein() {
+    document.getElementById("cancel-modal-protein").style.display = "none";
+    proteinIdToDelete = null;
+}
+
+async function confirmCancelProtein() {
+    if (!proteinIdToDelete) return;
+    loadingModalDashboardAd.style.display = "flex";
+    const idProtein = proteinIdToDelete;
+    await fetch(`/dashboard/protein/${idProtein}/delete`, { method: "POST" }).then(response => {
+      if (response.redirected) {
+          window.location.href = response.url;
+      } else {
+          location.reload();
+      }
+    });
+    closeCancelModalProtein();
+}
+
 
 
 
