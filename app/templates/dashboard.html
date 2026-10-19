@@ -215,6 +215,36 @@ document.querySelectorAll("a").forEach(link => {
 //     closeCancelModal();
 // }
 
+let interactionIdToDelete = null;
+
+function openCancelModalInteraction(idPair) {
+    interactionIdToDelete = idPair;
+    document.getElementById("cancel-modal-interaction").style.display = "flex";
+}
+
+function closeCancelModalInteraction() {
+    document.getElementById("cancel-modal-interaction").style.display = "none";
+    interactionIdToDelete = null;
+}
+
+async function confirmCancelInteraction() {
+    if (!interactionIdToDelete) return;
+    loadingModalDashboardAd.style.display = "flex";
+    const idPair = interactionIdToDelete;
+    await fetch(`/dashboard/interaction/${idPair}/delete`, { method: "POST" }).then(response => {
+      if (response.redirected) {
+          window.location.href = response.url;
+      } else {
+          location.reload();
+      }
+    });
+    closeCancelModalInteraction();
+}
+
+
+
+
+
 
 let userIdToDelete = null;
 
