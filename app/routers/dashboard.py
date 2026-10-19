@@ -18,6 +18,7 @@ from app.db.crud import (
     user_cascade_delete,
     pair_cascade_delete,
     protein_cascade_delete,
+    voc_cascade_delete,
 )
 from app.db.news import (
     admin_news_list, admin_news_get,
@@ -174,14 +175,15 @@ def delete_protein(request: Request, protein_id: int):
 # ══════════════════════════════════════════════════════════════════
  
 @router.post("/voc/{voc_id}/delete")
-def delete_voc(request: Request, voc_id: str):
+def delete_voc(request: Request, voc_id: int):
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     # if _is_protected_user(user_id):
     #     return RedirectResponse(url="/403", status_code=303)
 
+    print(voc_id)
     try:
-        user_cascade_delete(voc_id)
+        voc_cascade_delete(voc_id)
         response = RedirectResponse(url="/dashboard?tab=tabla_voc", status_code=303)
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         return response

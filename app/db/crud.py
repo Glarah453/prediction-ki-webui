@@ -542,6 +542,10 @@ def pair_cascade_delete(pair_id: int):
         deleted_smina = db.query(SminaTrainingPair).filter(
             SminaTrainingPair.training_pair_id == pair_id
         ).delete(synchronize_session=False)
+
+        # deleted_smina_descriptors = db.query(SminaTrainingPair).filter(
+        #     SminaTrainingPair.training_pair_id == pair_id
+        # ).delete(synchronize_session=False)
         
         deleted_pairs = db.query(TrainingPair).filter(
             TrainingPair.id == pair_id
@@ -658,6 +662,76 @@ def protein_cascade_delete(protein_id: int):
 
     finally:
         db.close()
+
+
+
+
+def voc_cascade_delete(protein_id: int):
+    db: Session = SessionLocal()
+    try:
+        # Recuperar paths antes de eliminar
+        protein = db.query(Protein).filter(Protein.id == protein_id).first()
+        if not protein:
+            return False
+        
+        pdb_path = protein.source_pdb
+        pdbqt_path = protein.source_pdbqt
+
+        # Eliminar tablas hijas
+        db.query(ChangeDataProtein).filter(
+            ChangeDataProtein.protein_id == protein_id
+        ).delete(synchronize_session=False)
+        
+        db.query(ProteinFeatures).filter(
+            ProteinFeatures.protein_id == protein_id
+        ).delete(synchronize_session=False)
+
+        # Eliminar training pairs relacionados en cascada
+        pair_ids = [
+            row.id for row in db.query(TrainingPair.id).filter(
+                TrainingPair.protein_id == protein_id
+            ).all()
+        ]
+        if pair_ids:
+            db.query(ChangeDataTrainingPairs).filter(
+                ChangeDataTrainingPairs.training_pair_id.in_(pair_ids)
+            ).delete(synchronize_session=False)
+            db.query(SminaTrainingPair).filter(
+                SminaTrainingPair.training_pair_id.in_(pair_ids)
+            ).delete(synchronize_session=False)
+            db.query(TrainingPair).filter(
+                TrainingPair.protein_id == protein_id
+            ).delete(synchronize_session=False)
+
+        # Eliminar proteína
+        db.query(Protein).filter(
+            Protein.id == protein_id
+        ).delete(synchronize_session=False)
+
+        db.commit()
+
+        # Eliminar archivos físicos después del commit exitoso
+        for path in [pdb_path, pdbqt_path]:
+            if path:
+                full_path = Path(path)
+                if not full_path.is_absolute():
+                    full_path = Path.cwd() / full_path
+                if full_path.exists():
+                    full_path.unlink()
+                    print(f"Archivo eliminado: {full_path}")
+
+        print(f"Proteína {protein_id} eliminada correctamente.")
+        return True
+
+    except Exception as e:
+        db.rollback()
+        print(f"Error al eliminar proteína: {e}")
+        return False
+
+    finally:
+        db.close()
+
+
 
 
 def voc_alls():
