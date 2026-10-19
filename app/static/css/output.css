@@ -793,6 +793,10 @@ video {
   margin-left: 0.5rem;
 }
 
+.ml-3 {
+  margin-left: 0.75rem;
+}
+
 .ml-4 {
   margin-left: 1rem;
 }
@@ -851,10 +855,6 @@ video {
 
 .mt-auto {
   margin-top: auto;
-}
-
-.ml-3 {
-  margin-left: 0.75rem;
 }
 
 .line-clamp-2 {
@@ -1096,6 +1096,10 @@ video {
   width: 2.5rem;
 }
 
+.w-11 {
+  width: 2.75rem;
+}
+
 .w-12 {
   width: 3rem;
 }
@@ -1182,10 +1186,6 @@ video {
 
 .w-px {
   width: 1px;
-}
-
-.w-11 {
-  width: 2.75rem;
 }
 
 .min-w-0 {

@@ -22,7 +22,7 @@
         "task": "regression",
         "blocked": true,
         "saved_at": "2026-09-03T20:22:26.530953",
-        "lasted_at": "2026-09-08T20:50:47.446441",
+        "lasted_at": "2026-10-01T20:44:59.349759",
         "path": "app/ml/artifacts/models/xgb/xgb_v2"
       }
     },
