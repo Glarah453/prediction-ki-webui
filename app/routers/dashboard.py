@@ -16,6 +16,8 @@ from app.db.crud import (
     get_user_info_by_id,
     update_role_user,
     user_cascade_delete,
+    pair_cascade_delete,
+    protein_cascade_delete,
 )
 from app.db.news import (
     admin_news_list, admin_news_get,
@@ -67,6 +69,7 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
             alls_users['last_edit'].notna(), other=None
         )
         # print(change_pairs)
+        # print(change_pairs["training_pair_id"])
         # print(change_proteins)
         # print(change_vocs)
         # print(alls_users)
@@ -87,6 +90,108 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
             "request": request, "error": str(e), "active_tab": tab,
         })
  
+
+
+# ══════════════════════════════════════════════════════════════════
+#  Tabla PAIR
+# ══════════════════════════════════════════════════════════════════
+ 
+# @router.get("/interaction/{pair_id}/edit", response_class=HTMLResponse)
+# def edit_user_page(request: Request, pair_id: str):
+#     if not _admin_or_403(request):
+#         return RedirectResponse(url="/403", status_code=303)
+#     # if _is_protected_user(pair_id):
+#     #     return RedirectResponse(url="/403", status_code=303)
+#     result = get_user_info_by_id(pair_id)
+#     return templates.TemplateResponse("dashboard/edit_user.html", {
+#         "request": request, "data_user": result, "pair_id": pair_id,
+#     })
+#
+#
+# @router.post("/interaction/{pair_id}/edit")
+# def edit_update_rol_user(request: Request, pair_id: str, user_update_role: str = Form(...)):
+#     if not _admin_or_403(request):
+#         return RedirectResponse(url="/403", status_code=303)
+#     # if _is_protected_user(pair_id):
+#     #     return RedirectResponse(url="/403", status_code=303)
+#     try:
+#         update_role_user(pair_id, user_update_role)
+#         return RedirectResponse(url="/dashboard?tab=tabla_pair", status_code=303)
+#     except Exception as e:
+#         return templates.TemplateResponse("dashboard/edit_user.html", {
+#             "request": request, "error": str(e),
+#             "user_update_role": user_update_role, "pair_id": pair_id,
+#         })
+ 
+ 
+@router.post("/interaction/{pair_id}/delete")
+def delete_interaction(request: Request, pair_id: int):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    # if _is_protected_user(pair_id):
+    #     return RedirectResponse(url="/403", status_code=303)
+    print(pair_id)
+
+    try:
+        result = pair_cascade_delete(pair_id)
+        response = RedirectResponse(url="/dashboard?tab=tabla_pair", status_code=303)
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        return response
+    except Exception as e:
+        return templates.TemplateResponse("dashboard.html", {
+            "request": request, "error": str(e), "active_tab": "tabla_pair",
+        })
+
+
+# ══════════════════════════════════════════════════════════════════
+#  Proteina
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.post("/protein/{protein_id}/delete")
+def delete_protein(request: Request, protein_id: int):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    # if _is_protected_user(user_id):
+    #     return RedirectResponse(url="/403", status_code=303)
+
+    print(protein_id)
+
+    try:
+        protein_cascade_delete(protein_id)
+        response = RedirectResponse(url="/dashboard?tab=tabla_protein", status_code=303)
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        return response
+    except Exception as e:
+        return templates.TemplateResponse("dashboard.html", {
+            "request": request, "error": str(e), "active_tab": "tabla_protein",
+        })
+
+
+
+
+# ══════════════════════════════════════════════════════════════════
+#  Vocs
+# ══════════════════════════════════════════════════════════════════
+ 
+@router.post("/voc/{voc_id}/delete")
+def delete_voc(request: Request, voc_id: str):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    # if _is_protected_user(user_id):
+    #     return RedirectResponse(url="/403", status_code=303)
+
+    try:
+        user_cascade_delete(voc_id)
+        response = RedirectResponse(url="/dashboard?tab=tabla_voc", status_code=303)
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        return response
+    except Exception as e:
+        return templates.TemplateResponse("dashboard.html", {
+            "request": request, "error": str(e), "active_tab": "tabla_voc",
+        })
+
+
+
  
 # ══════════════════════════════════════════════════════════════════
 #  USUARIOS

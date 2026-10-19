@@ -219,6 +219,7 @@ let interactionIdToDelete = null;
 
 function openCancelModalInteraction(idPair) {
     interactionIdToDelete = idPair;
+    console.log(idPair);
     document.getElementById("cancel-modal-interaction").style.display = "flex";
 }
 
@@ -247,6 +248,7 @@ let proteinIdToDelete = null;
 
 function openCancelModalProtein(idProtein) {
     proteinIdToDelete = idProtein;
+    console.log(idProtein);
     document.getElementById("cancel-modal-protein").style.display = "flex";
 }
 

@@ -21,6 +21,8 @@ from app.db.models import (
 from datetime import datetime, timedelta
 import pandas as pd
 import pytz
+from pathlib import Path
+import os
 
 chile_tz = pytz.timezone('America/Santiago')
 
@@ -232,6 +234,7 @@ def get_changes_with_training_pairs():
                 VOC.id.label("voc_id"),
                 VOC.name.label("voc_name"),
                 # Detalle del cambio
+                ChangeDataTrainingPairs.training_pair_id,
                 ChangeDataTrainingPairs.column_name,
                 ChangeDataTrainingPairs.old_value,
                 ChangeDataTrainingPairs.new_value,
@@ -275,6 +278,7 @@ def get_changes_with_proteins():
                 Protein.id.label("protein_id"),
                 Protein.name.label("protein_name"),
                 # Detalle del cambio
+                ChangeDataProtein.protein_id,
                 ChangeDataProtein.column_name,
                 ChangeDataProtein.old_value,
                 ChangeDataProtein.new_value,
@@ -317,6 +321,7 @@ def get_changes_with_vocs():
                 VOC.id.label("voc_id"),
                 VOC.name.label("voc_name"),
                 # Detalle del cambio
+                ChangeDataVOC.voc_id,
                 ChangeDataVOC.column_name,
                 ChangeDataVOC.old_value,
                 ChangeDataVOC.new_value,
@@ -461,6 +466,194 @@ def user_cascade_delete(user_id: int):
     except Exception as e:
         db.rollback()
         print(f"Error al intentar eliminar: {e}")
+        return False
+
+    finally:
+        db.close()
+
+
+# def pair_cascade_delete(pair_id: int):
+#     db: Session = SessionLocal()
+#     try:
+#         # Intentamos borrar registros de entrenamiento (1D/2D)
+#         # Si no hay, no pasa nada, el código sigue.
+#
+#         # Intentamos borrar registros de Smina (3D)
+#         db.query(ChangeDataTrainingPairs).filter(ChangeDataTrainingPairs.training_pair_id == pair_id).delete()
+#         # db.query(ChangeDataProtein).filter(ChangeDataProtein.user_id == user_id).delete()
+#         # db.query(ChangeDataVOC).filter(ChangeDataVOC.user_id == user_id).delete()
+#         # db.query(ProteinFeatures).filter(ProteinFeatures.user_id == user_id).delete()
+#         # db.query(VOCFeatures).filter(VOCFeatures.user_id == user_id).delete()
+#         db.query(SminaTrainingPair).filter(SminaTrainingPair.training_pair_id == pair_id).delete()
+#         db.query(TrainingPair).filter(TrainingPair.id == pair_id).delete()
+#         # db.query(Protein).filter(Protein.user_id == user_id).delete()
+#         # db.query(VOC).filter(VOC.user_id == user_id).delete()
+#         # db.query(Sessions).filter(Sessions.user_id == user_id).delete()
+#
+#         # Finalmente borramos al usuario principal
+#         # db.query(User).filter(User.id == user_id).delete()
+#
+#         db.commit()
+#         return True
+#     except Exception as e:
+#         db.rollback()
+#         print(f"Error al intentar eliminar: {e}")
+#         return False
+#
+#     finally:
+#         db.close()
+
+
+def pair_cascade_delete(pair_id: int):
+    db: Session = SessionLocal()
+    try:
+        # # 1. Eliminamos de las tablas hijas usando .delete(synchronize_session=False) para mayor velocidad
+        # deleted_changes = db.query(ChangeDataTrainingPairs).filter(
+        #     ChangeDataTrainingPairs.training_pair_id == pair_id
+        # ).delete(synchronize_session=False)
+        #
+        # deleted_smina = db.query(SminaTrainingPair).filter(
+        #     SminaTrainingPair.training_pair_id == pair_id
+        # ).delete(synchronize_session=False)
+        #
+        # # 2. Eliminamos de la tabla padre
+        # deleted_pairs = db.query(TrainingPair).filter(
+        #     TrainingPair.id == pair_id
+        # ).delete(synchronize_session=False)
+        #
+        # # Clonamos el comportamiento para asegurar el impacto en base de datos
+        # db.commit()
+        #
+        # # Imprimimos en consola para auditar qué pasó realmente
+        # print(f"Eliminación exitosa. Reporte: {deleted_changes} cambios, {deleted_smina} smina_pairs, {deleted_pairs} training_pairs.")
+        #
+        # # Si deleted_pairs es 0, significa que el ID enviado no existía
+        # return deleted_pairs > 0
+
+        print(f"Intentando eliminar pair_id: {pair_id}, tipo: {type(pair_id)}")
+        
+        pair_exists = db.query(TrainingPair).filter(TrainingPair.id == pair_id).first()
+        print(f"Pair encontrado: {pair_exists}")
+        
+        deleted_changes = db.query(ChangeDataTrainingPairs).filter(
+            ChangeDataTrainingPairs.training_pair_id == pair_id
+        ).delete(synchronize_session=False)
+        
+        deleted_smina = db.query(SminaTrainingPair).filter(
+            SminaTrainingPair.training_pair_id == pair_id
+        ).delete(synchronize_session=False)
+        
+        deleted_pairs = db.query(TrainingPair).filter(
+            TrainingPair.id == pair_id
+        ).delete(synchronize_session=False)
+        
+        db.commit()
+        
+        print(f"Reporte: {deleted_changes} cambios, {deleted_smina} smina_pairs, {deleted_pairs} training_pairs.")
+        
+        return deleted_pairs > 0
+
+    except Exception as e:
+        db.rollback()
+        print(f"Error crítico al intentar eliminar: {e}")
+        return False
+
+    finally:
+        db.close()
+
+# def protein_cascade_delete(protein_id: int):
+#     db: Session = SessionLocal()
+#     try:
+#         # Intentamos borrar registros de entrenamiento (1D/2D)
+#         # Si no hay, no pasa nada, el código sigue.
+#
+#         # Intentamos borrar registros de Smina (3D)
+#         # db.query(ChangeDataTrainingPairs).filter(ChangeDataTrainingPairs.training_pair_id == pair_id).delete()
+#         db.query(ChangeDataProtein).filter(ChangeDataProtein.protein_id == protein_id).delete()
+#         # db.query(ChangeDataVOC).filter(ChangeDataVOC.user_id == user_id).delete()
+#         db.query(ProteinFeatures).filter(ProteinFeatures.protein_id == protein_id).delete()
+#         # db.query(VOCFeatures).filter(VOCFeatures.user_id == user_id).delete()
+#         # db.query(SminaTrainingPair).filter(SminaTrainingPair.training_pair_id == pair_id).delete()
+#         # db.query(TrainingPair).filter(TrainingPair.id == pair_id).delete()
+#         db.query(Protein).filter(Protein.id == protein_id).delete()
+#         # db.query(VOC).filter(VOC.user_id == user_id).delete()
+#         # db.query(Sessions).filter(Sessions.user_id == user_id).delete()
+#
+#         # Finalmente borramos al usuario principal
+#         # db.query(User).filter(User.id == user_id).delete()
+#
+#         db.commit()
+#         return True
+#     except Exception as e:
+#         db.rollback()
+#         print(f"Error al intentar eliminar: {e}")
+#         return False
+#
+#     finally:
+#         db.close()
+
+
+
+def protein_cascade_delete(protein_id: int):
+    db: Session = SessionLocal()
+    try:
+        # Recuperar paths antes de eliminar
+        protein = db.query(Protein).filter(Protein.id == protein_id).first()
+        if not protein:
+            return False
+        
+        pdb_path = protein.source_pdb
+        pdbqt_path = protein.source_pdbqt
+
+        # Eliminar tablas hijas
+        db.query(ChangeDataProtein).filter(
+            ChangeDataProtein.protein_id == protein_id
+        ).delete(synchronize_session=False)
+        
+        db.query(ProteinFeatures).filter(
+            ProteinFeatures.protein_id == protein_id
+        ).delete(synchronize_session=False)
+
+        # Eliminar training pairs relacionados en cascada
+        pair_ids = [
+            row.id for row in db.query(TrainingPair.id).filter(
+                TrainingPair.protein_id == protein_id
+            ).all()
+        ]
+        if pair_ids:
+            db.query(ChangeDataTrainingPairs).filter(
+                ChangeDataTrainingPairs.training_pair_id.in_(pair_ids)
+            ).delete(synchronize_session=False)
+            db.query(SminaTrainingPair).filter(
+                SminaTrainingPair.training_pair_id.in_(pair_ids)
+            ).delete(synchronize_session=False)
+            db.query(TrainingPair).filter(
+                TrainingPair.protein_id == protein_id
+            ).delete(synchronize_session=False)
+
+        # Eliminar proteína
+        db.query(Protein).filter(
+            Protein.id == protein_id
+        ).delete(synchronize_session=False)
+
+        db.commit()
+
+        # Eliminar archivos físicos después del commit exitoso
+        for path in [pdb_path, pdbqt_path]:
+            if path:
+                full_path = Path(path)
+                if not full_path.is_absolute():
+                    full_path = Path.cwd() / full_path
+                if full_path.exists():
+                    full_path.unlink()
+                    print(f"Archivo eliminado: {full_path}")
+
+        print(f"Proteína {protein_id} eliminada correctamente.")
+        return True
+
+    except Exception as e:
+        db.rollback()
+        print(f"Error al eliminar proteína: {e}")
         return False
 
     finally:
