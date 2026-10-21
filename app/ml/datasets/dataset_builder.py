@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.models import (
     TrainingPair,
+    Protein,
+    VOC,
     SminaTrainingPair,
     VOCFeatures,
     VOCFeaturesMordred,
@@ -30,6 +32,7 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
     Si una interacción existe en varias de esas versiones, elige la más alta.
     """
 
+    db: Session = SessionLocal()
     # -----------------------------
     # 1️⃣ Training pairs (Filtrado por lista y limpieza)
     # -----------------------------
@@ -138,6 +141,7 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
     [VOC descriptors | Protein descriptors | affinity]
     """
 
+    db: Session = SessionLocal()
     # -----------------------------
     # 1️⃣ Training pairs
     # -----------------------------
@@ -278,6 +282,7 @@ def build_raw_dataset_smina_evaluation(db: Session, versions_list: list, n_data=
     [features Smina | features VOC Mordred | features Protein | affinity]
     """
 
+    db: Session = SessionLocal()
     # -----------------------------
     # 1️⃣ Smina Training pairs (Filtrado y Deduplicado)
     # -----------------------------
@@ -409,6 +414,7 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
     [features Smina | features VOC Mordred | features Protein | affinity]
     """
 
+    db: Session = SessionLocal()
     # -----------------------------
     # 1️⃣ Smina Training pairs (Filtrado y Deduplicado)
     # -----------------------------
@@ -537,6 +543,55 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
 
 
 
+def get_pairs_for_selection() -> list[dict]:
+    """
+    Trae solo los datos necesarios para mostrar el listado de selección.
+    Sin features, solo metadata de cada interacción.
+    """
+    db: Session = SessionLocal()
+
+    version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
+
+    subq = (
+        select(
+            TrainingPair.id,
+            TrainingPair.voc_id,
+            TrainingPair.protein_id,
+            TrainingPair.affinity,
+            TrainingPair.version_set,
+            func.row_number().over(
+                partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+                order_by=desc(version_num)
+            ).label("rn")
+        ).subquery()
+    )
+
+    query = (
+        select(
+            subq.c.id,
+            subq.c.affinity,
+            subq.c.version_set,
+            VOC.name.label("voc_name"),
+            Protein.name.label("protein_name"),
+        )
+        .join(VOC, VOC.id == subq.c.voc_id)
+        .join(Protein, Protein.id == subq.c.protein_id)
+        .where(subq.c.rn == 1)
+        .order_by(subq.c.id)
+    )
+
+    rows = db.execute(query).all()
+
+    return [
+        {
+            "id": r.id,
+            "voc_name": r.voc_name,
+            "protein_name": r.protein_name,
+            "affinity": r.affinity,
+            "version_set": r.version_set,
+        }
+        for r in rows
+    ]
 
 
     
