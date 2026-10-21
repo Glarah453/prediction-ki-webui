@@ -1138,6 +1138,13 @@
           </div>
           <!-- <hr class="border-gray-50"> -->
         </fieldset>
+        
+        {% include "train/sections/selected_data.html" %}
+
+
+        
+
+
         <div class="mt-6 flex justify-end gap-4">
           <button type="submit" class="flex h-10 items-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 active:bg-blue-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
             🚀 Ejecutar entrenamiento
@@ -1304,6 +1311,93 @@ document.querySelectorAll("input[name='model_type']").forEach(radio => {
     }
   });
 });
+
+
+
+
+// ── Datos para resumen ──────────────────────────────────────────────────────
+const allRows = Array.from(document.querySelectorAll('.pair-row'));
+
+function updateSummary() {
+  const checked = document.querySelectorAll('.pair-checkbox:checked');
+  const visibleChecked = Array.from(checked).filter(cb =>
+    cb.closest('tr').style.display !== 'none'
+  );
+
+  const proteins = new Set();
+  const vocs = new Set();
+
+  visibleChecked.forEach(cb => {
+    const row = cb.closest('tr');
+    proteins.add(row.dataset.protein);
+    vocs.add(row.dataset.voc);
+  });
+
+  document.getElementById('count-selected').textContent = checked.length;
+  document.getElementById('count-proteins').textContent = proteins.size;
+  document.getElementById('count-vocs').textContent = vocs.size;
+}
+
+// ── Filtros ─────────────────────────────────────────────────────────────────
+function applyFilters() {
+  const protein = document.getElementById('filter-protein').value.toLowerCase();
+  const voc = document.getElementById('filter-voc').value.toLowerCase();
+  const kiMin = parseFloat(document.getElementById('filter-ki-min').value) || 0;
+  const kiMax = parseFloat(document.getElementById('filter-ki-max').value) || Infinity;
+
+  allRows.forEach(row => {
+    const matchProtein = row.dataset.protein.includes(protein);
+    const matchVoc = row.dataset.voc.includes(voc);
+    const ki = parseFloat(row.dataset.ki);
+    const matchKi = ki >= kiMin && ki <= kiMax;
+    row.style.display = (matchProtein && matchVoc && matchKi) ? '' : 'none';
+  });
+
+  updateSummary();
+}
+
+['filter-protein', 'filter-voc', 'filter-ki-min', 'filter-ki-max'].forEach(id => {
+  document.getElementById(id).addEventListener('input', applyFilters);
+});
+
+// ── Select / Deselect ───────────────────────────────────────────────────────
+function selectAll() {
+  document.querySelectorAll('.pair-checkbox').forEach(cb => cb.checked = true);
+  updateSummary();
+}
+
+function deselectAll() {
+  document.querySelectorAll('.pair-checkbox').forEach(cb => cb.checked = false);
+  updateSummary();
+}
+
+function selectFiltered() {
+  allRows.forEach(row => {
+    const cb = row.querySelector('.pair-checkbox');
+    if (row.style.display !== 'none') cb.checked = true;
+  });
+  updateSummary();
+}
+
+function toggleAll(master) {
+  document.querySelectorAll('.pair-checkbox').forEach(cb => cb.checked = master.checked);
+  updateSummary();
+}
+
+document.querySelectorAll('.pair-checkbox').forEach(cb => {
+  cb.addEventListener('change', updateSummary);
+});
+
+// Inicializar resumen
+updateSummary();
+
+
+
+
+
+
+
+
 
 
 // ── Cronómetro ───────────────────────────────────────
