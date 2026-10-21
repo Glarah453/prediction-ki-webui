@@ -135,7 +135,7 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
 # ===============================
 # LOAD RAW DATASET
 # ===============================
-, def build_raw_dataset_train(
+def build_raw_dataset_train(
     db: Session,
     n_data=None,
     selected_pair_ids: list[int] | None = None
