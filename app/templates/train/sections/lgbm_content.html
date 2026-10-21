@@ -1,0 +1,441 @@
+            <!-- <div class="mb-2"> -->
+            <!--   <label for="lgbm_cant_data" class="mb-2 block text-sm font-medium"> -->
+            <!--     Cantidad de datos -->
+            <!--   </label> -->
+            <!--   <div class="relative"> -->
+            <!--     <input  -->
+            <!--       type="number"  -->
+            <!--       id="xgb_cant_data"  -->
+            <!--       name="xgb_cant_data" -->
+            <!--       value="{{count_3d}}" -->
+            <!--       class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500" -->
+            <!--       required -->
+            <!--     > -->
+            <!--     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+            <!--       <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 5.25h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5" /> -->
+            <!--     </svg> -->
+            <!--   </div> -->
+            <!-- </div> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">N - Estimators</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    Cantidad total de árboles de decisión que se crearán. Un número alto permite aprender patrones complejos, pero puede causar sobreajuste y lentitud.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 mt-1 gap-2">
+                <div class="flex flex-col min-w-[100px]">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_n_estimators_min" value="700" min="100" max="2000" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col min-w-[100px]">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_n_estimators_max" value="1500" min="100" max="2000" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col min-w-[100px]">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Cuantización</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_n_estimators_cuant" value="100" min="25" max="100" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Learning rate</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    (Tasa de aprendizaje) Controla la magnitud de la contribución de cada nuevo árbol. Un valor bajo hace que el modelo sea más robusto al requerir más pasos para aprender.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Learning rate</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_lr_min" value="0.008" step="0.001" min="0.001" max="0.3" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_lr_max" value="0.03" step="0.001" min="0.001" max="0.3" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Max depth</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    Determina la profundidad máxima de cada árbol. Árboles más profundos pueden modelar relaciones más complejas, pero son muy propensos a memorizar el ruido de los datos (sobreajuste). -1 significa sin límite.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Max depth</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_depth_min" value="4" min="-1" max="50" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_depth_max" value="20" min="-1" max="50" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Cuantización</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_depth_cuant" value="1" min="1" max="2" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Num leaves</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    El parámetro más importante en LGBM. Controla la complejidad del árbol. Debe ser $< 2^{\text{Max Depth}}$.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Min child weight</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_leaves_min" value="31" min="20" max="255" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_leaves_max" value="150" min="20" max="255" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Cuantización</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_leaves_cuant" value="1" min="1" max="5" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Min child samples</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    Define el número mínimo de registros (filas) que deben quedar en una "hoja" del árbol para que se permita una división. Valores más altos evitan que el modelo cree reglas basadas en muy pocos datos, reduciendo el sobreajuste.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Min child weight</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_child_min" value="1" min="1" max="150" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_child_max" value="15" min="1" max="150" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Cuantización</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_child_cuant" value="1" min="1" max="5" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Min child weight</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    Define la suma mínima de peso (instancias) necesaria en un nodo hijo. Se usa para controlar el sobreajuste: valores altos evitan que el modelo cree ramas que solo representen a muy pocos datos.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Min child weight</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_weight_min" value="1" step="0.1" min="0.1" max="20" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_weight_max" value="20" step="0.1" min="0.1" max="20" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Cuantización</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_weight_cuant" value="1" step="0.5" min="0.5" max="5" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Subsample</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    El porcentaje de datos que se usará para entrenar cada árbol. Si es 0.5, el modelo usará la mitad de los datos aleatoriamente en cada iteración, lo que ayuda a evitar el sobreajuste.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Subsample</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_subsample_min" value="0.5" step="0.05" min="0.3" max="1.0" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_subsample_max" value="1.0" step="0.05" min="0.3" max="1.0" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Colsample by tree</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    El porcentaje de columnas (características) que se seleccionarán al azar para construir cada árbol. Ayuda a que el modelo no dependa demasiado de una sola variable dominante.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Colsample by tree</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_colsample_min" value="0.5" step="0.05" min="0.3" max="1.0" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_colsample_max" value="1.0" step="0.05" min="0.3" max="1.0" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Reg Alpha</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    Regularización L1 (Lasso) sobre los pesos de las hojas. Ayuda a que los pesos de las características menos importantes se vuelvan exactamente cero, simplificando el modelo.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Reg Alpha</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_r_alpha_min" value="0.00001" step="0.00001" min="0" max="10" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_r_alpha_max" value="7" step="0.00001" min="0" max="10" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <hr class="border-gray-50"> -->
+            <div class="mb-2">
+              <div class="flex items-center gap-1.5">
+                <label class="block text-sm font-semibold text-gray-700">Reg Lambda</label>
+                <div class="group relative flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
+                    Regularización L2 (Ridge) sobre los pesos de las hojas. Penaliza los pesos grandes de forma proporcional a su cuadrado, haciendo que el modelo sea más estable y suave.
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <label class="block text-sm font-semibold text-gray-700">Reg Lambda</label> -->
+              <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-4"> -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Mínimo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_r_lambda_min" value="0.00001" step="0.00001" min="0" max="10" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex flex-col">
+                  <label class="text-[11px] text-gray-500 font-medium mb-1">Máximo</label>
+                  <div class="relative">
+                    <input type="number" name="lgbm_r_lambda_max" value="7" step="0.00001" min="0" max="10" class="w-full rounded-md border border-gray-200 py-1.5 px-3 pl-9 text-sm focus:ring-1 focus:ring-blue-500 outline-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
