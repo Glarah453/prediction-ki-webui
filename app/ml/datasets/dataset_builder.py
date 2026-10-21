@@ -135,7 +135,11 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
 # ===============================
 # LOAD RAW DATASET
 # ===============================
-def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
+, def build_raw_dataset_train(
+    db: Session,
+    n_data=None,
+    selected_pair_ids: list[int] | None = None
+) -> pd.DataFrame:
     """
     Dataset:
     [VOC descriptors | Protein descriptors | affinity]
@@ -161,13 +165,29 @@ def build_raw_dataset_train(db: Session, n_data=None) -> pd.DataFrame:
         ).subquery()
     )
 
-    # Solo nos quedamos con la versión más reciente (rn=1)
+    # # Solo nos quedamos con la versión más reciente (rn=1)
+    # query = select(
+    #     subq.c.voc_id, 
+    #     subq.c.protein_id, 
+    #     subq.c.affinity,
+    #     subq.c.version_set # La mantenemos para saber qué versiones usamos
+    # ).where(subq.c.rn == 1).order_by(subq.c.id) # <--- AQUÍ se recupera el orden original
+
+    # ← SOLO ESTO CAMBIA
     query = select(
-        subq.c.voc_id, 
-        subq.c.protein_id, 
+        subq.c.voc_id,
+        subq.c.protein_id,
         subq.c.affinity,
-        subq.c.version_set # La mantenemos para saber qué versiones usamos
-    ).where(subq.c.rn == 1).order_by(subq.c.id) # <--- AQUÍ se recupera el orden original
+        subq.c.version_set
+    ).where(subq.c.rn == 1)
+
+
+    if selected_pair_ids:
+        query = query.where(subq.c.id.in_(selected_pair_ids))
+
+    query = query.order_by(subq.c.id)
+    # ← HASTA ACÁ
+
 
     pairs = db.execute(query).all()
 

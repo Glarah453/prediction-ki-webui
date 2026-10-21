@@ -39,6 +39,7 @@ def run_training_opt_with_task(
     test_size: float,
     random_state: int,
     task_id: str,
+    selected_pairs: list[int],
     # xgb_cant_data: int,
     # lgbm_cant_data: int,
     form,
