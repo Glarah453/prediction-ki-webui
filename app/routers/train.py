@@ -104,6 +104,8 @@ async def run_training(
     # =========================
     task_id = create_task_list()
 
+    print(selected_pairs)
+
     try:
         form = await request.form()
 
@@ -115,9 +117,9 @@ async def run_training(
             n_trials,
             scoring,
             test_size,
-            selected_pairs,
             random_state,
             task_id,
+            selected_pairs,
             # xgb_cant_data,
             # lgbm_cant_data,
             form
