@@ -137,7 +137,7 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
 # ===============================
 def build_raw_dataset_train(
     db: Session,
-    n_data=None,
+    # n_data=None,
     selected_pair_ids: list[int] | None = None
 ) -> pd.DataFrame:
     """
