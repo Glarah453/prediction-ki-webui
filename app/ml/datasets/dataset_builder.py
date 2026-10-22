@@ -37,7 +37,7 @@ def build_raw_dataset_evaluation(
     Si una interacción existe en varias de esas versiones, elige la más alta.
     """
 
-    # db: Session = SessionLocal()
+    db: Session = SessionLocal()
     # -----------------------------
     # 1️⃣ Training pairs (Filtrado por lista y limpieza)
     # -----------------------------
