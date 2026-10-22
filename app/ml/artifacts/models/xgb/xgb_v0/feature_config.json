@@ -18,6 +18,7 @@
   "train_size": 1167,
   "test_size": 292,
   "saved_at": "2026-01-13T22:54:46.979781",
+  "selected_pair_ids": null,
   "features": [
     "nAcid",
     "ALogP",
