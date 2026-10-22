@@ -26,7 +26,12 @@ PROTEIN_FEATURE_SET = "pypro3_v1"
 
 
 
-def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None, selected_pair_ids: list[int] | None = None) -> pd.DataFrame:
+def build_raw_dataset_evaluation(
+    db: Session, 
+    versions_list: list, 
+    n_data=None, 
+    selected_pair_ids: list[int] | None = None
+) -> pd.DataFrame:
     """
     Construye el dataset filtrando por una lista específica de versiones.
     Si una interacción existe en varias de esas versiones, elige la más alta.
