@@ -21,6 +21,7 @@
   "train_size": 1271,
   "test_size": 318,
   "saved_at": "2026-04-14T14:09:40.701278",
+  "selected_pair_ids": null,
   "features": [
     "Ae",
     "Ai",
