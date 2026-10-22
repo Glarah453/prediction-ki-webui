@@ -21,6 +21,7 @@
   "train_size": 1270,
   "test_size": 318,
   "saved_at": "2026-04-18T10:48:55.650302",
+  "selected_pair_ids": null,
   "features": [
     "MP_x",
     "MR_x",
