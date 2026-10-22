@@ -165,7 +165,7 @@ def build_raw_dataset_train(
     [VOC descriptors | Protein descriptors | affinity]
     """
 
-    db: Session = SessionLocal()
+    # db: Session = SessionLocal()
     # -----------------------------
     # 1️⃣ Training pairs
     # -----------------------------
