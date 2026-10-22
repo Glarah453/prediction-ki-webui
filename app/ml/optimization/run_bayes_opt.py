@@ -79,7 +79,7 @@ def run_training_opt_with_task(
             # dataset_original = build_raw_dataset_train(db, n_data=int(form["cant_data"]))
             dataset_original = build_raw_dataset_train(
                 db,
-                n_data=int(form["cant_data"]) if int(form["cant_data"]) > 0 else None,
+                # n_data=int(form["cant_data"]) if int(form["cant_data"]) > 0 else None,
                 selected_pair_ids=selected_pairs if selected_pairs else None
             )
             print("dataset_train: \n", dataset_original)
