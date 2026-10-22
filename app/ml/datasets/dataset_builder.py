@@ -26,7 +26,7 @@ PROTEIN_FEATURE_SET = "pypro3_v1"
 
 
 
-def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) -> pd.DataFrame:
+def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None, selected_pair_ids: list[int] | None = None) -> pd.DataFrame:
     """
     Construye el dataset filtrando por una lista específica de versiones.
     Si una interacción existe en varias de esas versiones, elige la más alta.
@@ -57,12 +57,27 @@ def build_raw_dataset_evaluation(db: Session, versions_list: list, n_data=None) 
     )
 
     # 2️⃣ Seleccionamos los registros únicos (rn=1) y REORDENAMOS por ID
+    # query = select(
+    #     subq.c.voc_id, 
+    #     subq.c.protein_id, 
+    #     subq.c.affinity,
+    #     subq.c.version_set
+    # ).where(subq.c.rn == 1).order_by(subq.c.id) # <--- AQUÍ se recupera el orden original
+    #
+
     query = select(
-        subq.c.voc_id, 
-        subq.c.protein_id, 
+        subq.c.voc_id,
+        subq.c.protein_id,
         subq.c.affinity,
         subq.c.version_set
-    ).where(subq.c.rn == 1).order_by(subq.c.id) # <--- AQUÍ se recupera el orden original
+    ).where(subq.c.rn == 1)
+
+
+    if selected_pair_ids:
+        query = query.where(subq.c.id.in_(selected_pair_ids))
+
+    query = query.order_by(subq.c.id)
+
 
     pairs = db.execute(query).all()
 
