@@ -297,6 +297,7 @@ def run_training_opt_with_task(
             "train_size": len(X_train_scaled),
             "test_size": len(X_test_scaled),
             "saved_at": datetime.utcnow().isoformat(),
+            "selected_pair_ids": selected_pairs,
             "features": final_model.feature_names
         }
         # append_task_message(task_id, f"Total Time: {time_total}")
