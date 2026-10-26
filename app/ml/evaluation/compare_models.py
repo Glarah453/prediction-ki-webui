@@ -47,7 +47,8 @@ def compare_models(model_1: str, model_2: str, task_id: str):
                 df = build_raw_dataset_smina_evaluation(
                     db, 
                     feature_config["dataset_versions_used"],
-                    n_data=feature_config["n_data"]
+                    n_data=feature_config["n_data"],
+                    selected_pair_ids=feature_config["selected_pair_ids"]
                 )
                 # print(df)
             else:
