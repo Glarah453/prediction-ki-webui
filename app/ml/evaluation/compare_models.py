@@ -40,7 +40,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
                     db, 
                     feature_config["dataset_versions_used"],
                     n_data=feature_config["n_data"],
-                    # selected_pair_ids=feature_config["selected_pair_ids"]
+                    selected_pair_ids=feature_config["selected_pair_ids"]
                 )
                 # print(df)
             elif model_name.startswith("lgbm"):
