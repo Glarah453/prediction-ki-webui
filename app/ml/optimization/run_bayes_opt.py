@@ -134,7 +134,12 @@ def run_training_opt_with_task(
             # Dataset
             # =========================
             # dataset = build_raw_dataset_smina(db, n_data=int(form["lgbm_cant_data"]))
-            dataset_original = build_raw_dataset_smina_train(db, n_data=int(form["cant_data"]))
+            # dataset_original = build_raw_dataset_smina_train(db, n_data=int(form["cant_data"]))
+            dataset_original = build_raw_dataset_smina_train(
+                db,
+                # n_data=int(form["cant_data"]),
+                selected_pair_ids=selected_pairs if selected_pairs else None
+            )
             
             print("dataset_smina: \n", dataset_original)
 

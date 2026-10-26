@@ -50,6 +50,14 @@
         "saved_at": "2026-04-18T10:48:55.650302",
         "lasted_at": "2026-04-18T10:48:55.650302",
         "path": "app/ml/artifacts/models/lgbm/lgbm_v1"
+      },
+      "lgbm_v2": {
+        "framework": "lgbm",
+        "task": "regression",
+        "blocked": true,
+        "saved_at": "2026-10-26T17:27:56.471887",
+        "lasted_at": "2026-10-26T17:27:56.471887",
+        "path": "app/ml/artifacts/models/lgbm/lgbm_v2"
       }
     }
   },
