@@ -506,11 +506,11 @@ def build_raw_dataset_smina_train(
             subq_pairs.c.affinity,
             SminaTrainingPair.features,
             subq_pairs.c.version_set
-    ).join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq_pairs.c.id).where(subq.c.rn == 1)
+    ).join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq_pairs.c.id).where(subq_pairs.c.rn == 1)
 
 
     if selected_pair_ids:
-        query = query.where(subq.c.id.in_(selected_pair_ids))
+        query = query.where(subq_pairs.c.id.in_(selected_pair_ids))
 
     # query = query.order_by(subq.c.id)
 
