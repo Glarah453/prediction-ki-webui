@@ -448,7 +448,11 @@ def build_raw_dataset_smina_evaluation(db: Session, versions_list: list, n_data=
 
 
 
-def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
+def build_raw_dataset_smina_train(
+    db: Session,
+    n_data=None,
+    selected_pair_ids: list[int] | None = None
+) -> pd.DataFrame:
     """
     Construye el dataset Smina filtrando por versiones y preservando el orden.
     [features Smina | features VOC Mordred | features Protein | affinity]
@@ -478,20 +482,37 @@ def build_raw_dataset_smina_train(db: Session, n_data=None) -> pd.DataFrame:
     )
 
     # Consulta final uniendo con SminaTrainingPair para traer los features
-    query = (
-        select(
-            # SminaTrainingPair.id,
-            subq_pairs.c.id,
+    # query = (
+    #     select(
+    #         # SminaTrainingPair.id,
+    #         subq_pairs.c.id,
+    #         subq_pairs.c.voc_id,
+    #         subq_pairs.c.protein_id,
+    #         subq_pairs.c.affinity,
+    #         SminaTrainingPair.features,
+    #         subq_pairs.c.version_set
+    #     )
+    #     .join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq_pairs.c.id)
+    #     .where(subq_pairs.c.rn == 1)
+    #     # .order_by(subq_pairs.c.id) # Preservamos orden original
+    # )
+
+
+    # ← SOLO ESTO CAMBIA
+    query = select(
+        subq_pairs.c.id,
             subq_pairs.c.voc_id,
             subq_pairs.c.protein_id,
             subq_pairs.c.affinity,
             SminaTrainingPair.features,
             subq_pairs.c.version_set
-        )
-        .join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq_pairs.c.id)
-        .where(subq_pairs.c.rn == 1)
-        # .order_by(subq_pairs.c.id) # Preservamos orden original
-    )
+    ).join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq_pairs.c.id).where(subq.c.rn == 1)
+
+
+    if selected_pair_ids:
+        query = query.where(subq.c.id.in_(selected_pair_ids))
+
+    # query = query.order_by(subq.c.id)
 
     pairs = db.execute(query).all()
 
