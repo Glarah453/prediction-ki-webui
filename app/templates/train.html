@@ -219,15 +219,22 @@ function actualizarMaximos() {
   // Obtenemos los valores que Jinja inyectó en el HTML
   const valorXgb = inputCant.getAttribute('data-xgb');
   const valorLgbm = inputCant.getAttribute('data-lgbm');
+  const spanTotal = document.getElementById('total-data');
+  const spanSelected = document.getElementById('count-selected');
 
   if (radioXgb.checked) {
     // Si es XGB
     inputCant.max = valorXgb;
     inputCant.value = valorXgb;
+    spanSelected.textContent = valorXgb;
+    spanTotal.textContent = valorXgb;
+
   } else {
     // Si es LGBM
     inputCant.max = valorLgbm;
     inputCant.value = valorLgbm;
+    spanSelected.textContent = valorLgbm;
+    spanTotal.textContent = valorLgbm;
   }
   
   // Opcional: Si quieres que esto también abra/cierre tus fieldsets
