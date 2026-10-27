@@ -15,7 +15,9 @@
     <!-- Resumen dinámico -->
     <div class="flex flex-wrap gap-3 text-xs">
       <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full font-medium">
+        <!-- <span id="count-selected">{{ pairs | length }}</span> / {{ pairs | length }} interacciones -->
         <span id="count-selected">{{ pairs | length }}</span> / {{ pairs | length }} interacciones
+        <input type="hidden" id="cant_data" name="cant_data" value="{{ count_1d_2d }}" data-xgb="{{ count_1d_2d }}" data-lgbm="{{ count_3d }}">
       </span>
       <span class="bg-purple-50 text-purple-700 px-3 py-1 rounded-full font-medium">
         <span id="count-proteins">—</span> proteínas
