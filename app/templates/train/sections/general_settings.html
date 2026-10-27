@@ -123,40 +123,40 @@
                 <!-- <br> -->
               </div>
             </div>
-            <div class="flex-1 min-w-[150px]">
-              <div class="flex items-center gap-1.5 mb-2">
-                <label for="cant_data" class="block text-sm font-medium">Cantidad de Datos</label>
-                <div class="group relative flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
-                  </svg>
-
-                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50">
-                    Número total de registros o filas disponibles en el conjunto de datos cargado actualmente para el proceso.
-                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="relative">
-                <input 
-                  type="number" 
-                  id="cant_data" 
-                  name="cant_data"
-                  value="{{ count_1d_2d }}"
-                  min="500"
-                  max="{{ count_1d_2d }}"
-                  {# Guardamos ambos valores de Jinja aquí #}
-                  data-xgb="{{ count_1d_2d }}"
-                  data-lgbm="{{ count_3d }}"
-                  class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                  required
-                >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
-                </svg>
+            <!-- <div class="flex-1 min-w-[150px]"> -->
+            <!--   <div class="flex items-center gap-1.5 mb-2"> -->
+            <!--     <label for="cant_data" class="block text-sm font-medium">Cantidad de Datos</label> -->
+            <!--     <div class="group relative flex items-center"> -->
+            <!--       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400 cursor-help hover:text-blue-500 transition-colors"> -->
+            <!--         <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /> -->
+            <!--       </svg> -->
+            <!---->
+            <!--       <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-56 p-2 bg-gray-800 text-white text-[11px] leading-relaxed rounded-lg shadow-xl z-50"> -->
+            <!--         Número total de registros o filas disponibles en el conjunto de datos cargado actualmente para el proceso. -->
+            <!--         <div class="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-gray-800"></div> -->
+            <!--       </div> -->
+            <!--     </div> -->
+            <!--   </div> -->
+            <!--   <div class="relative"> -->
+            <!--     <input  -->
+            <!--       type="number"  -->
+            <!--       id="cant_data"  -->
+            <!--       name="cant_data" -->
+            <!--       value="{{ count_1d_2d }}" -->
+            <!--       min="500" -->
+            <!--       max="{{ count_1d_2d }}" -->
+            <!--       {# Guardamos ambos valores de Jinja aquí #} -->
+            <!--       data-xgb="{{ count_1d_2d }}" -->
+            <!--       data-lgbm="{{ count_3d }}" -->
+            <!--       class="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500" -->
+            <!--       required -->
+            <!--     > -->
+            <!--     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900"> -->
+            <!--       <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" /> -->
+            <!--     </svg> -->
                 <!-- <br> -->
-              </div>
-            </div>
+            <!--   </div> -->
+            <!-- </div> -->
             <div class="flex-1 min-w-[170px]">
               <div class="flex items-center gap-1.5 mb-2">
                 <label for="scoring" class="block text-sm font-medium">Métrica objetivo</label>
