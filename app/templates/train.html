@@ -369,6 +369,8 @@ const allRows = Array.from(document.querySelectorAll('.pair-row'));
 
 function updateSummary() {
   const checked = document.querySelectorAll('.pair-checkbox:checked');
+  const inputCantSelected = document.getElementById('cant_data_selected');
+
   const visibleChecked = Array.from(checked).filter(cb =>
     cb.closest('tr').style.display !== 'none'
   );
@@ -385,6 +387,7 @@ function updateSummary() {
   document.getElementById('count-selected').textContent = checked.length;
   document.getElementById('count-proteins').textContent = proteins.size;
   document.getElementById('count-vocs').textContent = vocs.size;
+  inputCantSelected.value = checked.length;
 }
 
 // ── Filtros ─────────────────────────────────────────────────────────────────
