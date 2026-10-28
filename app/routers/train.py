@@ -26,7 +26,8 @@ from app.db.crud import count_data
 from app.ml.optimization.run_bayes_opt import run_training_opt_with_task
 # from app.db.database import SessionLocal
 # from sqlalchemy.orm import Session
-from app.ml.datasets.dataset_builder import build_raw_dataset_train, build_raw_dataset_smina_train, get_pairs_for_selection
+# from app.ml.datasets.dataset_builder import build_raw_dataset_train, build_raw_dataset_smina_train
+from app.ml.datasets.dataset_builder import get_pairs_for_selection, get_pairs_for_selection_smina
 
 # from app.ml.models.xgb_model import XGBModel
 # from app.ml.models.lgbm_model import LGBMModel
@@ -62,7 +63,9 @@ def train_page(request: Request):
     count_1d_2d, count_3d = count_data()
     # dataset_original = build_raw_dataset_train(db, n_data=int(form["cant_data"]))
     dataset_original = get_pairs_for_selection()
-    # print(dataset_original)
+    dataset_original_smina = get_pairs_for_selection_smina()
+    # print(len(dataset_original))
+    # print(len(dataset_original_smina))
     
 
     return templates.TemplateResponse(
@@ -72,6 +75,7 @@ def train_page(request: Request):
             "count_1d_2d": count_1d_2d,
             "count_3d": count_3d,
             "pairs": dataset_original,
+            "pairs2": dataset_original_smina
         }
     )
 

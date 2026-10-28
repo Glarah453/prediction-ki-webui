@@ -212,6 +212,13 @@
 {% endif %}
 
 <script>
+
+const dataPairs = {
+    xgb: {{ pairs | tojson }},
+    lgbm: {{ pairs2 | tojson }}
+  };
+
+
 function actualizarMaximos() {
   const inputCant = document.getElementById('cant_data');
   const radioXgb = document.getElementById('radio_xgb');
@@ -228,6 +235,7 @@ function actualizarMaximos() {
     inputCant.value = valorXgb;
     spanSelected.textContent = valorXgb;
     spanTotal.textContent = valorXgb;
+    renderPairsTable(dataPairs.xgb);
 
   } else {
     // Si es LGBM
@@ -235,6 +243,7 @@ function actualizarMaximos() {
     inputCant.value = valorLgbm;
     spanSelected.textContent = valorLgbm;
     spanTotal.textContent = valorLgbm;
+    renderPairsTable(dataPairs.lgbm);
   }
   
   // Opcional: Si quieres que esto también abra/cierre tus fieldsets
@@ -244,6 +253,38 @@ function actualizarMaximos() {
   // } else {
   //     toggleLGBM() ...
   // }
+}
+
+
+function renderPairsTable(pairs) {
+  const tbody = document.getElementById('pairs-tbody');
+  tbody.innerHTML = pairs.map(pair => `
+    <tr class="pair-row hover:bg-gray-50"
+      data-protein="${pair.protein_name.toLowerCase()}"
+      data-voc="${pair.voc_name.toLowerCase()}"
+      data-ki="${pair.affinity}"
+    >
+      <td class="px-3 py-2">
+        <input type="checkbox" name="selected_pairs" value="${pair.id}"
+          checked class="pair-checkbox rounded border-gray-300">
+      </td>
+      <td class="px-3 py-2 text-gray-700">${pair.protein_name}</td>
+      <td class="px-3 py-2 text-gray-700">${pair.voc_name}</td>
+      <td class="px-3 py-2 text-gray-500 font-mono text-xs">${parseFloat(pair.affinity).toFixed(3)}</td>
+      <td class="px-3 py-2">
+        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs ${pair.version_set === 'v1' ? 'bg-gray-100 text-gray-500' : 'bg-blue-100 text-blue-700'}">
+          ${pair.version_set}
+        </span>
+      </td>
+    </tr>
+  `).join('');
+
+  // Re-registrar eventos de checkbox después de renderizar
+  document.querySelectorAll('.pair-checkbox').forEach(cb => {
+    cb.addEventListener('change', updateSummary);
+  });
+
+  updateSummary();
 }
 
 
@@ -365,7 +406,12 @@ document.querySelectorAll("input[name='model_type']").forEach(radio => {
 
 
 // ── Datos para resumen ──────────────────────────────────────────────────────
-const allRows = Array.from(document.querySelectorAll('.pair-row'));
+// const allRows = Array.from(document.querySelectorAll('.pair-row'));
+
+function getAllRows() {
+  return Array.from(document.querySelectorAll('#pairs-tbody .pair-row'));
+}
+
 
 function updateSummary() {
   const checked = document.querySelectorAll('.pair-checkbox:checked');

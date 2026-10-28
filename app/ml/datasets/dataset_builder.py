@@ -676,6 +676,61 @@ def get_pairs_for_selection() -> list[dict]:
     ]
 
 
+def get_pairs_for_selection_smina() -> list[dict]:
+    """
+    Trae solo los datos necesarios para mostrar el listado de selección.
+    Sin features, solo metadata de cada interacción.
+    """
+    db: Session = SessionLocal()
+
+    version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
+
+    subq = (
+        select(
+            TrainingPair.id,
+            TrainingPair.voc_id,
+            TrainingPair.protein_id,
+            TrainingPair.affinity,
+            TrainingPair.version_set,
+            func.row_number().over(
+                partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+                order_by=desc(version_num)
+            ).label("rn")
+        ).subquery()
+    )
+
+    query = (
+        select(
+            subq.c.id,
+            subq.c.affinity,
+            subq.c.version_set,
+            VOC.name.label("voc_name"),
+            Protein.name.label("protein_name"),
+            SminaTrainingPair.features,
+        )
+        .join(VOC, VOC.id == subq.c.voc_id)
+        .join(Protein, Protein.id == subq.c.protein_id)
+        .join(SminaTrainingPair, SminaTrainingPair.training_pair_id == subq.c.id)
+        .where(subq.c.rn == 1)
+        # .order_by(subq.c.id)
+    )
+
+    rows = db.execute(query).all()
+
+
+    return [
+        {
+            "id": r.id,
+            "voc_name": r.voc_name,
+            "protein_name": r.protein_name,
+            "affinity": r.affinity,
+            "version_set": r.version_set,
+        }
+        for r in rows
+    ]
+
+
+
     
 #
 # def get_latest_training_data_auto(session):
