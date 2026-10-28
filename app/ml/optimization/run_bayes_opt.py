@@ -57,7 +57,7 @@ def run_training_opt_with_task(
         # =========================
         if model_type == "xgb":
             
-            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['cant_data']} - Scoring: {scoring}⚙️ ")
+            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['cant_data_selected']} - Scoring: {scoring}⚙️ ")
             model_class = XGBModel
             # param_space = eval(xgb_params)
 
@@ -117,7 +117,7 @@ def run_training_opt_with_task(
 
         elif model_type == "lgbm":
 
-            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['cant_data']} - Scoring: {scoring}⚙️ ")
+            append_task_message(task_id, f"⚙️ Modelo: {model_type} - Random State: {random_state} - Test Size: {test_size} - CV folds: {cv_folds} - N trials: {n_trials} - N° de datos: {form['cant_data_selected']} - Scoring: {scoring}⚙️ ")
             model_class = LGBMModel
             # param_space = eval(lgbm_params)
 
@@ -283,7 +283,8 @@ def run_training_opt_with_task(
             append_task_message(task_id, f"📊 Metrica obtenida con mejores parametros: {best_metric} 📊")
 
         feature_metadata = {
-            "model": model_type,
+            # "model": model_type,
+            "model": "XgboostRegressor" if model_type == 'xgb' else "LightGBMRegressor",
             "version": version_name,
             "voc_feature_set": "padelpy_v1",  # si viene de otro lado pásalo dinámico
             "protein_feature_set": "pypro3_v1",
