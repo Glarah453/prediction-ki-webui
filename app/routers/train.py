@@ -110,7 +110,7 @@ async def run_training(
     # =========================
     task_id = create_task_list()
 
-    print(selected_pairs)
+    # print(selected_pairs)
 
     try:
         form = await request.form()
@@ -144,7 +144,7 @@ async def run_training(
                 "count_1d_2d": count_1d_2d,
                 "count_3d": count_3d,
                 "pairs": dataset_original,       # 👈 Agregado para arreglar el JSON serializable
-                "pairs2": dataset_original_smina  # 👈 Agregado para arreglar el JSON serializable
+                "pairs2": dataset_original_smina, # 👈 Agregado para arreglar el JSON serializable
                 "loading": True
             }
         )
