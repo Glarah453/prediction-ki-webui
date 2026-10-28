@@ -148,6 +148,19 @@ async def run_training(
                 "loading": True
             }
         )
+    
+        # return {
+        #     # "request": request,
+        #     # "models": models,
+        #     # "model_1": model_1,
+        #     # "model_2": model_2,
+        #     "task_id": task_id,
+        #     "count_1d_2d": count_1d_2d,
+        #     "count_3d": count_3d,
+        #     "pairs": dataset_original,       # 👈 Agregado para arreglar el JSON serializable
+        #     "pairs2": dataset_original_smina, # 👈 Agregado para arreglar el JSON serializable
+        #     "loading": True
+        # }
 
     except Exception as e:
         fail_task(task_id, str(e))

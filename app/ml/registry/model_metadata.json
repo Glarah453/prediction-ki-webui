@@ -16,30 +16,6 @@
         "saved_at": "2026-04-14T14:09:40.701278",
         "lasted_at": "2026-09-08T20:51:04.169647",
         "path": "app/ml/artifacts/models/xgb/xgb_v1"
-      },
-      "xgb_v2": {
-        "framework": "xgb",
-        "task": "regression",
-        "blocked": true,
-        "saved_at": "2026-09-03T20:22:26.530953",
-        "lasted_at": "2026-10-01T20:44:59.349759",
-        "path": "app/ml/artifacts/models/xgb/xgb_v2"
-      },
-      "xgb_v3": {
-        "framework": "xgb",
-        "task": "regression",
-        "blocked": true,
-        "saved_at": "2026-10-22T20:14:28.659448",
-        "lasted_at": "2026-10-22T20:14:28.659448",
-        "path": "app/ml/artifacts/models/xgb/xgb_v3"
-      },
-      "xgb_v4": {
-        "framework": "xgb",
-        "task": "regression",
-        "blocked": true,
-        "saved_at": "2026-10-28T17:00:26.249781",
-        "lasted_at": "2026-10-28T17:00:26.249781",
-        "path": "app/ml/artifacts/models/xgb/xgb_v4"
       }
     },
     "lgbm": {
@@ -58,22 +34,6 @@
         "saved_at": "2026-04-18T10:48:55.650302",
         "lasted_at": "2026-04-18T10:48:55.650302",
         "path": "app/ml/artifacts/models/lgbm/lgbm_v1"
-      },
-      "lgbm_v2": {
-        "framework": "lgbm",
-        "task": "regression",
-        "blocked": true,
-        "saved_at": "2026-10-26T17:27:56.471887",
-        "lasted_at": "2026-10-26T17:27:56.471887",
-        "path": "app/ml/artifacts/models/lgbm/lgbm_v2"
-      },
-      "lgbm_v3": {
-        "framework": "lgbm",
-        "task": "regression",
-        "blocked": true,
-        "saved_at": "2026-10-28T18:05:56.447450",
-        "lasted_at": "2026-10-28T18:05:56.447450",
-        "path": "app/ml/artifacts/models/lgbm/lgbm_v3"
       }
     }
   },
