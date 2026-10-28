@@ -102,6 +102,8 @@ async def run_training(
 
     # count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
     count_1d_2d, count_3d = count_data()
+    dataset_original = get_pairs_for_selection()
+    dataset_original_smina = get_pairs_for_selection_smina()
 
     # =========================
     # Crear task con mensajes
@@ -129,6 +131,8 @@ async def run_training(
             form
         )
 
+        
+
         return templates.TemplateResponse(
             "train.html",
             {
@@ -139,6 +143,8 @@ async def run_training(
                 "task_id": task_id,
                 "count_1d_2d": count_1d_2d,
                 "count_3d": count_3d,
+                "pairs": dataset_original,       # 👈 Agregado para arreglar el JSON serializable
+                "pairs2": dataset_original_smina  # 👈 Agregado para arreglar el JSON serializable
                 "loading": True
             }
         )
@@ -161,6 +167,8 @@ def training_result(request: Request, task_id: str):
     # count_3d = db.query(func.count()).select_from(SminaTrainingPair).scalar()
 
     count_1d_2d, count_3d = count_data()
+    dataset_original = get_pairs_for_selection()
+    dataset_original_smina = get_pairs_for_selection_smina()
 
     task = get_task(task_id)
 
@@ -187,6 +195,8 @@ def training_result(request: Request, task_id: str):
             "n_trials": data["n_trials"],
             "count_1d_2d": count_1d_2d,
             "count_3d": count_3d,
+            "pairs": dataset_original,       # 👈 Agregado para arreglar el JSON serializable
+            "pairs2": dataset_original_smina  # 👈 Agregado para arreglar el JSON serializable
         }
     )
 

@@ -279,11 +279,24 @@ function renderPairsTable(pairs) {
     </tr>
   `).join('');
 
-  // Re-registrar eventos de checkbox después de renderizar
+  // 1. Limpiamos los cuadros de texto de los filtros para que no queden desfasados
+  document.getElementById('filter-protein').value = '';
+  document.getElementById('filter-voc').value = '';
+  document.getElementById('filter-ki-min').value = '';
+  document.getElementById('filter-ki-max').value = '';
+
+  // 2. Reseteamos el checkbox maestro "Seleccionar todo" de arriba a marcado (porque entran todos marcados)
+  const checkAll = document.getElementById('check-all');
+  if (checkAll) {
+    checkAll.checked = true;
+  }
+
+  // 3. Re-registrar eventos de checkbox después de renderizar
   document.querySelectorAll('.pair-checkbox').forEach(cb => {
     cb.addEventListener('change', updateSummary);
   });
 
+  // 4. Actualizar los contadores globales
   updateSummary();
 }
 
@@ -443,7 +456,8 @@ function applyFilters() {
   const kiMin = parseFloat(document.getElementById('filter-ki-min').value) || 0;
   const kiMax = parseFloat(document.getElementById('filter-ki-max').value) || Infinity;
 
-  allRows.forEach(row => {
+  // allRows.forEach(row => {
+  getAllRows().forEach(row => {
     const matchProtein = row.dataset.protein.includes(protein);
     const matchVoc = row.dataset.voc.includes(voc);
     const ki = parseFloat(row.dataset.ki);
@@ -469,13 +483,28 @@ function deselectAll() {
   updateSummary();
 }
 
+// function selectFiltered() {
+//   allRows.forEach(row => {
+//     const cb = row.querySelector('.pair-checkbox');
+//     if (row.style.display !== 'none') cb.checked = true;
+//   });
+//   updateSummary();
+// }
+
 function selectFiltered() {
-  allRows.forEach(row => {
+  getAllRows().forEach(row => {
     const cb = row.querySelector('.pair-checkbox');
-    if (row.style.display !== 'none') cb.checked = true;
+    if (row.style.display !== 'none') {
+      cb.checked = true;       // Si se ve, lo selecciona
+    } else {
+      cb.checked = false;      // Si está oculto, lo desmarca
+    }
   });
   updateSummary();
 }
+
+
+
 
 function toggleAll(master) {
   document.querySelectorAll('.pair-checkbox').forEach(cb => cb.checked = master.checked);
