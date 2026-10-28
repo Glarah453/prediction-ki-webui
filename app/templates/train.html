@@ -565,6 +565,9 @@ async function pollTask(taskId) {
         stopCronometro(); // ← detiene al terminar
         const res2 = await fetch(`/train/result/${taskId}`);
         const data2 = await res2.json();
+        bar.classList.remove('bg-blue-500');
+        bar.classList.add('bg-green-600'); // Animación a todo el bloque
+
       
         const li2 = document.createElement("li");
         li2.className = "list-group-item"; 
@@ -588,11 +591,15 @@ async function pollTask(taskId) {
     else if (data.status === "cancelled") {
         // isCancelled = true;
         stopCronometro(); // ← detiene al cancelar
+        bar.classList.remove('bg-blue-500');
+        bar.classList.add('bg-red-600');
         clearTimeout(pollingTimeout);
         console.log("Cancelado - polling detenido");
     }
     else if (data.status === "error") {
         stopCronometro(); // ← detiene en error
+        bar.classList.remove('bg-blue-500');
+        bar.classList.add('bg-red-700');
         clearTimeout(pollingTimeout);
         console.log("Error - polling detenido");
     }

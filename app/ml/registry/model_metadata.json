@@ -32,6 +32,14 @@
         "saved_at": "2026-10-22T20:14:28.659448",
         "lasted_at": "2026-10-22T20:14:28.659448",
         "path": "app/ml/artifacts/models/xgb/xgb_v3"
+      },
+      "xgb_v4": {
+        "framework": "xgb",
+        "task": "regression",
+        "blocked": true,
+        "saved_at": "2026-10-28T17:00:26.249781",
+        "lasted_at": "2026-10-28T17:00:26.249781",
+        "path": "app/ml/artifacts/models/xgb/xgb_v4"
       }
     },
     "lgbm": {
