@@ -565,6 +565,36 @@ def pair_cascade_delete(pair_id: int):
     finally:
         db.close()
 
+
+def pair_cascade_delete_bulk(pair_ids: list[int]):
+    db: Session = SessionLocal()
+    try:
+        db.query(ChangeDataTrainingPairs).filter(
+            ChangeDataTrainingPairs.training_pair_id.in_(pair_ids)
+        ).delete(synchronize_session=False)
+
+        db.query(SminaTrainingPair).filter(
+            SminaTrainingPair.training_pair_id.in_(pair_ids)
+        ).delete(synchronize_session=False)
+
+        deleted = db.query(TrainingPair).filter(
+            TrainingPair.id.in_(pair_ids)
+        ).delete(synchronize_session=False)
+
+        db.commit()
+        print(f"Eliminación masiva: {deleted} training_pairs eliminados.")
+        return deleted > 0
+
+    except Exception as e:
+        db.rollback()
+        print(f"Error crítico al eliminar en bulk: {e}")
+        return False
+
+    finally:
+        db.close()
+
+
+
 # def protein_cascade_delete(protein_id: int):
 #     db: Session = SessionLocal()
 #     try:
