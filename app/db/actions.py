@@ -998,53 +998,193 @@ def ingest_interaction(
     finally:
         db.close()
 
-# def insert_interaction(session, task_id, user_id, p_id, v_id, npn, ic50, aff_value):
-def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
-# def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
-    # 1. Buscamos la última versión completa (no solo el número)
-    # try:
-    session.expire_all() 
+# # def insert_interaction(session, task_id, user_id, p_id, v_id, npn, ic50, aff_value):
+# def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
+# # def insert_interaction(session, task_id, user_id, p_id, v_id, aff_value):
+#     # 1. Buscamos la última versión completa (no solo el número)
+#     # try:
+#     session.expire_all() 
+#
+#     # Buscamos la última versión real
+#     last_interaction = (
+#         session.query(TrainingPair)
+#         .filter_by(protein_id=p_id, voc_id=v_id)
+#         .order_by(desc(TrainingPair.version_set))
+#         .first()
+#     )
+#
+#     if last_interaction:
+#         # REDONDEO ESTRICTO: Para evitar el problema de 1.39 vs 1.39000001
+#         db_aff = round(float(last_interaction.affinity), 2)
+#         new_aff = round(float(aff_value), 2)
+#
+#         if db_aff == new_aff:
+#             append_task_message(task_id, f"⚠️ Skipping: Identical interaction already exists on id {last_interaction.id} with {last_interaction.version_set}")
+#             return None
+#
+#         import re
+#         match = re.search(r'v(\d+)', last_interaction.version_set)
+#         current_num = int(match.group(1)) if match else 1
+#         new_version = f"v{current_num + 1}"
+#     else:
+#         new_version = "v1"
+#
+#     # 4. Creamos la nueva entrada
+#     new_entry = TrainingPair(
+#         user_id=user_id,
+#         protein_id=p_id,
+#         voc_id=v_id,
+#         # npn_concentration=npn,
+#         ic50=ic50,
+#         affinity=aff_value,
+#         version_set=new_version
+#     )
+#
+#
+#     return new_entry
+#
+#     # finally:
+#     #     session.close()
 
-    # Buscamos la última versión real
-    last_interaction = (
-        session.query(TrainingPair)
-        .filter_by(protein_id=p_id, voc_id=v_id)
-        .order_by(desc(TrainingPair.version_set))
-        .first()
+
+# def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
+#     session.expire_all()
+#
+#     # 1. Buscamos TODAS las versiones de la misma interacción.
+#     existing_interactions = (
+#         session.query(TrainingPair)
+#         .filter_by(protein_id=p_id, voc_id=v_id)
+#         .all()
+#     )
+#
+#     # Normalizamos la afinidad nueva.
+#     new_aff = round(float(aff_value), 2)
+#
+#     if existing_interactions:
+#         # 2. Verificamos si la afinidad ya existe en CUALQUIER versión.
+#         for interaction in existing_interactions:
+#             if interaction.affinity is None:
+#                 continue
+#
+#             db_aff = round(float(interaction.affinity), 2)
+#
+#             if db_aff == new_aff:
+#                 append_task_message(
+#                     task_id,
+#                     f"⚠️ Skipping: Identical interaction already exists "
+#                     f"on id {interaction.id} with "
+#                     f"{interaction.version_set} (affinity={db_aff})"
+#                 )
+#                 return None
+#
+#         # 3. Calculamos el mayor número de versión existente.
+#         version_numbers = []
+#
+#         for interaction in existing_interactions:
+#             match = re.fullmatch(
+#                 r"v(\d+)",
+#                 str(interaction.version_set or "")
+#             )
+#
+#             if match:
+#                 version_numbers.append(int(match.group(1)))
+#
+#         current_num = max(version_numbers, default=0)
+#         new_version = f"v{current_num + 1}"
+#
+#     else:
+#         # 4. Primera versión de la interacción.
+#         new_version = "v1"
+#
+#     # 5. Creamos la nueva entrada solamente si la afinidad
+#     # no existe en ninguna de las versiones anteriores.
+#     new_entry = TrainingPair(
+#         user_id=user_id,
+#         protein_id=p_id,
+#         voc_id=v_id,
+#         ic50=ic50,
+#         affinity=aff_value,
+#         version_set=new_version
+#     )
+#
+#     append_task_message(
+#         task_id,
+#         f"✅ New interaction version created: {new_version} "
+#         f"(affinity={new_aff})"
+#     )
+#
+#     return new_entry
+
+
+def insert_interaction(session, task_id, user_id, p_id, v_id, ic50, aff_value):
+    # Debe ejecutarse dentro de la transacción de esta fila.
+    # El bloqueo se libera automáticamente al hacer COMMIT o ROLLBACK.
+    session.execute(
+        text("""
+            SELECT pg_advisory_xact_lock(
+                hashtextextended(:interaction_key, 0)
+            )
+        """),
+        {
+            "interaction_key": f"training_pair:{p_id}:{v_id}"
+        }
     )
 
-    if last_interaction:
-        # REDONDEO ESTRICTO: Para evitar el problema de 1.39 vs 1.39000001
-        db_aff = round(float(last_interaction.affinity), 2)
-        new_aff = round(float(aff_value), 2)
+    # El bloqueo se adquiere ANTES de consultar.
+    existing_interactions = (
+        session.query(TrainingPair)
+        .filter_by(protein_id=p_id, voc_id=v_id)
+        .all()
+    )
 
-        if db_aff == new_aff:
-            append_task_message(task_id, f"⚠️ Skipping: Identical interaction already exists on id {last_interaction.id} with {last_interaction.version_set}")
+    new_aff = round(float(aff_value), 2)
+
+    # Comprobar la afinidad en todas las versiones.
+    for interaction in existing_interactions:
+        if interaction.affinity is None:
+            continue
+
+        if round(float(interaction.affinity), 2) == new_aff:
+            append_task_message(
+                task_id,
+                f"⚠️ Duplicate affinity skipped: "
+                f"id={interaction.id}, "
+                f"version={interaction.version_set}, "
+                f"affinity={new_aff}"
+            )
             return None
 
-        import re
-        match = re.search(r'v(\d+)', last_interaction.version_set)
-        current_num = int(match.group(1)) if match else 1
-        new_version = f"v{current_num + 1}"
-    else:
-        new_version = "v1"
+    # Calcular la siguiente versión numérica.
+    version_numbers = []
 
-    # 4. Creamos la nueva entrada
+    for interaction in existing_interactions:
+        match = re.fullmatch(
+            r"v(\d+)",
+            str(interaction.version_set or "")
+        )
+
+        if match:
+            version_numbers.append(int(match.group(1)))
+
+    new_version = f"v{max(version_numbers, default=0) + 1}"
+
     new_entry = TrainingPair(
         user_id=user_id,
         protein_id=p_id,
         voc_id=v_id,
-        # npn_concentration=npn,
         ic50=ic50,
         affinity=aff_value,
         version_set=new_version
     )
 
-    
+    append_task_message(
+        task_id,
+        f"✅ New interaction version created: {new_version} "
+        f"(affinity={new_aff})"
+    )
+
     return new_entry
 
-    # finally:
-    #     session.close()
 
 
 def bulk_docking_new_protein(db, protein, task_id, user_id, created_files, created_smina_desc_ids=None, created_files_global=None):
