@@ -131,7 +131,7 @@ def delete_interaction(request: Request, pair_id: int):
         return RedirectResponse(url="/403", status_code=303)
     # if _is_protected_user(pair_id):
     #     return RedirectResponse(url="/403", status_code=303)
-    print(pair_id)
+    # print(pair_id)
 
     try:
         result = pair_cascade_delete(pair_id)
@@ -142,6 +142,23 @@ def delete_interaction(request: Request, pair_id: int):
         return templates.TemplateResponse("dashboard.html", {
             "request": request, "error": str(e), "active_tab": "tabla_pair",
         })
+
+
+@router.post("/interaction/bulk-delete")
+def bulk_delete_interactions(
+    request: Request,
+    pair_ids: list[int] = Form(...)
+):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+    try:
+        result = pair_cascade_delete_bulk(pair_ids)
+        return RedirectResponse(url="/dashboard/?tab=tabla_pair", status_code=303)
+    except Exception as e:
+        return templates.TemplateResponse("dashboard.html", {
+            "request": request, "error": str(e), "active_tab": "tabla_pair",
+        })
+
 
 
 # ══════════════════════════════════════════════════════════════════
