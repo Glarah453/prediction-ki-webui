@@ -222,14 +222,22 @@
               <input type="checkbox" id="check-all-pairs" onchange="toggleAllPairs(this)"
                 class="rounded border-gray-300 mr-2">
             </th>
-            <th scope="col" class="px-4 py-5 font-medium sm:pl-6"
-                  data-column="voc_name">
-                  Compound name
-                </th>
-            <th scope="col" class="px-3 py-5 font-medium"
-                  data-column="protein_name">
-                  Protein name
-                </th>
+            <!-- <th scope="col" class="px-4 py-5 font-medium sm:pl-6" -->
+            <!--       data-column="voc_name"> -->
+            <!--       Compound name -->
+            <!--     </th> -->
+            <th scope="col" class="px-4 py-5 font-medium cursor-pointer select-none"
+              onclick="sortTable('voc_name')" data-column="voc_name">
+              Compound name <span id="sort-icon-voc_name">↕</span>
+            </th>
+            <!-- <th scope="col" class="px-3 py-5 font-medium" -->
+            <!--       data-column="protein_name"> -->
+            <!--       Protein name -->
+            <!--     </th> -->
+            <th scope="col" class="px-3 py-5 font-medium cursor-pointer select-none"
+              onclick="sortTable('protein_name')" data-column="protein_name">
+              Protein name <span id="sort-icon-protein_name">↕</span>
+            </th>
             <th scope="col" class="px-3 py-5 font-medium">Column name</th>
             <th scope="col" class="px-3 py-5 font-medium">Old Value</th>
             <th scope="col" class="px-3 py-5 font-medium">New Value</th>
@@ -237,7 +245,11 @@
             <th scope="col" class="px-3 py-5 font-medium">Edited By</th>
             <th scope="col" class="px-3 py-5 font-medium">Rol User</th>
             <!-- <th scope="col" class="px-3 py-5 font-medium">Email</th> -->
-            <th scope="col" class="px-3 py-5 font-medium" data-column="date_edit">Date</th>
+            <!-- <th scope="col" class="px-3 py-5 font-medium" data-column="date_edit">Date</th> -->
+            <th scope="col" class="px-3 py-5 font-medium cursor-pointer select-none"
+              onclick="sortTable('date_edit')" data-column="date_edit">
+              Date <span id="sort-icon-date_edit">↕</span>
+            </th>
             <th scope="col" class="relative py-3 pl-6 pr-3 font-medium">
               Edit
               <!-- <span class="sr-only">Edit</span> -->
