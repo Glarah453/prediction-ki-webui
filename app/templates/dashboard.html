@@ -215,6 +215,139 @@ document.querySelectorAll("a").forEach(link => {
 //     closeCancelModal();
 // }
 
+
+
+
+// ── BULK SELECT ────────────────────────────────────────────────────────────
+function updateBulkBar() {
+  const checked = document.querySelectorAll('.pair-bulk-checkbox:checked');
+  const bar = document.getElementById('bulk-action-bar');
+  const count = document.getElementById('bulk-count');
+  const masterCheck = document.getElementById('check-all-pairs');
+
+  count.textContent = checked.length;
+  bar.classList.toggle('hidden', checked.length === 0);
+
+  const all = document.querySelectorAll('.pair-bulk-checkbox');
+  masterCheck.indeterminate = checked.length > 0 && checked.length < all.length;
+  masterCheck.checked = checked.length === all.length;
+}
+
+function toggleAllPairs(master) {
+  document.querySelectorAll('.pair-bulk-checkbox').forEach(cb => {
+    // Solo los visibles
+    if (cb.closest('tr')?.style.display !== 'none' ||
+        cb.closest('.mobile-row-pair')?.style.display !== 'none') {
+      cb.checked = master.checked;
+    }
+  });
+  updateBulkBar();
+}
+
+function selectAllPairs() {
+  document.querySelectorAll('.pair-bulk-checkbox').forEach(cb => cb.checked = true);
+  updateBulkBar();
+}
+
+function deselectAllPairs() {
+  document.querySelectorAll('.pair-bulk-checkbox').forEach(cb => cb.checked = false);
+  updateBulkBar();
+}
+
+function openBulkDeleteModal() {
+  const count = document.querySelectorAll('.pair-bulk-checkbox:checked').length;
+  document.getElementById('bulk-modal-count').textContent = count;
+  document.getElementById('bulk-delete-modal').style.display = 'flex';
+}
+
+function closeBulkDeleteModal() {
+  document.getElementById('bulk-delete-modal').style.display = 'none';
+}
+
+async function confirmBulkDelete() {
+  const checked = document.querySelectorAll('.pair-bulk-checkbox:checked');
+  if (!checked.length) return;
+
+  const formData = new FormData();
+  checked.forEach(cb => formData.append('pair_ids', cb.value));
+
+  loadingModalDashboardAd.style.display = 'flex';
+  closeBulkDeleteModal();
+
+  const response = await fetch('/dashboard/interaction/bulk-delete', {
+    method: 'POST',
+    body: formData
+  });
+
+  if (response.redirected) {
+    window.location.href = response.url;
+  } else {
+    location.reload();
+  }
+}
+
+// ── SORT TABLA DESKTOP ─────────────────────────────────────────────────────
+const sortState = { column: null, dir: 'asc' };
+
+function sortTable(column) {
+  const tbody = document.querySelector('#tabla_pair tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr:not([id])'));
+
+  if (sortState.column === column) {
+    sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    sortState.column = column;
+    sortState.dir = 'asc';
+  }
+
+  // Actualizar iconos
+  document.querySelectorAll('[id^="sort-icon-"]').forEach(el => el.textContent = '↕');
+  const icon = document.getElementById(`sort-icon-${column}`);
+  if (icon) icon.textContent = sortState.dir === 'asc' ? '↑' : '↓';
+
+  const colIndex = { voc_name: 1, protein_name: 2, date_edit: 8 };
+  const idx = colIndex[column];
+
+  rows.sort((a, b) => {
+    const aVal = a.cells[idx]?.textContent.trim().toLowerCase() || '';
+    const bVal = b.cells[idx]?.textContent.trim().toLowerCase() || '';
+    return sortState.dir === 'asc'
+      ? aVal.localeCompare(bVal)
+      : bVal.localeCompare(aVal);
+  });
+
+  rows.forEach(row => tbody.appendChild(row));
+}
+
+// ── SORT CARDS MÓVIL ───────────────────────────────────────────────────────
+function toggleSortMenu() {
+  document.getElementById('sort-menu').classList.toggle('hidden');
+}
+
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('sort-menu');
+  if (!e.target.closest('#sort-menu') && !e.target.closest('[onclick="toggleSortMenu()"]')) {
+    menu?.classList.add('hidden');
+  }
+});
+
+function sortCards(field, dir) {
+  const container = document.querySelector('#tabla_pair .md\\:hidden');
+  const cards = Array.from(container.querySelectorAll('.mobile-row-pair'));
+
+  cards.sort((a, b) => {
+    const aVal = (a.dataset[field] || '').toLowerCase();
+    const bVal = (b.dataset[field] || '').toLowerCase();
+    return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+  });
+
+  cards.forEach(card => container.appendChild(card));
+  document.getElementById('sort-menu').classList.add('hidden');
+}
+
+
+
+
 let interactionIdToDelete = null;
 
 function openCancelModalInteraction(idPair) {
@@ -241,6 +374,9 @@ async function confirmCancelInteraction() {
     });
     closeCancelModalInteraction();
 }
+
+
+
 
 
 
