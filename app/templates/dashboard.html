@@ -331,20 +331,53 @@ document.addEventListener('click', function(e) {
   }
 });
 
+// function sortCards(field, dir) {
+//   const container = document.querySelector('#tabla_pair .md\\:hidden');
+//   const cards = Array.from(container.querySelectorAll('.mobile-row-pair'));
+//
+//   cards.sort((a, b) => {
+//     const aVal = (a.dataset[field] || '').toLowerCase();
+//     const bVal = (b.dataset[field] || '').toLowerCase();
+//     return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+//   });
+//
+//   cards.forEach(card => container.appendChild(card));
+//   document.getElementById('sort-menu').classList.add('hidden');
+// }
+//
+
 function sortCards(field, dir) {
-  const container = document.querySelector('#tabla_pair .md:hidden');
+  // Buscamos el contenedor que tiene directamente las filas móviles (las que tienen la clase .mobile-row-pair)
+  const firstCard = document.querySelector('.mobile-row-pair');
+  if (!firstCard) return; // Si no hay tarjetas, no hacemos nada
+  
+  const container = firstCard.parentElement;
   const cards = Array.from(container.querySelectorAll('.mobile-row-pair'));
 
   cards.sort((a, b) => {
-    const aVal = (a.dataset[field] || '').toLowerCase();
-    const bVal = (b.dataset[field] || '').toLowerCase();
+    let aVal = a.dataset[field] || '';
+    let bVal = b.dataset[field] || '';
+
+    // Si el campo es numérico (como el Ki o la afinidad), lo ordenamos como número
+    if (field === 'ki' || field === 'affinity') {
+      const aNum = parseFloat(aVal) || 0;
+      const bNum = parseFloat(bVal) || 0;
+      return dir === 'asc' ? aNum - bNum : bNum - aNum;
+    }
+
+    // Para texto (proteína, compuesto, versión), usamos el ordenamiento alfabético estándar
+    aVal = aVal.toLowerCase();
+    bVal = bVal.toLowerCase();
     return dir === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
   });
 
+  // Re-inyectamos las tarjetas ya ordenadas en el contenedor padre
   cards.forEach(card => container.appendChild(card));
-  document.getElementById('sort-menu').classList.add('hidden');
+  
+  // Ocultamos el menú de ordenamiento
+  const sortMenu = document.getElementById('sort-menu');
+  if (sortMenu) sortMenu.classList.add('hidden');
 }
-
 
 
 
