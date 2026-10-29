@@ -17,6 +17,7 @@ from app.db.crud import (
     update_role_user,
     user_cascade_delete,
     pair_cascade_delete,
+    pair_cascade_delete_bulk,
     protein_cascade_delete,
     voc_cascade_delete,
 )
@@ -69,7 +70,7 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
         alls_users['last_edit'] = alls_users['last_edit'].astype(object).where(
             alls_users['last_edit'].notna(), other=None
         )
-        # print(change_pairs)
+        print(change_pairs)
         # print(change_pairs["training_pair_id"])
         # print(change_proteins)
         # print(change_vocs)
@@ -152,6 +153,7 @@ def bulk_delete_interactions(
     if not _admin_or_403(request):
         return RedirectResponse(url="/403", status_code=303)
     try:
+        print(pair_ids)
         result = pair_cascade_delete_bulk(pair_ids)
         return RedirectResponse(url="/dashboard/?tab=tabla_pair", status_code=303)
     except Exception as e:
@@ -172,7 +174,7 @@ def delete_protein(request: Request, protein_id: int):
     # if _is_protected_user(user_id):
     #     return RedirectResponse(url="/403", status_code=303)
 
-    print(protein_id)
+    # print(protein_id)
 
     try:
         protein_cascade_delete(protein_id)

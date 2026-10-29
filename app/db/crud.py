@@ -239,6 +239,7 @@ def get_changes_with_training_pairs():
                 ChangeDataTrainingPairs.old_value,
                 ChangeDataTrainingPairs.new_value,
                 # ChangeDataTrainingPairs.is_new,
+                TrainingPair.version_set,
                 ChangeDataTrainingPairs.date_edit,
             )
             .join(TrainingPair, ChangeDataTrainingPairs.training_pair_id == TrainingPair.id)
