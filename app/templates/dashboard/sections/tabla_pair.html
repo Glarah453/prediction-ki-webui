@@ -7,6 +7,7 @@
       <label id="search_pair" class="sr-only">
         Buscar o Filtrar Interacción....
       </label>
+      
       <input
         type="text"
         id="search_input_pair"
@@ -16,6 +17,54 @@
       <!-- <magnifyingglassicon class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" /> -->
       <img src="/static/icons/magnifying-glass.svg" class="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900">
     </div>
+    <!-- Barra de acciones bulk -->
+      <div id="bulk-action-bar" class="hidden mb-3 flex items-center gap-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2">
+        <span class="text-sm text-red-700 font-medium">
+          <span id="bulk-count">0</span> interacciones seleccionadas
+        </span>
+        <button type="button" onclick="openBulkDeleteModal()"
+          class="flex items-center gap-1 rounded-md bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+          </svg>
+          Eliminar seleccionados
+        </button>
+        <button type="button" onclick="deselectAllPairs()"
+          class="text-xs text-red-600 hover:underline">
+          Deseleccionar todo
+        </button>
+      </div>
+
+      <!-- Botones select/deselect + sort móvil -->
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <button type="button" onclick="selectAllPairs()"
+          class="text-xs px-3 py-1.5 rounded-md border border-gray-300 hover:bg-gray-50 text-gray-600">
+          Seleccionar todo
+        </button>
+        <button type="button" onclick="deselectAllPairs()"
+          class="text-xs px-3 py-1.5 rounded-md border border-gray-300 hover:bg-gray-50 text-gray-600">
+          Deseleccionar todo
+        </button>
+
+        <!-- Ordenar (solo visible en móvil) -->
+        <div class="relative md:hidden ml-auto">
+          <button type="button" onclick="toggleSortMenu()"
+            class="text-xs px-3 py-1.5 rounded-md border border-gray-300 hover:bg-gray-50 text-gray-600 flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 7.5 3m0 0L12 7.5M7.5 3v13.5m13.5 0L16.5 21m0 0L12 16.5m4.5 4.5V7.5" />
+            </svg>
+            Ordenar
+          </button>
+          <div id="sort-menu" class="hidden absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-20 text-xs">
+            <button onclick="sortCards('voc_name','asc')" class="w-full text-left px-3 py-2 hover:bg-gray-50">Compuesto A→Z</button>
+            <button onclick="sortCards('voc_name','desc')" class="w-full text-left px-3 py-2 hover:bg-gray-50">Compuesto Z→A</button>
+            <button onclick="sortCards('protein_name','asc')" class="w-full text-left px-3 py-2 hover:bg-gray-50">Proteína A→Z</button>
+            <button onclick="sortCards('protein_name','desc')" class="w-full text-left px-3 py-2 hover:bg-gray-50">Proteína Z→A</button>
+            <button onclick="sortCards('date_edit','asc')" class="w-full text-left px-3 py-2 hover:bg-gray-50">Fecha ↑</button>
+            <button onclick="sortCards('date_edit','desc')" class="w-full text-left px-3 py-2 hover:bg-gray-50">Fecha ↓</button>
+          </div>
+        </div>
+      </div>
 
   </div>
   <br>
@@ -168,6 +217,11 @@
       <table class="hidden min-w-full text-gray-900 md:table table-fixed-layout">
         <thead class="bg-gray-100 rounded-lg text-left text-sm font-normal">
           <tr>
+            <th scope="col" class="px-4 py-5 font-medium sm:pl-6">
+              <!-- checkbox master -->
+              <input type="checkbox" id="check-all-pairs" onchange="toggleAllPairs(this)"
+                class="rounded border-gray-300 mr-2">
+            </th>
             <th scope="col" class="px-4 py-5 font-medium sm:pl-6"
                   data-column="voc_name">
                   Compound name
