@@ -70,7 +70,7 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
         alls_users['last_edit'] = alls_users['last_edit'].astype(object).where(
             alls_users['last_edit'].notna(), other=None
         )
-        print(change_pairs)
+        # print(change_pairs)
         # print(change_pairs["training_pair_id"])
         # print(change_proteins)
         # print(change_vocs)
