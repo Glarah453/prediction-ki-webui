@@ -28,6 +28,9 @@ from app.db.news import (
 )
 from app.db.models import NewsCategory
 from typing import Optional
+from datetime import datetime
+import pandas as pd
+
 
 # router = APIRouter()
 router = APIRouter(dependencies=[Depends(require_role("admin"))])
@@ -128,28 +131,21 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
 
 
 @router.get("/interaction/export")
-def export_results_in_excel(ranking_id: str):
-    cached = get_ranking(ranking_id)
-    if not cached:
-        return {"error": "There is no ranking to export. Please run the prediction again."}
- 
-    df     = cached["df"]
-    title  = cached["title"]
+def export_interactions_excel(request: Request):
+    if not _admin_or_403(request):
+        return RedirectResponse(url="/403", status_code=303)
+
+    df = get_pairs_dataframe()
+    if df.empty:
+        return {"error": "No hay interacciones para exportar."}
+
     output = io.BytesIO()
- 
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        df.to_excel(writer, sheet_name="Ranking", index=False)
+        df.to_excel(writer, sheet_name="Interactions", index=False)
     output.seek(0)
- 
-    filename = f"{title.replace(' ', '_')}.xlsx"
- 
-    # ── NO llamar delete_ranking aquí ──────────────────────────
-    # El cache se mantiene hasta que:
-    #   a) Expira el TTL (1 semana)
-    #   b) El usuario hace una nueva predicción (sobrescribe el ranking_id)
-    #   c) Se llama a /export/clear manualmente
-    # ────────────────────────────────────────────────────────────
- 
+
+    filename = f"data_interactions_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
+
     return StreamingResponse(
         output,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

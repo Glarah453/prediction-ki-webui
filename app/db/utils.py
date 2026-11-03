@@ -134,7 +134,7 @@ def normalize_columns(df, task_id: str):
         "IC_50": "ic50",
         "Ic_50": "ic50",
         "ic_50": "ic50",
-        "IC50": "ic50"
+        "IC50": "ic50",
         "ic50": "ic50"
     }
 
