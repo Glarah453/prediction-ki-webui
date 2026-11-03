@@ -416,6 +416,57 @@ def get_user_info_by_id(user_id: int):
         db.close()
 
 
+def get_pairs_dataframe() -> pd.DataFrame:
+    """
+    Devuelve las interacciones (última versión por par proteína-VOC)
+    como DataFrame, sin features, listo para exportar.
+    """
+    db: Session = SessionLocal()
+    try:
+        version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
+
+        subq = (
+            select(
+                TrainingPair.id,
+                TrainingPair.voc_id,
+                TrainingPair.protein_id,
+                TrainingPair.affinity,
+                TrainingPair.ic50,  # ← nueva columna
+                TrainingPair.version_set,
+                func.row_number().over(
+                    partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+                    order_by=desc(version_num)
+                ).label("rn")
+            ).subquery()
+        )
+
+        query = (
+            select(
+                subq.c.id,
+                VOC.name.label("voc_name"),
+                Protein.name.label("protein_name"),
+                subq.c.affinity,
+                subq.c.ic50,
+                subq.c.version_set,
+            )
+            .join(VOC, VOC.id == subq.c.voc_id)
+            .join(Protein, Protein.id == subq.c.protein_id)
+            .where(subq.c.rn == 1)
+            .order_by(subq.c.id)
+        )
+
+        rows = db.execute(query).all()
+
+        return pd.DataFrame(
+            rows,
+            columns=["id", "Compound Name", "Protein Name", "Affinity", "IC50", "version_set"]
+        )
+    finally:
+        db.close()
+
+
+
+
 def update_role_user(user_id, user_role):
     db: Session = SessionLocal()
     try:
