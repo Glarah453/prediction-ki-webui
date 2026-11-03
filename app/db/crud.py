@@ -443,8 +443,10 @@ def get_pairs_dataframe() -> pd.DataFrame:
         query = (
             select(
                 subq.c.id,
-                VOC.name.label("voc_name"),
-                Protein.name.label("protein_name"),
+                VOC.name.label("Compound Name"),
+                VOC.smile.label("smile"),
+                Protein.name.label("Protein Name"),
+                Protein.sequence.label("AA Sequence W/O signal peptide"),
                 subq.c.affinity,
                 subq.c.ic50,
                 subq.c.version_set,
@@ -459,7 +461,7 @@ def get_pairs_dataframe() -> pd.DataFrame:
 
         return pd.DataFrame(
             rows,
-            columns=["id", "Compound Name", "Protein Name", "Affinity", "IC50", "version_set"]
+            columns=["id", "Compound Name", "Smile", "Protein Name", "AA Sequence W/O signal peptide", "Affinity", "IC50", "version_set"]
         )
     finally:
         db.close()
