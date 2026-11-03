@@ -40,6 +40,11 @@
 
       <!-- Botones select/deselect + sort móvil -->
       <div class="flex flex-wrap items-center gap-2 mb-3">
+        <a href="/interaction/export"
+            data-no-loading
+            class="flex h-9 items-center rounded-lg bg-green-500 px-4 text-sm font-medium text-white transition-colors hover:bg-green-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 active:bg-green-600 aria-disabled:cursor-not-allowed aria-disabled:opacity-50">
+          Descargar Data
+        </a>
         <button type="button" onclick="selectAllPairs()"
           class="text-xs px-3 py-1.5 rounded-md border border-gray-300 hover:bg-gray-50 text-gray-600">
           Seleccionar todo
@@ -48,6 +53,7 @@
           class="text-xs px-3 py-1.5 rounded-md border border-gray-300 hover:bg-gray-50 text-gray-600">
           Deseleccionar todo
         </button>
+        
 
         <!-- Ordenar (solo visible en móvil) -->
         <div class="relative md:hidden ml-auto">
