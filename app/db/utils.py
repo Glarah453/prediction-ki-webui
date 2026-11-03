@@ -110,6 +110,7 @@ def normalize_columns(df, task_id: str):
         "Ki": "affinity",
         "ki uM": "affinity",
         "Affinity": "affinity",
+        "affinity": "affinity",
         # "NPN": "npn",
         # "NPN (Opcional)": "npn",
         # "NPN (opcional)": "npn",
@@ -134,6 +135,7 @@ def normalize_columns(df, task_id: str):
         "Ic_50": "ic50",
         "ic_50": "ic50",
         "IC50": "ic50"
+        "ic50": "ic50"
     }
 
     df = df.rename(columns=rename_map)
