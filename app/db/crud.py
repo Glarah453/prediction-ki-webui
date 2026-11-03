@@ -425,6 +425,20 @@ def get_pairs_dataframe() -> pd.DataFrame:
     try:
         version_num = cast(func.substring(TrainingPair.version_set, 2), Integer)
 
+        # subq = (
+        #     select(
+        #         TrainingPair.id,
+        #         TrainingPair.voc_id,
+        #         TrainingPair.protein_id,
+        #         TrainingPair.affinity,
+        #         TrainingPair.ic50,  # ← nueva columna
+        #         TrainingPair.version_set,
+        #         func.row_number().over(
+        #             partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+        #             order_by=desc(version_num)
+        #         ).label("rn")
+        #     ).subquery()
+        # )
         subq = (
             select(
                 TrainingPair.id,
@@ -433,10 +447,10 @@ def get_pairs_dataframe() -> pd.DataFrame:
                 TrainingPair.affinity,
                 TrainingPair.ic50,  # ← nueva columna
                 TrainingPair.version_set,
-                func.row_number().over(
-                    partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
-                    order_by=desc(version_num)
-                ).label("rn")
+                # func.row_number().over(
+                #     partition_by=[TrainingPair.protein_id, TrainingPair.voc_id],
+                #     order_by=desc(version_num)
+                # ).label("rn")
             ).subquery()
         )
 
@@ -453,7 +467,7 @@ def get_pairs_dataframe() -> pd.DataFrame:
             )
             .join(VOC, VOC.id == subq.c.voc_id)
             .join(Protein, Protein.id == subq.c.protein_id)
-            .where(subq.c.rn == 1)
+            # .where(subq.c.rn == 1)
             .order_by(subq.c.id)
         )
 
