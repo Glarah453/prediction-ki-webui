@@ -124,6 +124,36 @@ def dashboard_page(request: Request, tab: str = "tabla_pair"):
 #             "request": request, "error": str(e),
 #             "user_update_role": user_update_role, "pair_id": pair_id,
 #         })
+
+
+@router.get("/interaction/export")
+def export_results_in_excel(ranking_id: str):
+    cached = get_ranking(ranking_id)
+    if not cached:
+        return {"error": "There is no ranking to export. Please run the prediction again."}
+ 
+    df     = cached["df"]
+    title  = cached["title"]
+    output = io.BytesIO()
+ 
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        df.to_excel(writer, sheet_name="Ranking", index=False)
+    output.seek(0)
+ 
+    filename = f"{title.replace(' ', '_')}.xlsx"
+ 
+    # ── NO llamar delete_ranking aquí ──────────────────────────
+    # El cache se mantiene hasta que:
+    #   a) Expira el TTL (1 semana)
+    #   b) El usuario hace una nueva predicción (sobrescribe el ranking_id)
+    #   c) Se llama a /export/clear manualmente
+    # ────────────────────────────────────────────────────────────
+ 
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
  
  
 @router.post("/interaction/{pair_id}/delete")
