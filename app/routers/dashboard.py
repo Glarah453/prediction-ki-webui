@@ -20,6 +20,7 @@ from app.db.crud import (
     pair_cascade_delete_bulk,
     protein_cascade_delete,
     voc_cascade_delete,
+    get_pairs_dataframe,
 )
 from app.db.news import (
     admin_news_list, admin_news_get,
