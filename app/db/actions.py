@@ -1,4 +1,4 @@
-from sqlalchemy import func, literal, desc, select, cast, Integer, String, or_
+from sqlalchemy import func, literal, desc, select, cast, Integer, String, or_, text
 from sqlalchemy.orm import Session
 from app.db.database import SessionLocal
 from app.db.database import get_db
