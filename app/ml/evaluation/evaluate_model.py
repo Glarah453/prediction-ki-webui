@@ -4,6 +4,7 @@
 from app.ml.preprocessing.preprocess import preprocess_dataset
 # from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.model_selection import train_test_split
 import pandas as pd
 import numpy as np
 
@@ -18,6 +19,10 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
     #     feature_set=model_bundle["feature_set"],
     #     target=model_bundle["target"]
     # )
+
+    # 1. separar nombres ANTES de que el dataset entre al preprocess
+    names = dataset[["protein_name", "voc_name"]].reset_index(drop=True)
+    dataset = dataset.drop(columns=["protein_name", "voc_name"])
 
     X_train_scaled, X_test_scaled, y_train_trans, y_test_trans = preprocess_dataset(
         df=dataset,
