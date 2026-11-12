@@ -30,7 +30,8 @@ def build_raw_dataset_evaluation(
     db: Session, 
     versions_list: list, 
     n_data=None, 
-    selected_pair_ids: list[int] | None = None
+    selected_pair_ids: list[int] | None = None,
+    include_names=False
 ) -> pd.DataFrame:
     """
     Construye el dataset filtrando por una lista específica de versiones.
@@ -70,12 +71,27 @@ def build_raw_dataset_evaluation(
     # ).where(subq.c.rn == 1).order_by(subq.c.id) # <--- AQUÍ se recupera el orden original
     #
 
-    query = select(
-        subq.c.voc_id,
-        subq.c.protein_id,
-        subq.c.affinity,
-        subq.c.version_set
-    ).where(subq.c.rn == 1)
+    # query = select(
+    #     subq.c.voc_id,
+    #     subq.c.protein_id,
+    #     subq.c.affinity,
+    #     subq.c.version_set
+    # ).where(subq.c.rn == 1)
+
+
+    query = (
+        select(
+            subq.c.voc_id,
+            subq.c.protein_id,
+            subq.c.affinity,
+            subq.c.version_set,
+            VOC.name.label("voc_name"),
+            Protein.name.label("protein_name"),
+        )
+        .join(VOC, VOC.id == subq.c.voc_id)
+        .join(Protein, Protein.id == subq.c.protein_id)
+        .where(subq.c.rn == 1)
+    )
 
 
     if selected_pair_ids:
@@ -89,9 +105,13 @@ def build_raw_dataset_evaluation(
     if not pairs:
         return pd.DataFrame()
 
+    # df_pairs = pd.DataFrame(
+    #     pairs,
+    #     columns=["voc_id", "protein_id", "affinity", "version_set"]
+    # )
     df_pairs = pd.DataFrame(
         pairs,
-        columns=["voc_id", "protein_id", "affinity", "version_set"]
+        columns=["voc_id", "protein_id", "affinity", "version_set", "voc_name", "protein_name"]
     )
 
     # -----------------------------
