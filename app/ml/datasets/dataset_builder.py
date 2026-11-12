@@ -31,7 +31,7 @@ def build_raw_dataset_evaluation(
     versions_list: list, 
     n_data=None, 
     selected_pair_ids: list[int] | None = None,
-    include_names=True
+    include_names=False
 ) -> pd.DataFrame:
     """
     Construye el dataset filtrando por una lista específica de versiones.
@@ -161,6 +161,10 @@ def build_raw_dataset_evaluation(
     # Eliminamos IDs y columnas basura, pero mantenemos version_set 
     # por si quieres verificar el conteo final por versión antes del entrenamiento.
     cols_to_drop = ["voc_id", "protein_id"]
+
+    if not include_names:
+        cols_to_drop += ["voc_name", "protein_name"]
+
     if "Unnamed: 0" in df.columns:
         cols_to_drop.append("Unnamed: 0")
     

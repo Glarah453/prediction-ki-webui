@@ -15,6 +15,7 @@
   "cv_folds": 10,
   "target_transform": "-log10(Ki / 1e6)",
   "scaler": "StandardScaler",
+  "test_size_params": 0.2,
   "train_size": 1166,
   "test_size": 292,
   "saved_at": "2026-01-14T03:47:09.790118",
