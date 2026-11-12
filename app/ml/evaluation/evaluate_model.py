@@ -65,6 +65,9 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
     # assert X_test_scaled.shape[1] == model.n_features_in_
 
     assert len(names_test) == len(y_test_trans), "El split de nombres no coincide con el del test"
+    
+    check = -np.log10(dataset["affinity"].iloc[idx_test].to_numpy() / 1e6)
+    assert np.allclose(check, np.asarray(y_test_trans, dtype=float)), "El split de nombres no coincide con el del test de afinidad transformada"
 
     y_pred = model.predict(X_test_scaled)
 
