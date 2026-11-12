@@ -31,7 +31,7 @@ def build_raw_dataset_evaluation(
     versions_list: list, 
     n_data=None, 
     selected_pair_ids: list[int] | None = None,
-    include_names=False
+    include_names=True
 ) -> pd.DataFrame:
     """
     Construye el dataset filtrando por una lista específica de versiones.
