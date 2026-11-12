@@ -319,6 +319,13 @@
           const yTrue2 = {{ results[model_2].y_true | tojson }};
           const yPred2 = {{ results[model_2].y_pred | tojson }};
 
+          const meta1 = {{ results[model_1].meta | tojson }};
+          const meta2 = {{ results[model_2].meta | tojson }};
+
+          console.log(meta1);
+
+          console.log(meta2);
+
 
           // ============================================================
           // FUNCIÓN PARA CREAR EL GRÁFICO

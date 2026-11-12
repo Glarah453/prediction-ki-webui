@@ -9,6 +9,8 @@ from app.ml.datasets.dataset_builder import build_raw_dataset_evaluation, build_
 from app.core.task_cache import update_task, fail_task
 from app.db.database import SessionLocal
 from sqlalchemy.orm import Session
+import traceback
+
 
 
 def compare_models(model_1: str, model_2: str, task_id: str):
@@ -93,6 +95,7 @@ def compare_models(model_1: str, model_2: str, task_id: str):
 
     except Exception as e:
         fail_task(task_id, e)
+        traceback.print_exc()
 
     finally:
         db.close()

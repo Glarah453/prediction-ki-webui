@@ -31,7 +31,7 @@ def build_raw_dataset_evaluation(
     versions_list: list, 
     n_data=None, 
     selected_pair_ids: list[int] | None = None,
-    include_names=False
+    include_names=True
 ) -> pd.DataFrame:
     """
     Construye el dataset filtrando por una lista específica de versiones.
@@ -344,7 +344,8 @@ def build_raw_dataset_smina_evaluation(
     db: Session,
     versions_list: list,
     n_data=None,
-    selected_pair_ids: list[int] | None = None
+    selected_pair_ids: list[int] | None = None,
+    include_names=True
 ) -> pd.DataFrame:
     """
     Construye el dataset Smina filtrando por versiones y preservando el orden.
@@ -427,9 +428,14 @@ def build_raw_dataset_smina_evaluation(
         return pd.DataFrame()
 
     # NOTA: Ahora pasamos 6 nombres de columnas porque el SELECT tiene 6 campos
+    # df_pairs = pd.DataFrame(
+    #     pairs,
+    #     columns=["pair_id", "voc_id", "protein_id", "affinity", "features", "version_set"]
+    # )
+
     df_pairs = pd.DataFrame(
         pairs,
-        columns=["pair_id", "voc_id", "protein_id", "affinity", "features", "version_set"]
+        columns=["voc_id", "protein_id", "affinity", "features", "version_set", "voc_name", "protein_name"]
     )
 
     # Expandir los features de Smina (JSON/Series)
@@ -496,8 +502,8 @@ def build_raw_dataset_smina_evaluation(
     # 5️⃣ Limpieza y N_DATA
     # -----------------------------
     # Mantenemos version_set hasta el final por si quieres extraerla para el JSON
-    # cols_to_drop = ["voc_id", "protein_id"]
-    cols_to_drop = ["pair_id", "voc_id", "protein_id", "Unnamed: 0_x", "Unnamed: 0_y"]
+    cols_to_drop = ["voc_id", "protein_id"]
+    # cols_to_drop = ["pair_id", "voc_id", "protein_id", "Unnamed: 0_x", "Unnamed: 0_y"]
 
 
     if "Unnamed: 0" in df.columns:
@@ -590,17 +596,10 @@ def build_raw_dataset_smina_train(
         return pd.DataFrame()
 
     # NOTA: Ahora pasamos 6 nombres de columnas porque el SELECT tiene 6 campos
-    # df_pairs = pd.DataFrame(
-    #     pairs,
-    #     columns=["pair_id", "voc_id", "protein_id", "affinity", "features", "version_set"]
-    # )
-
     df_pairs = pd.DataFrame(
         pairs,
-        columns=["pair_id", "voc_id", "protein_id", "affinity", "features", "version_set", "voc_name", "protein_name"]
+        columns=["pair_id", "voc_id", "protein_id", "affinity", "features", "version_set"]
     )
-
-
 
     # Expandir los features de Smina (JSON/Series)
     df_pairs = pd.concat([
