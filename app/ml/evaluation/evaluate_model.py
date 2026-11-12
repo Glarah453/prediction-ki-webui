@@ -46,6 +46,15 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
     #     X, y, test_size=0.2, random_state=42
     # )
 
+    # 2. mismo split, pero sobre los índices
+    idx = np.arange(len(dataset))
+    _, idx_test = train_test_split(
+        idx,
+        test_size=feature_config["test_size"],
+        random_state=feature_config["random_state"],
+    )
+    names_test = names.iloc[idx_test]
+
     # 3️⃣ Normalización con SU scaler
     # scaler = model_bundle["scaler"]
     # X_test_scaled = scaler.transform(X_test)
@@ -55,6 +64,7 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
 
     # assert X_test_scaled.shape[1] == model.n_features_in_
 
+    assert len(names_test) == len(y_test_trans), "El split de nombres no coincide con el del test"
 
     y_pred = model.predict(X_test_scaled)
 
@@ -65,7 +75,8 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
         "mae": mean_absolute_error(y_test_trans, y_pred),
         "r2": r2_score(y_test_trans, y_pred),
         "y_true": np.asarray(y_test_trans, dtype=float).tolist(),
-        "y_pred": np.asarray(y_pred, dtype=float).tolist()
+        "y_pred": np.asarray(y_pred, dtype=float).tolist(),
+        "meta": names_test.to_dict("records"),
         # "y_true": y_test_trans,
         # "y_pred": y_pred
     }
