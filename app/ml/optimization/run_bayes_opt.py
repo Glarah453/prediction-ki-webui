@@ -300,6 +300,7 @@ def run_training_opt_with_task(
             "cv_folds": cv_folds,
             "target_transform": "-log10(Ki / 1e6)",
             "scaler": type(final_model.scaler).__name__ if final_model.scaler else None,
+            "test_size_params": test_size,
             "train_size": len(X_train_scaled),
             "test_size": len(X_test_scaled),
             "saved_at": datetime.utcnow().isoformat(),

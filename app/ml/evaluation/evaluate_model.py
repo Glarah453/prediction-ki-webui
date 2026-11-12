@@ -25,6 +25,7 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
         # n_data=feature_config["n_data"],
         expected_features=feature_config["features"],
         random_state=feature_config["random_state"],
+        test_size=feature_config["test_size_params"],
         model_name=model_name
         # scaler=model_bundle["scaler"],
         # feature_set=model_bundle["feature_set"],
