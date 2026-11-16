@@ -120,11 +120,13 @@
                   if (t.status === "failed") {
                     clearInterval(i);
                     // alert(t.error);
+                    document.getElementById("msg").innerText = "Error: " + (t.error || t.message);
                   }
 
                   if (t.status === "error") {
                     clearInterval(i);
                     // alert(t.message);
+                    document.getElementById("msg").innerText = "Error: " + (t.error || t.message);
                   }
                   
                 })
