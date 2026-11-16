@@ -312,7 +312,7 @@
             ]
           };
 
-          new Chart(document.getElementById('metricsChart'), {
+          const metricsChart = new Chart(document.getElementById('metricsChart'), {
             type: 'bar',
             data: data,
             options: {
@@ -858,7 +858,7 @@
           // CREAR LOS GRÁFICOS (ahora con meta1 y meta2)
           // ============================================================
 
-          createPredictionChart(
+          const chart1 = createPredictionChart(
               'predictionChart1',
               model1Name,
               yTrue1,
@@ -869,7 +869,7 @@
               'rgba(54, 162, 235, 1)'
           );
 
-          createPredictionChart(
+          const chart2 = createPredictionChart(
               'predictionChart2',
               model2Name,
               yTrue2,
@@ -931,6 +931,21 @@
           //     'rgba(241, 87, 125, 0.35)',
           //     'rgba(241, 87, 125, 1)'
           // );
+          // ============================================================
+          // EVENTOS DE DESCARGA PNG
+          // ============================================================
+
+          document.getElementById('downloadMetrics').addEventListener('click', () => {
+              downloadChart(metricsChart, 'metrics_comparison');
+          });
+
+          document.getElementById('downloadPrediction1').addEventListener('click', () => {
+              downloadChart(chart1, `prediction_${model1Name}`);
+          });
+
+          document.getElementById('downloadPrediction2').addEventListener('click', () => {
+              downloadChart(chart2, `prediction_${model2Name}`);
+          });
         </script>
       </div>
     </div>
