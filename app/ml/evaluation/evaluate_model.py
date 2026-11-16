@@ -23,7 +23,7 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
         #     target=model_bundle["target"]
         # )
 
-        print("paso1")
+        # print("paso1")
         # 1. separar nombres ANTES de que el dataset entre al preprocess
         # names = dataset[["voc_name", "protein_name"]].reset_index(drop=True)
         names = dataset[["protein_name", "voc_name"]]
@@ -42,7 +42,7 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
             # target=model_bundle["target"]
         )
 
-        print("paso2")
+        # print("paso2")
 
         print("\nshape X_train_scaled, X_test_scaled, y_train_trans, y_test_trans: \n",
               X_train_scaled.shape, X_test_scaled.shape, y_train_trans.shape, y_test_trans.shape
@@ -70,15 +70,15 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
 
         # assert X_test_scaled.shape[1] == model.n_features_in_
 
-        print("paso3")
+        # print("paso3")
 
         assert len(names_test) == len(y_test_trans), "El split de nombres no coincide con el del test"
-        print("paso4")
+        # print("paso4")
 
         check = -np.log10(dataset["affinity"].iloc[idx_test].to_numpy() / 1e6)
         assert np.allclose(check, np.asarray(y_test_trans, dtype=float)), "El split de nombres no coincide con el del test de afinidad transformada"
 
-        print("paso5")
+        # print("paso5")
 
         y_pred = model.predict(X_test_scaled)
 
