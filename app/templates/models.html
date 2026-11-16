@@ -256,9 +256,11 @@
 
           <!-- Gráfico modelo 1 -->
           <div class="relative w-full border rounded-xl overflow-hidden bg-white">
-            <button type="button" onclick="downloadChart(chart1, 'prediction_{{ model_1 }}')"
-              class="text-xs px-3 py-1.5 rounded-md border border-[#6B4B38] text-[#6B4B38] hover:bg-[#6B4B38] hover:text-white transition-colors">
-              Descargar PNG
+            <button
+                type="button"
+                id="downloadPrediction1"
+                class="text-xs px-3 py-1.5 m-2 rounded-md border border-[#6B4B38] text-[#6B4B38] hover:bg-[#6B4B38] hover:text-white transition-colors">
+                Descargar PNG
             </button>
             <div class="w-full h-[400px] md:h-[500px] p-2">
               <canvas id="predictionChart1"></canvas>
