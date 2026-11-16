@@ -256,6 +256,10 @@
 
           <!-- Gráfico modelo 1 -->
           <div class="relative w-full border rounded-xl overflow-hidden bg-white">
+            <button type="button" onclick="downloadChart(chart1, 'prediction_{{ model_1 }}')"
+              class="text-xs px-3 py-1.5 rounded-md border border-[#6B4B38] text-[#6B4B38] hover:bg-[#6B4B38] hover:text-white transition-colors">
+              Descargar PNG
+            </button>
             <div class="w-full h-[400px] md:h-[500px] p-2">
               <canvas id="predictionChart1"></canvas>
             </div>
@@ -263,6 +267,12 @@
 
           <!-- Gráfico modelo 2 -->
           <div class="relative w-full border rounded-xl overflow-hidden bg-white">
+            <button
+                type="button"
+                id="downloadPrediction2"
+                class="text-xs px-3 py-1.5 m-2 rounded-md border border-[#6B4B38] text-[#6B4B38] hover:bg-[#6B4B38] hover:text-white transition-colors">
+                Descargar PNG
+            </button>
             <div class="w-full h-[400px] md:h-[500px] p-2">
               <canvas id="predictionChart2"></canvas>
             </div>
@@ -306,6 +316,53 @@
               }
             }
           });
+
+          // ============================================================
+          // FONDO BLANCO PARA EXPORTACIÓN PNG
+          // ============================================================
+
+          Chart.register({
+              id: 'whiteBg',
+
+              beforeDraw(chart) {
+                  const { ctx, width, height } = chart;
+
+                  ctx.save();
+                  ctx.globalCompositeOperation = 'destination-over';
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.fillRect(0, 0, width, height);
+                  ctx.restore();
+              }
+          });
+
+
+          // ============================================================
+          // DESCARGAR GRÁFICO COMO PNG
+          // ============================================================
+
+          function downloadChart(chart, filename) {
+
+              if (!chart) {
+                  console.error('Chart instance not found:', filename);
+                  return;
+              }
+
+              // Asegurar que el gráfico esté actualizado.
+              chart.update('none');
+
+              // Obtener imagen PNG.
+              const image = chart.toBase64Image('image/png', 1);
+
+              // Crear enlace temporal.
+              const link = document.createElement('a');
+
+              link.href = image;
+              link.download = `${filename}.png`;
+
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+          }
 
 
           // ============================================================
