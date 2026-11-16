@@ -25,8 +25,8 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
 
         print("paso1")
         # 1. separar nombres ANTES de que el dataset entre al preprocess
-        names = dataset[["voc_name", "protein_name"]].reset_index(drop=True)
-        # names = dataset[["protein_name", "voc_name"]]
+        # names = dataset[["voc_name", "protein_name"]].reset_index(drop=True)
+        names = dataset[["protein_name", "voc_name"]]
         dataset = dataset.drop(columns=["voc_name", "protein_name"])
 
         X_train_scaled, X_test_scaled, y_train_trans, y_test_trans = preprocess_dataset(
