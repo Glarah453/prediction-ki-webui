@@ -82,7 +82,7 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
 
         y_pred = model.predict(X_test_scaled)
 
-        y_true_real = 10 ** (-X_test_scaled) * 1e6
+        y_true_real = 10 ** (-y_test_trans) * 1e6
         y_pred_real = 10 ** (-y_pred) * 1e6
 
         # 5️⃣ Métricas
