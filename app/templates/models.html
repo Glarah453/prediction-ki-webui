@@ -243,7 +243,13 @@
         <!-- <div class="w-full border rounded-xl bg-white p-2"> -->
         <div class="relative w-full border rounded-xl overflow-hidden bg-white mt-6">
           <!-- <div class="w-full h-[350px] md:h-[500px]"> -->
-            <div id="viewport" class="w-full h-[150px] md:h-[500px] item-center bg-transparent">
+          <button
+              type="button"
+              id="downloadMetrics"
+              class="text-xs px-3 py-1.5 m-2 rounded-md border border-[#6B4B38] text-[#6B4B38] hover:bg-[#6B4B38] hover:text-white transition-colors">
+              Descargar PNG
+          </button>
+          <div id="viewport" class="w-full h-[150px] md:h-[500px] item-center bg-transparent">
             <canvas id="metricsChart"></canvas>
           </div>
         </div>
