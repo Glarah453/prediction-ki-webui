@@ -318,15 +318,303 @@
           const yTrue1 = {{ results[model_1].y_true | tojson }};
           const yPred1 = {{ results[model_1].y_pred | tojson }};
 
+          const yTrueReal1 = {{ results[model_1].y_true_real | tojson }};
+          const yPredReal1 = {{ results[model_1].y_pred_real | tojson }};
+
           const yTrue2 = {{ results[model_2].y_true | tojson }};
           const yPred2 = {{ results[model_2].y_pred | tojson }};
+
+          const yTrueReal2 = {{ results[model_2].y_true_real | tojson }};
+          const yPredReal2 = {{ results[model_2].y_pred_real | tojson }};
 
           const meta1 = {{ results[model_1].meta | tojson }};
           const meta2 = {{ results[model_2].meta | tojson }};
 
-          console.log(meta1);
+          //console.log(meta1);
 
-          console.log(meta2);
+          //console.log(meta2);
+          
+          console.log(meta1, meta1.length, yTrue1.length);
+          console.log(meta2, meta2.length, yTrue2.length);
+
+
+          // ============================================================
+          // FUNCIÓN PARA CREAR EL GRÁFICO
+          // ============================================================
+
+          // function createPredictionChart(
+          //     canvasId,
+          //     modelName,
+          //     yTrue,
+          //     yPred,
+          //     r2,
+          //     pointColorBg,
+          //     pointColorBr
+          // ) {
+          //
+          //     // --------------------------------------------------------
+          //     // Calcular residuos
+          //     // --------------------------------------------------------
+          //
+          //     const residuals = yTrue.map(
+          //         (value, index) => value - yPred[index]
+          //     );
+          //
+          //     // --------------------------------------------------------
+          //     // Desviación estándar de los residuos
+          //     // --------------------------------------------------------
+          //
+          //     const meanResidual =
+          //         residuals.reduce((sum, value) => sum + value, 0)
+          //         / residuals.length;
+          //
+          //     const squaredDifferences = residuals.map(
+          //         value => Math.pow(value - meanResidual, 2)
+          //     );
+          //
+          //     const stdResiduals = Math.sqrt(
+          //         squaredDifferences.reduce(
+          //             (sum, value) => sum + value,
+          //             0
+          //         ) / (residuals.length - 1)
+          //     );
+          //
+          //     // --------------------------------------------------------
+          //     // Z-score para intervalo de confianza del 90%
+          //     //
+          //     // Para un IC bilateral del 90%:
+          //     // z = 1.645 aproximadamente
+          //     // --------------------------------------------------------
+          //
+          //     const z = 1.645;
+          //
+          //     const ciOffset = z * stdResiduals;
+          //
+          //
+          //     // --------------------------------------------------------
+          //     // Determinar límites del gráfico
+          //     // --------------------------------------------------------
+          //
+          //     const allValues = [...yTrue, ...yPred];
+          //
+          //     const minValue = Math.min(...allValues);
+          //     const maxValue = Math.max(...allValues);
+          //
+          //     // Un pequeño margen visual
+          //     const range = maxValue - minValue;
+          //
+          //     const plotMin = minValue - range * 0.05;
+          //     const plotMax = maxValue + range * 0.05;
+          //
+          //
+          //     // --------------------------------------------------------
+          //     // Puntos reales vs predichos
+          //     // --------------------------------------------------------
+          //
+          //     const predictionPoints = yTrue.map(
+          //         (value, index) => ({
+          //             x: value,
+          //             y: yPred[index]
+          //         })
+          //     );
+          //
+          //
+          //     // --------------------------------------------------------
+          //     // Línea de predicción perfecta: y = x
+          //     // --------------------------------------------------------
+          //
+          //     const perfectPrediction = [
+          //         {
+          //             x: plotMin,
+          //             y: plotMin
+          //         },
+          //         {
+          //             x: plotMax,
+          //             y: plotMax
+          //         }
+          //     ];
+          //
+          //
+          //     // --------------------------------------------------------
+          //     // Intervalo superior
+          //     // y = x + CI
+          //     // --------------------------------------------------------
+          //
+          //     const upperConfidence = [
+          //         {
+          //             x: plotMin,
+          //             y: plotMin + ciOffset
+          //         },
+          //         {
+          //             x: plotMax,
+          //             y: plotMax + ciOffset
+          //         }
+          //     ];
+          //
+          //
+          //     // --------------------------------------------------------
+          //     // Intervalo inferior
+          //     // y = x - CI
+          //     // --------------------------------------------------------
+          //
+          //     const lowerConfidence = [
+          //         {
+          //             x: plotMin,
+          //             y: plotMin - ciOffset
+          //         },
+          //         {
+          //             x: plotMax,
+          //             y: plotMax - ciOffset
+          //         }
+          //     ];
+          //
+          //
+          //     // --------------------------------------------------------
+          //     // Crear gráfico
+          //     // --------------------------------------------------------
+          //
+          //     new Chart(
+          //         document.getElementById(canvasId),
+          //         {
+          //             type: 'scatter',
+          //
+          //             data: {
+          //                 datasets: [
+          //
+          //                     // PREDICCIONES
+          //                     {
+          //                         label: modelName,
+          //                         data: predictionPoints,
+          //
+          //
+          //                         backgroundColor: pointColorBg,
+          //                         borderColor: pointColorBr,
+          //
+          //                         pointRadius: 4,
+          //                         pointHoverRadius: 6,
+          //
+          //                         showLine: false
+          //                     },
+          //
+          //                     // PREDICCIÓN PERFECTA
+          //                     {
+          //                         label: 'Perfect Prediction',
+          //                         data: perfectPrediction,
+          //
+          //                         type: 'line',
+          //
+          //                         borderColor: 'red',
+          //                         borderWidth: 1.2,
+          //
+          //                         pointRadius: 0,
+          //                         fill: false
+          //                     },
+          //
+          //                     // INTERVALO SUPERIOR
+          //                     {
+          //                         label: '90% Confidence Interval',
+          //                         data: upperConfidence,
+          //
+          //                         type: 'line',
+          //
+          //                         borderColor: 'black',
+          //                         borderWidth: 1,
+          //
+          //                         pointRadius: 0,
+          //                         fill: false
+          //                     },
+          //
+          //                     // INTERVALO INFERIOR
+          //                     {
+          //                         label: '',
+          //                         data: lowerConfidence,
+          //
+          //                         type: 'line',
+          //
+          //                         borderColor: 'black',
+          //                         borderWidth: 1,
+          //
+          //                         pointRadius: 0,
+          //                         fill: false
+          //                     }
+          //                 ]
+          //             },
+          //
+          //             options: {
+          //
+          //                 responsive: true,
+          //                 maintainAspectRatio: false,
+          //
+          //                 plugins: {
+          //
+          //                     legend: {
+          //                         display: true,
+          //
+          //                         labels: {
+          //                             filter: function(item) {
+          //                                 return item.text !== '';
+          //                             }
+          //                         }
+          //                     },
+          //
+          //                     title: {
+          //                         display: true,
+          //
+          //                         text:
+          //                             'Prediction Comparison - ' +
+          //                             modelName +
+          //                             ' (R²=' +
+          //                             Number(r2).toFixed(4) +
+          //                             ')',
+          //
+          //                         font: {
+          //                             size: 16
+          //                         }
+          //                     }
+          //                 },
+          //
+          //                 scales: {
+          //
+          //                     x: {
+          //                         type: 'linear',
+          //
+          //                         min: plotMin,
+          //                         max: plotMax,
+          //
+          //                         title: {
+          //                             display: true,
+          //                             text: 'Real Values'
+          //                         }
+          //                     },
+          //
+          //                     y: {
+          //                         min: plotMin,
+          //                         max: plotMax,
+          //
+          //                         title: {
+          //                             display: true,
+          //                             text: 'Model Prediction'
+          //                         }
+          //                     }
+          //                 }
+          //             }
+          //         }
+          //     );
+          // }
+
+          // ============================================================
+          // Texto de nombres para un punto (tolerante a distintos formatos)
+          // ============================================================
+
+          function metaLabel(m) {
+              if (m === undefined || m === null) return '';
+              if (typeof m === 'string') return m;
+              if (m.protein_name !== undefined || m.voc_name !== undefined) {
+                  return `Proteína: ${m.protein_name ?? '-'}  |  Compuesto: ${m.voc_name ?? '-'}`;
+              }
+              // Si las claves tienen otro nombre, muestra todo lo que venga
+              return Object.entries(m).map(([k, v]) => `${k}: ${v}`).join(' | ');
+          }
 
 
           // ============================================================
@@ -339,192 +627,98 @@
               yTrue,
               yPred,
               r2,
+              meta,            // <-- NUEVO: lista de nombres de este modelo
               pointColorBg,
               pointColorBr
           ) {
 
-              // --------------------------------------------------------
-              // Calcular residuos
-              // --------------------------------------------------------
-
-              const residuals = yTrue.map(
-                  (value, index) => value - yPred[index]
-              );
-
-              // --------------------------------------------------------
-              // Desviación estándar de los residuos
-              // --------------------------------------------------------
+              // Residuos
+              const residuals = yTrue.map((value, index) => value - yPred[index]);
 
               const meanResidual =
-                  residuals.reduce((sum, value) => sum + value, 0)
-                  / residuals.length;
-
-              const squaredDifferences = residuals.map(
-                  value => Math.pow(value - meanResidual, 2)
-              );
+                  residuals.reduce((sum, value) => sum + value, 0) / residuals.length;
 
               const stdResiduals = Math.sqrt(
-                  squaredDifferences.reduce(
-                      (sum, value) => sum + value,
-                      0
-                  ) / (residuals.length - 1)
+                  residuals
+                      .map(value => Math.pow(value - meanResidual, 2))
+                      .reduce((sum, value) => sum + value, 0) / (residuals.length - 1)
               );
 
-              // --------------------------------------------------------
-              // Z-score para intervalo de confianza del 90%
-              //
-              // Para un IC bilateral del 90%:
-              // z = 1.645 aproximadamente
-              // --------------------------------------------------------
-
+              // IC 90%
               const z = 1.645;
-
               const ciOffset = z * stdResiduals;
 
-
-              // --------------------------------------------------------
-              // Determinar límites del gráfico
-              // --------------------------------------------------------
-
+              // Límites
               const allValues = [...yTrue, ...yPred];
-
               const minValue = Math.min(...allValues);
               const maxValue = Math.max(...allValues);
-
-              // Un pequeño margen visual
               const range = maxValue - minValue;
-
               const plotMin = minValue - range * 0.05;
               const plotMax = maxValue + range * 0.05;
 
-
-              // --------------------------------------------------------
               // Puntos reales vs predichos
-              // --------------------------------------------------------
-
-              const predictionPoints = yTrue.map(
-                  (value, index) => ({
-                      x: value,
-                      y: yPred[index]
-                  })
-              );
-
-
-              // --------------------------------------------------------
-              // Línea de predicción perfecta: y = x
-              // --------------------------------------------------------
+              const predictionPoints = yTrue.map((value, index) => ({
+                  x: value,
+                  y: yPred[index]
+              }));
 
               const perfectPrediction = [
-                  {
-                      x: plotMin,
-                      y: plotMin
-                  },
-                  {
-                      x: plotMax,
-                      y: plotMax
-                  }
+                  { x: plotMin, y: plotMin },
+                  { x: plotMax, y: plotMax }
               ];
-
-
-              // --------------------------------------------------------
-              // Intervalo superior
-              // y = x + CI
-              // --------------------------------------------------------
-
               const upperConfidence = [
-                  {
-                      x: plotMin,
-                      y: plotMin + ciOffset
-                  },
-                  {
-                      x: plotMax,
-                      y: plotMax + ciOffset
-                  }
+                  { x: plotMin, y: plotMin + ciOffset },
+                  { x: plotMax, y: plotMax + ciOffset }
               ];
-
-
-              // --------------------------------------------------------
-              // Intervalo inferior
-              // y = x - CI
-              // --------------------------------------------------------
-
               const lowerConfidence = [
-                  {
-                      x: plotMin,
-                      y: plotMin - ciOffset
-                  },
-                  {
-                      x: plotMax,
-                      y: plotMax - ciOffset
-                  }
+                  { x: plotMin, y: plotMin - ciOffset },
+                  { x: plotMax, y: plotMax - ciOffset }
               ];
 
-
-              // --------------------------------------------------------
-              // Crear gráfico
-              // --------------------------------------------------------
-
-              new Chart(
+              return new Chart(
                   document.getElementById(canvasId),
                   {
                       type: 'scatter',
 
                       data: {
                           datasets: [
-
                               // PREDICCIONES
                               {
                                   label: modelName,
                                   data: predictionPoints,
-
-
                                   backgroundColor: pointColorBg,
                                   borderColor: pointColorBr,
-
                                   pointRadius: 4,
-                                  pointHoverRadius: 6,
-
+                                  pointHoverRadius: 7,
                                   showLine: false
                               },
-
                               // PREDICCIÓN PERFECTA
                               {
                                   label: 'Perfect Prediction',
                                   data: perfectPrediction,
-
                                   type: 'line',
-
                                   borderColor: 'red',
                                   borderWidth: 1.2,
-
                                   pointRadius: 0,
                                   fill: false
                               },
-
                               // INTERVALO SUPERIOR
                               {
                                   label: '90% Confidence Interval',
                                   data: upperConfidence,
-
                                   type: 'line',
-
                                   borderColor: 'black',
                                   borderWidth: 1,
-
                                   pointRadius: 0,
                                   fill: false
                               },
-
                               // INTERVALO INFERIOR
                               {
                                   label: '',
                                   data: lowerConfidence,
-
                                   type: 'line',
-
                                   borderColor: 'black',
                                   borderWidth: 1,
-
                                   pointRadius: 0,
                                   fill: false
                               }
@@ -532,60 +726,61 @@
                       },
 
                       options: {
-
                           responsive: true,
                           maintainAspectRatio: false,
 
-                          plugins: {
+                          interaction: {
+                              mode: 'nearest',
+                              intersect: true
+                          },
 
+                          plugins: {
                               legend: {
                                   display: true,
-
                                   labels: {
-                                      filter: function(item) {
-                                          return item.text !== '';
-                                      }
+                                      filter: item => item.text !== ''
                                   }
                               },
 
                               title: {
                                   display: true,
-
                                   text:
-                                      'Prediction Comparison - ' +
-                                      modelName +
-                                      ' (R²=' +
-                                      Number(r2).toFixed(4) +
-                                      ')',
+                                      'Prediction Comparison - ' + modelName +
+                                      ' (R²=' + Number(r2).toFixed(4) + ')',
+                                  font: { size: 16 }
+                              },
 
-                                  font: {
-                                      size: 16
+                              // ── TOOLTIP CON NOMBRES ──────────────────────
+                              tooltip: {
+                                  filter: item => item.datasetIndex === 0,
+                                  callbacks: {
+                                      label: function(context) {
+                                          const m = meta ? meta[context.dataIndex] : null;
+                                          const lines = [];
+                                          if (m) {
+                                              lines.push(metaLabel(m));
+                                          }
+                                          lines.push(
+                                              'Real: ' + context.parsed.x.toFixed(3) +
+                                              ' | Pred: ' + context.parsed.y.toFixed(3)
+                                          );
+                                          return lines;
+                                      }
                                   }
                               }
                           },
 
                           scales: {
-
                               x: {
                                   type: 'linear',
-
                                   min: plotMin,
                                   max: plotMax,
-
-                                  title: {
-                                      display: true,
-                                      text: 'Real Values'
-                                  }
+                                  title: { display: true, text: 'Real Values' }
                               },
-
                               y: {
                                   min: plotMin,
                                   max: plotMax,
-
-                                  title: {
-                                      display: true,
-                                      text: 'Model Prediction'
-                                  }
+                                  title: { display: true, text: 'Model Prediction' }
                               }
                           }
                       }
@@ -595,7 +790,7 @@
 
 
           // ============================================================
-          // CREAR GRÁFICO XGBOOST
+          // CREAR LOS GRÁFICOS (ahora con meta1 y meta2)
           // ============================================================
 
           createPredictionChart(
@@ -604,14 +799,10 @@
               yTrue1,
               yPred1,
               {{ results[model_1].r2 }},
+              meta1,                                  // <-- NUEVO
               'rgba(54, 162, 235, 0.35)',
               'rgba(54, 162, 235, 1)'
           );
-
-
-          // ============================================================
-          // CREAR GRÁFICO LIGHTGBM
-          // ============================================================
 
           createPredictionChart(
               'predictionChart2',
@@ -619,9 +810,62 @@
               yTrue2,
               yPred2,
               {{ results[model_2].r2 }},
+              meta2,                                  // <-- NUEVO
               'rgba(241, 87, 125, 0.35)',
               'rgba(241, 87, 125, 1)'
           );
+
+
+          // createPredictionChart(
+          //     'predictionChart1',
+          //     model1Name,
+          //     yTrueReal1,
+          //     yPredReal1,
+          //     {{ results[model_1].r2 }},
+          //     meta1,                                  // <-- NUEVO
+          //     'rgba(54, 162, 235, 0.35)',
+          //     'rgba(54, 162, 235, 1)'
+          // );
+          //
+          // createPredictionChart(
+          //     'predictionChart2',
+          //     model2Name,
+          //     yTrueReal2,
+          //     yPredReal2,
+          //     {{ results[model_2].r2 }},
+          //     meta2,                                  // <-- NUEVO
+          //     'rgba(241, 87, 125, 0.35)',
+          //     'rgba(241, 87, 125, 1)'
+          // );
+
+          // // ============================================================
+          // // CREAR GRÁFICO XGBOOST
+          // // ============================================================
+          //
+          // createPredictionChart(
+          //     'predictionChart1',
+          //     model1Name,
+          //     yTrue1,
+          //     yPred1,
+          //     {{ results[model_1].r2 }},
+          //     'rgba(54, 162, 235, 0.35)',
+          //     'rgba(54, 162, 235, 1)'
+          // );
+          //
+          //
+          // // ============================================================
+          // // CREAR GRÁFICO LIGHTGBM
+          // // ============================================================
+          //
+          // createPredictionChart(
+          //     'predictionChart2',
+          //     model2Name,
+          //     yTrue2,
+          //     yPred2,
+          //     {{ results[model_2].r2 }},
+          //     'rgba(241, 87, 125, 0.35)',
+          //     'rgba(241, 87, 125, 1)'
+          // );
         </script>
       </div>
     </div>

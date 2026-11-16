@@ -82,6 +82,9 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
 
         y_pred = model.predict(X_test_scaled)
 
+        y_true_real = 10 ** (-X_test_scaled) * 1e6
+        y_pred_real = 10 ** (-y_pred) * 1e6
+
         # 5️⃣ Métricas
         return {
             # "rmse": mean_squared_error(y_test_trans, y_pred, squared=False),
@@ -91,6 +94,8 @@ def evaluate_model(model, scaler, feature_config, dataset: pd.DataFrame, model_n
             "y_true": np.asarray(y_test_trans, dtype=float).tolist(),
             "y_pred": np.asarray(y_pred, dtype=float).tolist(),
             "meta": names_test.to_dict("records"),
+            "y_true_real": np.asarray(y_true_real, dtype=float).tolist(),
+            "y_pred_real": np.asarray(y_pred_real, dtype=float).tolist(),
             # "y_true": y_test_trans,
             # "y_pred": y_pred
         }
