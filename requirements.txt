@@ -16,6 +16,7 @@ beautifulsoup4==4.15.0
 biopython==1.86
 bleach==6.4.0
 blinker==1.9.0
+brevo-python==5.1.0
 certifi==2026.1.4
 cffi==2.0.0
 charset-normalizer==3.4.4
@@ -118,7 +119,6 @@ rpds-py==2026.6.3
 safetensors==0.7.0
 scikit-learn==1.8.0
 scipy==1.16.3
-setuptools==80.9.0
 six==1.17.0
 soupsieve==2.9.1
 SQLAlchemy==2.0.45
