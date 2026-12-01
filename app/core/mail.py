@@ -16,13 +16,17 @@ async def _send(to_email: str, subject: str, html_body: str, reply_to: str | Non
     if reply_to:
         kwargs["reply_to"] = {"email": reply_to}
 
-    await brevo_client.transactional_emails.send_transac_email(
-        subject=subject,
-        html_content=html_body,
-        sender=SendTransacEmailRequestSender(name="MolPAI", email=config.MAIL_FROM),
-        to=[SendTransacEmailRequestToItem(email=to_email)],
-        **kwargs,
-    )
+    try:
+        await brevo_client.transactional_emails.send_transac_email(
+            subject=subject,
+            html_content=html_body,
+            sender=SendTransacEmailRequestSender(name="MolPAI", email=config.MAIL_FROM),
+            to=[SendTransacEmailRequestToItem(email=to_email)],
+            **kwargs,
+        )
+    except ApiError as e:
+        print(f"Brevo error {e.status_code}: {e.body}")
+        raise
 
 
 async def send_verification_email(email: str, code: str):
